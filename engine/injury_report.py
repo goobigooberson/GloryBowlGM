@@ -17,17 +17,30 @@
 # season seeds it so a week replays the same).
 
 from . import injuries as I
+from .medical import NO_CARE
 
 
 class InjuryReport:
-    def __init__(self, injuries, recovering, dice, on_injury=None):
+    def __init__(self, injuries, recovering, dice, on_injury=None, care=NO_CARE):
         """on_injury(pid, team, kind, weeks, how): told about every injury, for
         a player's injury history. how: "" (new), "played through" (a knock
-        that cost no games), "aggravated", "re-injured"."""
+        that cost no games), "aggravated", "re-injured".
+        care: what each team's head trainer and strength coach change
+        (medical.care; none = an average staff everywhere)."""
         self.injuries = injuries
         self.recovering = recovering
         self.dice = dice
         self.on_injury = on_injury or (lambda *a: None)
+        self.care = care
+
+    def _recovery_weeks(self, pid, tid, weeks, cal):
+        """Time missed under this team's head trainer (medical.py). One-game injuries stay one
+        game and season-enders stay season-enders; the dice settle the fraction of a week."""
+        if weeks < 2 or weeks >= I.SEASON_ENDING_WEEKS:
+            return weeks
+        x = weeks * self.care.length(tid)
+        n = int(x) + (self.dice(cal, pid, "trainer").random() < x - int(x))
+        return max(1, min(I.SEASON_ENDING_WEEKS - 1, n))
 
     # ---- Before a game ------------------------------------------------------
     def unavailable(self, team_id, cal):
@@ -53,14 +66,14 @@ class InjuryReport:
                     and inj["week"] < cal and pid in played_ids):
                 listed.add(pid)
                 rng = self.dice(cal, pid, "aggravate")
-                if rng.random() < I.recovery(inj.get("kind"))[1]:
+                if rng.random() < I.recovery(inj.get("kind"))[1] * self.care.setback(inj["team"]):
                     self._flare_up(pid, inj.get("kind"), inj["team"], cal, rng, "aggravated")
         for pid, rec in list(self.recovering.items()):
             if rec["team"] not in team_ids or pid not in played_ids:
                 continue
             if pid not in listed:
                 rng = self.dice(cal, pid, "flare")
-                if rng.random() < I.recovery(rec["kind"])[2]:
+                if rng.random() < I.recovery(rec["kind"])[2] * self.care.setback(rec["team"]):
                     self._flare_up(pid, rec["kind"], rec["team"], cal, rng, "re-injured")
                     self.recovering.pop(pid, None)
                     continue
@@ -88,6 +101,7 @@ class InjuryReport:
             rng = self.dice(cal, pid, "length")
             if rng.random() < I.SEASON_GROUP_RETURNS:
                 weeks_out = rng.randint(*I.SEASON_GROUP_RETURN_WEEKS)
+        weeks_out = self._recovery_weeks(pid, tid, weeks_out, cal)
         old = self.injuries.get(pid)
         self.injuries[pid] = {"team": tid, "weeks": weeks_out, "part": I.name(kind), "week": cal,
                               "kind": kind, "initial": weeks_out}
@@ -115,20 +129,23 @@ class InjuryReport:
             w = {p.id: math.exp(-T.DURABILITY_K * ((p.durability if p.durability is not None else 50) - 50) / 15)
                  * (weight.get(p.id, 1.0) if weight else 1.0) for p in healthy}
             mean_w = sum(w.values()) / len(w)
+            muscle = self.care.muscle(tid)
             for p in healthy:
                 rng = self.dice(cal, p.id, key)
-                if rng.random() < per_team * w[p.id] / mean_w / len(healthy):
+                if rng.random() < max(1.0, muscle) * per_team * w[p.id] / mean_w / len(healthy):
                     dur = p.durability if p.durability is not None else 50
                     u = min(0.999, max(0.0, rng.random() - T.DURABILITY_SEVERITY * (dur - 50) / 15))
                     grp, lo, hi = I.length_group(u)
                     weeks = lo + int(rng.random() * (hi - lo + 1))
                     kind = I.pick_kind(grp, rng.random())
+                    if I.spared(kind, muscle, rng):
+                        continue
                     new.append(self.add_injury(p.id, tid, kind, weeks, cal, how))
         return new
 
     def _flare_up(self, pid, kind, team, cal, rng, how):
         """The injury came back: he misses 1-3 more games."""
-        weeks = rng.randint(*I.AGGRAVATE_WEEKS)
+        weeks = self._recovery_weeks(pid, team, rng.randint(*I.AGGRAVATE_WEEKS), cal)
         self.injuries[pid] = {"team": team, "weeks": weeks, "part": f"{I.name(kind)} ({how})",
                               "week": cal, "kind": kind, "initial": weeks, "aggravated": True}
         self.set_status(pid, self.injuries[pid], cal)

@@ -18,7 +18,9 @@
 
 import random
 
+from . import cutdown
 from . import injuries
+from . import medical
 from . import transactions
 from .injury_report import InjuryReport
 from . import playoffs as po
@@ -64,6 +66,7 @@ def start_season(league, rng=None, carryover=None):
     league.recovering = {}
     league.season_injuries = {}
     league.long_injuries = {}
+    league.games_missed = {}
     league.boxes = {}
     league.settings.setdefault("first_season", league.season)
     if "salt" not in league.settings:
@@ -299,7 +302,7 @@ def week_label(league):
         ph = offseason_phase(league)
         return ph[1] if ph else "Offseason"
     if in_preseason(league):
-        return preseason_week_name(league.pre_week)
+        return cutdown.LABEL if cutdown.step(league) else preseason_week_name(league.pre_week)
     if in_regular_season(league):
         return f"Week {league.week}"
     if in_playoffs(league):
@@ -432,6 +435,8 @@ def record_game(league, g, game):
         # Every injury, kept for good: the player's injury history (player report, player card).
         league.injury_history.append({"pid": pid, "season": league.season, "game": label, "team": team,
                                       "kind": kind, "weeks": weeks, "how": how})
+    if not is_preseason_game(g):
+        medical.note_game(league, ids, cal)          # games missed this season (Medical page)
     rep = report(league)
     rep.on_injury = log_injury
     for pid, kind, weeks_out in rep.after_game(ids, cal, played_ids, game.injuries()):
@@ -475,7 +480,8 @@ def report(league):
     replayed or reloaded)."""
     return InjuryReport(league.injuries, league.recovering,
                         lambda cal, pid, what: random.Random(
-                            f"{what}-{league.settings.get('salt', '')}-{league.season}-{cal}-{pid}"))
+                            f"{what}-{league.settings.get('salt', '')}-{league.season}-{cal}-{pid}"),
+                        care=medical.care(league))
 
 
 def injury_status(league, pid):
@@ -574,6 +580,9 @@ def play_week(league):
     """Play every game this week that hasn't been played (yours too, unless
     you already watched it), then move on to the next week."""
     if season_over(league):
+        return []
+    if cutdown.step(league):
+        cutdown.staff_finishes(league)      # simmed past cut-down day: your staff does what's left of it
         return []
     _check_cap_hold(league)
     transactions.ensure(league)
@@ -829,6 +838,19 @@ def awards_week(league):
     hall_of_fame.after_week(league)    # the Hall of Fame vote, once the season awards are out (Oct 25)
 
 
+def leave_preseason_week(league, cal, label, rng, final):
+    """The rest of a preseason week once its games and injuries are in: the AI teams' moves,
+    trades, and on to the next week (final: to week 1 of the regular season)."""
+    transactions.weekly(league, league.injuries, league.recovering, cal, label, rng, preseason=not final)
+    from . import trades           # player trades (trades.py, Oct 23): camp and cut-down day
+    trades.step(league)
+    league.pre_week += 1
+    if league.pre_week > PRESEASON_WEEKS:
+        league.stage = REGULAR_SEASON
+        league.week = 1
+    money_week(league, label)
+
+
 def end_week(league):
     """Heal injuries by a week and move to the next week (preseason ->
     regular season -> playoffs -> season complete)."""
@@ -847,17 +869,13 @@ def end_week(league):
             # week 1 (final cuts in between): one more week of healing.
             report(league).end_week(cal + 0.5)
             if transactions.in_camp(league):
-                # The cut from 90 to 53, waiver claims, practice squads (Oct 23).
+                # The cut from 90 to 53, waiver claims, practice squads (Oct 23). With a team
+                # of yours the calendar stops here: cut-down day (cutdown.py, Dec 16).
+                if cutdown.stops_for_you(league):
+                    cutdown.open_day(league)
+                    return
                 league.final_cuts = transactions.final_cuts(league, league.injuries, league.recovering, cal, rng)
-        transactions.weekly(league, league.injuries, league.recovering, cal,
-                            "Final cuts" if final else label, rng, preseason=not final)
-        from . import trades           # player trades (trades.py, Oct 23): camp and cut-down day
-        trades.step(league)
-        league.pre_week += 1
-        if league.pre_week > PRESEASON_WEEKS:
-            league.stage = REGULAR_SEASON
-            league.week = 1
-        money_week(league, "Final cuts" if final else label)
+        leave_preseason_week(league, cal, "Final cuts" if final else label, rng, final)
         return
     if in_regular_season(league):
         transactions.weekly(league, league.injuries, league.recovering, cal, label, rng,

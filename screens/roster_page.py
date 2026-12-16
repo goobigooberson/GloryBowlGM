@@ -18,6 +18,7 @@ from engine import season
 from engine import transactions
 from engine.scale import shown, seen
 from engine import evaluation
+from engine import cutdown
 from engine.teams import ROSTER_TEMPLATE
 from . import popups, theme
 from .state import state, FREE_AGENTS, team_starter_ids, injury_text, injury_code, mark_changed
@@ -328,6 +329,16 @@ def roster_notice_html():
         items = "".join(f"<li>{escape(_move_text(t))}</li>" for t in staff)
         parts.append(f'<div class="notice" style="margin-bottom:6px"><b>Your staff made these moves</b> so your '
                      f'team could take the field (you simmed ahead):<ul style="margin:4px 0 0 18px">{items}</ul></div>')
+    if not cutdown.step(league) and not cutdown.results_showing(league):     # (cut-down day's are on its own page)
+        items = "".join(f"<li>{escape(league.player(r['pid']).position)} {escape(league.player(r['pid']).name)}: "
+                        f"{'he is yours' if r['won'] else escape(r['why'])}</li>" for r in cutdown.recent_results(league))
+        waiting = [league.player(c["pid"]) for c in (league.claims or {}).get("list", ())]
+        if items:
+            parts.append(f'<div class="notice" style="margin-bottom:6px"><b>Your waiver claims:</b>'
+                         f'<ul style="margin:4px 0 0 18px">{items}</ul></div>')
+        if waiting:
+            parts.append(f'<div class="notice" style="margin-bottom:6px"><b>Claims in, settled when the week is played:'
+                         f'</b> {escape(", ".join(f"{p.position} {p.name}" for p in waiting))}</div>')
     warnings = transactions.roster_warnings(league, league.injuries, tid) if season.user_moves_open(league) else []
     if warnings:
         # Folded to one line so the table gets the screen; the Home page lists the
@@ -422,6 +433,15 @@ def build_roster_tab():
                             "thin signs or promotes a player for now and lets a spare player at another position "
                             "go, like an AI team. Injured reserve, activations and other cuts stay yours.") \
                             .props("delay=700")
+
+                if state.team_id == league.user_team_id and transactions.in_camp(league) and not cutdown.step(league):
+                    with ui.toggle({False: "I handle cut-down day", True: "Staff handles it"},
+                                   value=not cutdown.stops_for_you(league),
+                                   on_change=lambda e: set_cutdown_staff(e.value)) \
+                            .props("no-caps unelevated dense toggle-color=green-10 color=white text-color=grey-9"):
+                        ui.tooltip("You: the calendar stops after the last preseason game for your cuts to 53, waiver "
+                                   "claims and practice squad. Staff: your staff does all of it and the season goes "
+                                   "straight on to week 1 (it puts in no waiver claims).").props("delay=700")
 
         # ---- Your roster: staff requests, the to-do, moves your staff made ----
         @ui.refreshable
@@ -522,7 +542,18 @@ def build_roster_tab():
                   else "You run your practice squad (your staff only finishes what you leave undone).",
                   position="top")
 
+    def set_cutdown_staff(value):
+        league.settings["cutdown_staff"] = bool(value)
+        mark_changed()
+        ui.notify("Your staff will handle cut-down day: the calendar won't stop for it." if value
+                  else "The calendar will stop on cut-down day for you.", position="top")
+        refresh()
+
     def do_move(action, pid):
+        if action == "claim":
+            from .cutdown_page import claim_window
+            claim_window(pid, refresh)
+            return
         done, msg = season.user_move(league, action, pid)
         ui.notify(msg, type="positive" if done else "warning", position="top")
         if done:
