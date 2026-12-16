@@ -452,7 +452,7 @@ def build_page():
         v = tabs.value
         return v is news_tab or v == "Bitter" or getattr(v, "props", {}).get("name") == "Bitter"
 
-    # History, Records and Hall of Fame are drawn only while you're looking at them (the record
+    # Stats, History, Records and Hall of Fame are drawn only while you're looking at them (the record
     # book adds up every career); otherwise they catch up when you open them.
     lazy_pages = {}           # page -> [draw it now, out of date?]
 
@@ -559,7 +559,7 @@ def build_page():
             with ui.tab_panel(standings_tab).classes("p-0"):
                 refresh_standings = build_standings_tab()
             with ui.tab_panel(stats_tab).classes("p-0"):
-                refresh_stats = build_stats_tab()
+                refresh_stats = lazy("Stats", build_stats_tab())
             with ui.tab_panel(playoffs_tab).classes("p-0"):
                 refresh_playoffs = build_playoffs_tab(on_open_summary=lambda gid: open_summary(gid))
             with ui.tab_panel(news_tab).classes("p-0"):
