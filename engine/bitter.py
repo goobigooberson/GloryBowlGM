@@ -987,9 +987,11 @@ def trending(bits, league):
     """What's trending in the latest weeks shown: hashtags, players and teams, by engagement."""
     if not bits:
         return []
-    # The latest week with games in it (or simply the latest week).
-    weeks = sorted({(b["season"], int(b["cal"])) for b in bits if b.get("kind") == "final"}
-                   or {(b["season"], int(b["cal"])) for b in bits})
+    # The newest season's latest week with games in it (or, in the offseason, simply its latest week).
+    top_season = max(b["season"] for b in bits)
+    newest = [b for b in bits if b["season"] == top_season]
+    weeks = sorted({(b["season"], int(b["cal"])) for b in newest if b.get("kind") == "final"}
+                   or {(b["season"], int(b["cal"])) for b in newest})
     recent = set(weeks[-2:])
     score = {}
     for b in bits:
