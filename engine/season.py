@@ -369,7 +369,7 @@ def new_game(league, g, norms=None):
             mine = tid == league.user_team_id
             routine = not mine or transactions.staff_runs_practice_squad(league)
             league.elevated[tid] = [p.id for p in transactions.elevations_for_game(league, league.injuries, tid,
-                                                                                    out[tid], routine)]
+                                                                                    out[tid], routine, when=cal)]
         extra[tid] = [league.player(pid) for pid in league.elevated.get(tid, [])]
     return Game(league, g["home"], g["away"], seed=seed, norms=norms or build_norms(league),
                 unavailable=out, hurt={tid: playing_hurt(league, tid, cal) for tid in (g["home"], g["away"])},
