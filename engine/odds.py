@@ -45,6 +45,7 @@ SIMS_WORLDS, SIMS_EACH = 100, 20    # playoff odds: 100 guesses at how good ever
 # ------------------------------------------------------------------------------
 
 SPOTS = list(SPOT_POINTS)
+_EVAL_NOTES = ("_eval_priors", "_eval_growth", "_eval_public", "_eval_chart_tape")
 UNITS = {                    # for previews: unit -> its spots
     "quarterback": ["QB"], "ground game": ["RB", "LT", "LG", "C", "RG", "RT"],
     "receivers": ["WR1", "WR2", "WR3", "TE1"], "offensive line": ["LT", "LG", "C", "RG", "RT"],
@@ -100,7 +101,7 @@ class Ratings:
         self.league = league
         self.ids = [t.id for t in league.teams]
         self.line_ups = line_ups
-        self._roster = {}
+        self._roster, self._notes = {}, {}
         now = {t: self._spot_ratings(line_ups[t]) for t in self.ids}
         self.spot_avg = []
         for k in range(len(SPOTS)):
@@ -113,8 +114,17 @@ class Ratings:
         self._results(full, before)
 
     def _spot_ratings(self, picks):
-        lg = self.league
-        return [evaluation.public_overall(lg, lg.player(p)) if p is not None else None for p in picks]
+        # Evaluation remembers what it works out (the typical player at each position) the first time
+        # anyone asks in a season, and every staff's decisions use that. So the oddsmakers keep notes
+        # of their own: otherwise looking at a spread would change what teams do later.
+        lg, d = self.league, self.league.__dict__
+        theirs = {k: d.pop(k) for k in _EVAL_NOTES if k in d}
+        d.update(self._notes)
+        try:
+            return [evaluation.public_overall(lg, lg.player(p)) if p is not None else None for p in picks]
+        finally:
+            self._notes = {k: d.pop(k) for k in _EVAL_NOTES if k in d}
+            d.update(theirs)
 
     def _points(self, ratings):
         # (A spot nobody is left for counts as a man 12 points under the average starter.)
@@ -540,6 +550,11 @@ def _ordinal(n):
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
+def _s(name):
+    """Boston's, Dallas' (as the news writes it)."""
+    return name + ("'" if name.endswith("s") else "'s")
+
+
 def _unit_ranks(league, r):
     memo = league.__dict__.get("_odds_units")
     if memo is None or memo[0] is not r:
@@ -555,12 +570,12 @@ def _unit_ranks(league, r):
 
 # (offense's unit, the defense's unit it meets, how an edge reads, how a defensive edge reads)
 _MATCHUPS = [
-    ("receivers", "secondary", "{a}'s receivers (ranked {ra}) get {b}'s secondary (ranked {rb})",
-     "{b}'s secondary (ranked {rb}) should have the better of {a}'s receivers (ranked {ra})"),
-    ("offensive line", "pass rush", "{a}'s line (ranked {ra}) should keep {b}'s pass rush (ranked {rb}) off the quarterback",
-     "{b}'s pass rush (ranked {rb}) goes after {a}'s line (ranked {ra})"),
-    ("ground game", "run defense", "{a}'s ground game (ranked {ra}) runs at {b}'s front (ranked {rb})",
-     "{b}'s run defense (ranked {rb}) faces {a}'s ground game (ranked {ra})")]
+    ("receivers", "secondary", "{a_s} receivers (ranked {ra}) get {b_s} secondary (ranked {rb})",
+     "{b_s} secondary (ranked {rb}) should have the better of {a_s} receivers (ranked {ra})"),
+    ("offensive line", "pass rush", "{a_s} line (ranked {ra}) should keep {b_s} pass rush (ranked {rb}) off the quarterback",
+     "{b_s} pass rush (ranked {rb}) goes after {a_s} line (ranked {ra})"),
+    ("ground game", "run defense", "{a_s} ground game (ranked {ra}) runs at {b_s} front (ranked {rb})",
+     "{b_s} run defense (ranked {rb}) faces {a_s} ground game (ranked {ra})")]
 PREVIEW_GAP = 14             # places between two units before a preview calls it an edge
 
 
@@ -586,9 +601,16 @@ def preview(league, g, most=3):
         say(100, f"The winner gets {prize}.")
     elif now:
         lines = race.clinch_lines(league, g["week"])
-        for t in (h, a):
-            if t in lines:
-                say(95, f"{city(t)} {lines[t]}.")
+        both = lines.get(h) if lines.get(h) == lines.get(a) else None
+        if both == "clinches the division with a win" and league.team(h).division == league.team(a).division:
+            say(95, f"The winner takes the {league.team(h).division} Division.")
+        elif both:
+            say(95, {"is out with a loss": "The loser is out of the playoff race."}.get(
+                both, f"{city(h)} and {city(a)} each {both.replace('clinches', 'clinch').replace('is out', 'are out')}."))
+        else:
+            for t in (h, a):
+                if t in lines:
+                    say(95, f"{city(t)} {lines[t]}.")
         if league.week >= ODDS_FROM_WEEK and not lines.keys() & {h, a}:
             same_div = league.team(h).division == league.team(a).division \
                 and league.team(h).conference == league.team(a).conference
@@ -603,7 +625,7 @@ def preview(league, g, most=3):
                 t = max((h, a), key=lambda x: (odds[x]["if_win"] or 0) - (odds[x]["if_loss"] or 0))
                 o = odds[t]
                 if o["if_win"] is not None and o["if_win"] - o["if_loss"] >= 0.20:
-                    say(80, f"{city(t)}'s playoff chances: {pct_text(o['if_win'])} with a win, "
+                    say(80, f"{_s(city(t))} playoff chances: {pct_text(o['if_win'])} with a win, "
                             f"{pct_text(o['if_loss'])} with a loss.")
     # Who's hurt: the starters it misses most.
     if now:
@@ -628,8 +650,8 @@ def preview(league, g, most=3):
             ra, rb = ranks[ou][off], ranks[du][dfn]
             gap = abs(ra - rb)
             if gap >= PREVIEW_GAP and (best is None or gap > best[0]):
-                best = (gap, (good if ra < rb else bad).format(a=city(off), b=city(dfn), ra=_ordinal(ra),
-                                                               rb=_ordinal(rb)))
+                best = (gap, (good if ra < rb else bad).format(
+                    a=city(off), b=city(dfn), a_s=_s(city(off)), b_s=_s(city(dfn)), ra=_ordinal(ra), rb=_ordinal(rb)))
     if best:
         say(40 + best[0], best[1] + ".")
     # Form, and the first meeting.
