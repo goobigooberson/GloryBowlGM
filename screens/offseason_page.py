@@ -39,8 +39,7 @@ def report_header(league):
     rep = league.offseason_report
     ui.label(f"{rep['season'] - 1}-{rep['season'] % 100:02d} offseason" if rep else "Offseason") \
         .classes("team-name mt-3")
-    ui.label("Retirements, free agency, the draft, undrafted signings and training camp, so far. Your "
-             "staff makes your draft picks for now (the draft screens come later).").classes("opacity-80")
+    ui.label("Retirements, free agency, the draft, undrafted signings and training camp, so far.").classes("opacity-80")
 
 
 def report_body(league):
@@ -76,8 +75,12 @@ def report_body(league):
             comps = CP.picks(league, rep["season"])
             if comps:
                 from engine import trades as T
+
+                def spot(key):          # no number any more once the draft is over
+                    n = T.pick_number(league, key)
+                    return f", pick {n}" if n else ""
                 section("Compensatory picks awarded to you",
-                        [f"Round {rec['round']}, pick {T.pick_number(league, key) or '-'}: "
+                        [f"Round {rec['round']}{spot(key)}: "
                          + escape(CP.why(league, rec)) for key, rec in comps if rec["team"] == you])
             section("Draft picks", [_player_line(league, d["pid"], f"round {d['round']}, pick {d['pick']}  ·  "
                                                  f"{league.player(d['pid']).college}  ·  overall {seen(league, league.player(d['pid']))}, "

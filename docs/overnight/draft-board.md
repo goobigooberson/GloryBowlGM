@@ -32,7 +32,23 @@
 - Your staff follows your board strictly, even past a need or a red flag.
 
 ## Tests
-RESULTS
+- Compensatory picks, fast games, leagues 101 (7 seasons) and 102 (6): 224 picks in the first draft, 256 in the other
+  11, all 32 earned every year, no illegal teams. A draft by round, sim | real 2017-26 (real includes the special
+  3rds): R3 7.1 | 7.0, R4 4.4 | 5.1, R5 5.2 | 6.3, R6 11.6 | 7.9, R7 3.7 | 6.7. So too many 6ths and too few 7ths.
+  11-16 teams a year get one (real 2025-26: 16 and 15).
+- New `tools/comp_check.py` (league 101, 2 seasons, then a draft): all checks passed (cancelling rules, trading a
+  compensatory pick, save and reload mid-draft, 256 picked, cap rules).
+- `tools/draft_check.py`, 4 leagues x 14 seasons, before and after: the draft still looks real. Starters for 3+
+  seasons after | real: picks 1-5 96 | 93%, 33-48 64 | 67%, 101-140 21 | 24% (before: 94, 62, 25). Late-round players
+  who never start were already too common and 101-140 went from 58 to 63% (real 50); one run each, so it could be
+  luck. Draft-day trades 22.9 a draft | 21.1 (before: 22.0). It now scales real numbers to the sim's picks per draft.
+- Verdicts on real draft classes: about 10% steals and 10% busts after 5 seasons. In the sim after 5: 9-11% and
+  9-12%; after 6 (one class): 11% and 15%.
+- My board: engine test on two fast saves (staff follows it in both drafts, save and reload keep it), run before
+  compensatory picks went in. Board, confirm boxes, staff finishing the draft, Draft history, draft order and
+  offseason report clicked through in the real game by script: no page or server errors.
+- A save stripped of all the new records played its offseason through (224 picks, no illegal teams).
+- NOT run: `screens_check.py`, `trade_check.py`, `news_check.py`, the scoreboard, a real older save.
 
 ## Not done
 - The undrafted free agent step (moved to a later round by the coordinator).
