@@ -29,16 +29,16 @@ from . import season as S
 
 # ---- Knobs -------------------------------------------------------------------
 # Points of margin for each rating point (internal scale) a starter is better than the league's average starter at his
-# spot. Least squares on 6,840 games the sim played (Dec 16: 12 leagues x 2 seasons drafted at the start, 2 random; the
-# league's view of the ratings loses only 0.15 points a game to the true ones).
-SPOT_POINTS = {"QB": 0.218, "RB": 0.066, "WR1": 0.070, "WR2": 0.070, "WR3": 0.070, "TE1": 0.041,
-               "LT": 0.034, "LG": 0.038, "C": 0.038, "RG": 0.038, "RT": 0.034,
-               "LE": 0.029, "LDT": 0.031, "RDT": 0.031, "RE": 0.029, "WLB": 0.064, "MLB": 0.064, "SLB": 0.064,
-               "CB1": 0.056, "CB2": 0.056, "NB": 0.056, "FS": 0.054, "SS": 0.054, "K": 0.057, "P": 0.035}
-HOME_POINTS = 1.9            # what playing at home is worth (fitted too; real NFL 2015-25: 1.7)
-GAME_SD = 12.4               # how far final margins scatter around the spread (real NFL 2015-25: 12.7)
-FORM_SD = 2.2                # how much better or worse than its lineup a team can really be, in points (tried 0.5 to 3:
-                             # 2-2.5 predicts the next games best)
+# spot. Least squares on 13,680 games the sim played (Dec 16: 12 leagues x 4 seasons, half of them drafted at the
+# start; the league's view of the ratings costs only about 0.15 points a game against the true ones).
+SPOT_POINTS = {"QB": 0.225, "RB": 0.074, "WR1": 0.077, "WR2": 0.077, "WR3": 0.077, "TE1": 0.032,
+               "LT": 0.037, "LG": 0.034, "C": 0.034, "RG": 0.034, "RT": 0.037,
+               "LE": 0.038, "LDT": 0.024, "RDT": 0.024, "RE": 0.038, "WLB": 0.055, "MLB": 0.055, "SLB": 0.055,
+               "CB1": 0.058, "CB2": 0.058, "NB": 0.058, "FS": 0.049, "SS": 0.049, "K": 0.053, "P": 0.043}
+HOME_POINTS = 2.0            # what playing at home is worth (fitted too; real NFL 2015-25: 1.7)
+GAME_SD = 12.6               # how far final margins scatter around the spread (real NFL 2015-25: 12.7)
+FORM_SD = 2.0                # how much better or worse than its lineup a team can really be, in points (tried 0.5 to 3:
+                             # 2 predicts the next games best)
 DRIFT_SD = 1.5               # how much a team can still change by the end of the season (injuries, form)
 ODDS_FROM_WEEK = 8           # playoff odds are shown from this week on
 SIMS_WORLDS, SIMS_EACH = 100, 20    # playoff odds: 100 guesses at how good everyone really is x 20 seasons each
@@ -235,9 +235,9 @@ def pct_text(x):
 
 
 def closing_line(league, g):
-    """Called just before a game of yours or anyone's goes in the books (season.record_game): the
-    home team's number, kept in its box score so the line can be checked against the result.
-    Only in a game you're playing: the check tools' leagues don't need it."""
+    """The home team's number as a game goes in the books (season.record_game), kept in its box
+    score ("line") so spreads can be checked against results. Results of the same week don't
+    count in it yet. Only in leagues with a team of yours: the check tools don't need it."""
     if league.user_team_id is None or S.is_preseason_game(g) or not available(league):
         return None
     ln = line(league, {**g, "played": False})

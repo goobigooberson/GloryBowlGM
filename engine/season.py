@@ -410,6 +410,8 @@ def record_game(league, g, game):
     """Store a finished game: score, box score and the injuries it caused."""
     if g["played"]:
         return
+    from . import odds
+    line = odds.closing_line(league, g)          # the point spread it was played at
     home, away = game.teams
     g["played"] = True
     g["home_score"], g["away_score"] = game.state.score[0], game.state.score[1]
@@ -429,6 +431,8 @@ def record_game(league, g, game):
                    for d in box.drives],
         "weather": (site + ". " if site else "") + game.weather.text(),
     }
+    if line is not None:
+        league.boxes[g["id"]]["line"] = line
     from . import postgame
     if postgame.keeps_log(league, g, game):
         league.boxes[g["id"]]["log"] = postgame.pack_log(game)     # your games' play-by-play, kept to read later

@@ -21,6 +21,7 @@ from engine import playoffs as po
 from engine import season as S
 from engine import schedule as sched
 from . import popups
+from . import race_view as RV
 from .popups import team_link
 from .state import state, FREE_AGENTS
 
@@ -151,6 +152,7 @@ def build_schedule_tab():
     """Builds the Schedule tab. Returns a function that refreshes it."""
     league = state.league
     ui.add_head_html(SCOREBOARD_CSS)
+    RV.install()
     has_pre = bool(league.preseason)
     first_cal = 1 if has_pre else P + 1
 
@@ -242,8 +244,10 @@ def build_schedule_tab():
             else:
                 aw = hw = ""
                 scores = ("", "")
-                note = "Not played yet"
+                note = RV.line_words(league, g) or "Not played yet"
             where = S.site_text(league, g) if g.get("neutral") else f"at {h.city}"
+            if g["played"]:
+                where = RV.line_words(league, g) or where
 
             def line(t, cls, pts, tag=""):
                 return (f'<div class="wk-team {cls}"><span class="wk-ab">{escape(t.abbrev)}</span>'
@@ -254,10 +258,15 @@ def build_schedule_tab():
                     f'<div class="wk-card{" mine" if mine else ""}{" played" if g["played"] else ""}{sel}">'
                     + line(a, aw, scores[0]) + line(h, hw, scores[1], ' <span class="wk-home">home</span>'
                                                     if not g.get("neutral") else "")
-                    + f'<div class="wk-foot"><span class="{"wk-final" if g["played"] else ""}">{note}</span>'
+                    + (RV.preview_html(league, g) if cal == S.calendar(league) else "")
+                    + f'<div class="wk-foot"><span class="{"wk-final" if g["played"] else "wk-line"}">{escape(note)}</span>'
                       f'<span>{escape(where)}</span></div></div>', sanitize=False)
             if g["played"]:
                 card.on("click", lambda _e, gid=g["id"]: pick_game(gid))
+        if not pre and any(not g["played"] for g in games):
+            ui.label(("Early lines: they move with results and injuries. " if cal > S.calendar(league) else "")
+                     + "'PIT by 3.5' means Pittsburgh is expected to win by about that many points. "
+                     + RV.favorites_text(league)).classes("legend mt-2")
         playing = {t for g in games for t in (g["home"], g["away"])}
         off = sorted(t.abbrev for t in league.teams if t.id not in playing)
         if post:
@@ -351,7 +360,8 @@ def build_schedule_tab():
             res = f'<span class="res-{k.lower()}">{txt}</span>'
             cls = " played"
         else:
-            res, cls = '<span class="legend">-</span>', ""
+            line = RV.line_words(league, g).partition(" · ")[0]      # the spread, until it's played
+            res, cls = f'<span class="legend">{escape(line or "-")}</span>', ""
         row = ui.html(f'<div class="team-sched{cls}{current}{sel}"><span>{week_txt}</span>'
                       f'<span>{when}</span><span>{opp_txt}</span>'
                       f'<span>{res}</span><span class="num">{record}</span></div>',

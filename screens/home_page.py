@@ -16,10 +16,11 @@ from nicegui import background_tasks, run, ui
 from engine import cutdown
 from engine import news
 from engine import playoffs as po
+from engine import race
 from engine import season
 from engine import stats
 from engine import transactions
-from . import popups, report_card, theme
+from . import popups, race_view, report_card, theme
 from .schedule_page import date_text, pre_date_text, result_text
 from .state import state, injury_code, injury_text, mark_changed
 
@@ -177,6 +178,9 @@ def build_home_tab(go, watch, open_summary, on_change):
                     if not g["played"]:
                         main_button("Watch my game", watch) \
                             .tooltip("Play it snap by snap. The other games sim when you press Sim week.")
+                line = race_view.home_line(league, g, team.id)      # the spread, playoff chances, a preview
+                if line:
+                    ui.html(line, sanitize=False)
             last_game(team)
 
     def _no_game_text(team, pre, post):
@@ -317,11 +321,13 @@ def build_home_tab(go, watch, open_summary, on_change):
             return
         rec = season.records(league)
         ids = season.division_standings(league, rec)[team.conference][team.division]
+        marks = race.marks(league)
         rows = ['<div class="div-row div-head"><span>Team</span><span class="num">W-L</span>'
                 '<span class="num">PF</span><span class="num">PA</span><span class="num">Last 5</span></div>']
         for t in ids:
             r = rec[t]
             rows.append(f'<div class="div-row{" mine" if t == team.id else ""}"><span>{popups.team_link(league.team(t))}'
+                        f'{race_view.mark_html(marks.get(t))}'
                         f'</span><span class="num">{season.record_text(r)}</span><span class="num">{r["pf"]}</span>'
                         f'<span class="num">{r["pa"]}</span><span class="num">{_streak(r["results"][-5:])}</span></div>')
         sec = card(f"{escape(team.division)} Division", ("Full standings", lambda: go("Standings")), "Division")
