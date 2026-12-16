@@ -9,6 +9,7 @@
 # once when you create it, so it shows up in Load game.
 
 from engine import depth
+from engine import injuries
 from engine import saves
 from engine import season
 from engine.database import load_league, save_league, write_history
@@ -218,7 +219,7 @@ def injury_text(pid):
         return "In the concussion protocol: can't play until he's cleared"
     n = inj["weeks"]
     left = season.games_left(league, inj["team"])
-    if n >= left:
+    if n >= left or (inj.get("initial", 0) >= injuries.SEASON_ENDING_WEEKS and not inj.get("carryover")):
         when = "out for the season"
     else:
         when = f"about {n} more week{'s' if n != 1 else ''}"

@@ -626,12 +626,21 @@ def team_season_summary(league):
     """One line per team for the season just finished (kept for good)."""
     rec = records(league)
     ranks = po.division_ranks(league)
+    from . import stats
+    totals = {phase: stats.team_totals(league, phase) for phase in (stats.REGULAR, stats.PLAYOFFS)}
+
+    def kept(tid):
+        """The Team stats page's numbers, so it can show this season all offseason."""
+        return {phase: {"g": r["g"], "pf": r["pf"], "pa": r["pa"],
+                        "off": {k: round(v, 2) for k, v in r["off"].items() if v},
+                        "def": {k: round(v, 2) for k, v in r["def"].items() if v}}
+                for phase, by_team in totals.items() for r in (by_team[tid],)}
     out = []
     for t in league.teams:
         r = rec[t.id]
         out.append({"team": t.id, "season": league.season, "w": r["w"], "l": r["l"], "t": r["t"],
                     "pf": r["pf"], "pa": r["pa"], "div_rank": ranks.get(t.id, 0) + 1,
-                    "seed": po.seed_of(league, t.id), "result": playoff_result(league, t.id)})
+                    "seed": po.seed_of(league, t.id), "result": playoff_result(league, t.id), "stats": kept(t.id)})
     return out
 
 

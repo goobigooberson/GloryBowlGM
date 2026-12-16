@@ -772,8 +772,12 @@ def process_waivers(league, injuries, recovering, cal, label, records=None, rng=
     a team under 90 needn't cut anyone. same_spot (final cuts): the claiming
     team lets go of the worst player at that position, keeping its 53's mix."""
     camp = in_camp(league) if camp is None else camp
-    pending = [w for w in league.waivers if w["cal"] < cal]
-    league.waivers = [w for w in league.waivers if w["cal"] >= cal]
+    # (Your own moves are dated the week you made them, so they clear at the end of that
+    # week, as the Roster page says. Before Dec 15 they waited a week longer.)
+    you = league.user_team_id
+    ready = [w["cal"] < cal or (you is not None and w["team"] == you and w["cal"] <= cal) for w in league.waivers]
+    pending = [w for w, r in zip(league.waivers, ready) if r]
+    league.waivers = [w for w, r in zip(league.waivers, ready) if not r]
     if not pending:
         return
     order = waiver_order(league, records)
@@ -1176,17 +1180,9 @@ def refresh_user_chart(league, tid):
     your starter at a spot left, the best fit there moves in, your other
     choices stay in your order (offseason.update_depth_charts, one team)."""
     roster = league.team_players(tid)
-    roster_ids = {p.id for p in roster}
-    auto = depth.auto_depth_chart(roster)
-    chart = league.depth_charts.get(tid, {})
-    for slot, ids in auto.items():
-        old = chart.get(slot, [])
-        kept = [pid for pid in old if pid in roster_ids]
-        if not old or old[0] not in roster_ids:
-            kept = ids[:1] + [pid for pid in kept if pid not in ids[:1]]
-        fill = [pid for pid in ids if pid not in kept]
-        chart[slot] = (kept + fill)[:max(len(old), len(ids))]
-    league.depth_charts[tid] = chart
+    league.depth_charts[tid] = depth.keep_your_order(league.depth_charts.get(tid, {}), roster,
+                                                     league.settings.get("chart_roster"))
+    league.settings["chart_roster"] = sorted(p.id for p in roster)
 
 
 def count_reserve_games(league, team_ids):

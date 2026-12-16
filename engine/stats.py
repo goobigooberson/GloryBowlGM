@@ -28,6 +28,46 @@ def _games(league, phase):
     return [g for g in pool if g["played"] and g["id"] in league.boxes]
 
 
+def shown_season(league):
+    """The season the Stats pages show: this one once it has games, until then
+    (the offseason and preseason) last season, if the league played one."""
+    if _games(league, REGULAR) or not any(r["season"] == league.season - 1 for r in league.career[-1:]):
+        return league.season
+    return league.season - 1
+
+
+def past_player_totals(league, season, phase=REGULAR):
+    """player_totals for a finished season, from the archive."""
+    by_pid = defaultdict(list)
+    for r in league.career:
+        if r["season"] == season and r["phase"] == phase:
+            by_pid[r["pid"]].append(r)
+    out = {}
+    for pid, rows in by_pid.items():
+        out[pid] = add_up([{k: v for k, v in r["stats"].items() if k != "team"} for r in rows])
+        out[pid]["team"] = rows[-1]["team"]
+    return out
+
+
+def past_team_games(league, season, phase=REGULAR):
+    if phase == REGULAR:
+        return {r["team"]: r["w"] + r["l"] + r["t"] for r in league.team_history if r["season"] == season}
+    n = defaultdict(int)
+    for r in league.career:
+        if r["season"] == season and r["phase"] == phase:
+            n[r["team"]] = max(n[r["team"]], int(r["stats"].get("gp", 0)))
+    return n
+
+
+def past_team_totals(league, season, phase=REGULAR):
+    """team_totals for a finished season, or None if it wasn't kept (seasons finished before Dec 15)."""
+    out = {r["team"]: r["stats"][phase] for r in league.team_history if r["season"] == season and "stats" in r}
+    if not out:
+        return None
+    return {tid: {**r, "off": defaultdict(float, r["off"]), "def": defaultdict(float, r["def"])}
+            for tid, r in out.items()}
+
+
 def player_totals(league, phase=REGULAR):
     """{player id: {"team": team id (latest), "gp": games, stat: total, ...}}."""
     games = _games(league, phase)
@@ -271,9 +311,11 @@ def derived(s):
         "kr_avg": s.get("kr_yds", 0) / s["kr"] if s.get("kr") else 0.0,
         "pr_avg": s.get("pr_yds", 0) / s["pr"] if s.get("pr") else 0.0,
         "scrim_yds": s.get("rush_yds", 0) + s.get("rec_yds", 0),
-        "total_td": s.get("rush_td", 0) + s.get("rec_td", 0) + s.get("ret_td", 0) + s.get("def_td", 0),
+        "ret_td": s.get("kr_td", 0) + s.get("pr_td", 0),
     }
-    d["points"] = 6 * d["total_td"] + 3 * s.get("fgm", 0) + s.get("xpm", 0)
+    d["total_td"] = s.get("rush_td", 0) + s.get("rec_td", 0) + d["ret_td"] + s.get("def_td", 0)
+    d["points"] = 6 * d["total_td"] + 3 * s.get("fgm", 0) + s.get("xpm", 0) + 2 * s.get("two_pt", 0) \
+        + 2 * s.get("safeties", 0)
     return d
 
 
@@ -332,10 +374,11 @@ def value(s, key):
     return derived(s).get(key, 0)
 
 
-def leaders(league, key, phase=REGULAR, n=10, per_game_min=None, min_of=None):
-    """Top n players for one stat: [(player, team id, value)]."""
-    totals = player_totals(league, phase)
-    games = team_games(league, phase)
+def leaders(league, key, phase=REGULAR, n=10, per_game_min=None, min_of=None, totals=None, games=None):
+    """Top n players for one stat: [(player, team id, value)]. totals, games: a past season's
+    (past_player_totals, past_team_games) instead of this one's."""
+    totals = player_totals(league, phase) if totals is None else totals
+    games = team_games(league, phase) if games is None else games
     by_id = {p.id: p for p in league.players}
     rows = []
     for pid, s in totals.items():

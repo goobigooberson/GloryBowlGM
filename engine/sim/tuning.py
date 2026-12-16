@@ -452,3 +452,15 @@ CENTER = {
     "yac2": 0.051,
     "yac3": 0.017,
 }
+
+
+# ---- 4th down when behind late (Dec 15; real play-by-play, 2018-25) ----------
+# In overtime a trailing team's possession is its last, and inside two minutes it
+# almost always is: before this, AI coaches sometimes punted the game away.
+LATE_FG_OT_SHORT = 0.25         # overtime, down 1-3, in range, 4th and 3 or less (1 of 4; longer: always kick)
+LATE_FG_TIE_SHORT = 0.93        # last two minutes, down 1-3, in range, 4th and 3 or less (28 of 30; longer: always)
+LATE_FG_TWO_SCORES = (0.53, 0.82)   # last two minutes, down 9-11, in range: 4th and 3 or less / longer
+LATE_PUNT_HOPELESS = 0.31       # last two minutes, down 17+, on its own side of the field
+LATE_PUNT_DEEP = 0.47           # 1:30-2:00 left, down 1-11, 4th and 10+ at its own 22 or worse, 2+ timeouts
+LATE_FG_BEHIND = (0.89, 0.0, 0.12)  # 2-5 minutes left, in range: down 9-11 / 12-16 / 17+
+LATE_PUNT_BEHIND = ((0.09, 0.03), (0.0, 0.18), (0.13, 0.45))    # same, out of range: (near midfield, deeper)

@@ -810,6 +810,13 @@ def carousel_start(league, lines, rng=None):
         s = staff_of(league, t.id)
         r = by_team.get(t.id, {})
         if t.id == user:
+            # Your interim coaches' jobs are open, and the interims are candidates like anyone
+            # else (Dec 15: an interim head coach used to keep the job closed until it was too
+            # late to make anyone an offer for it).
+            for job, c in list(s.items()):
+                if c and c.get("interim"):
+                    _unseat(league, c)
+            s = staff_of(league, t.id)
             expiring_user = [job for job, c in s.items() if c and (c["through"] or 0) < league.season]
             continue
         for job in ("OC", "DC"):
@@ -1130,8 +1137,9 @@ def fire_in_season(league, tid, job):
             if s[j]:
                 interim = s[j]
                 old = j
+                pay = interim["salary"]
                 _unseat(league, interim)
-                _seat(league, interim, tid, "HC", league.season, league.season, interim["salary"], interim=True)
+                _seat(league, interim, tid, "HC", league.season, league.season, pay, interim=True)
                 _log(league, tid, interim, "HC", "interim")
                 _fill_interim(league, rng, tid, old)
                 break

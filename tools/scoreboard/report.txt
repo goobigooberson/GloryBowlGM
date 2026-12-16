@@ -1,12 +1,15 @@
 ==============================================================================================================
-SCOREBOARD 2026-10-26 22:12  suites: fa, sim, determinism, rookies, integration, speed  (449 s)
-Compared with the baseline of 2026-10-26 21:48. A change counts if it's more than 3x the normal run-to-run swing.
+SCOREBOARD 2026-12-15 19:38  suites: fa, sim, determinism, rookies, integration, speed  (400 s)
+Compared with the baseline of 2026-10-26 22:12. A change counts if it's more than 3x the normal run-to-run swing.
 ==============================================================================================================
 MUST BE ZERO: all fine
 
-CHANGES BIGGER THAN THE NOISE (0):
+CHANGES BIGGER THAN THE NOISE (2):
+  verdict   measure                                        now   (noise)   baseline      real  why
+  IMPROVED  rookies.r1.ever                              90.8%   +/-3.9%      95.1%     92.0%  -3.3 x noise  (round 1: drafted players who are regulars in years 1-5)
+  FASTER    speed.sec_resign_phase                       0.12s  +/-0.00s      0.23s         -  -47%  (seconds: start of league year phase)
 
-OUTSIDE THE REAL RANGE NOW (sim measures with a real five-season range): 19
-  pass_yds>=4500 low, pass_int#1 HIGH, rush_att>=200 low, rush_td>=8 HIGH, rec_td>=10 HIGH, wr_rec_yds>=1300 HIGH, te_rec#1 low, db_tackles>=80 HIGH, dl_tackles>=50 HIGH, solo>=100 HIGH, edge_sacks>=10 HIGH, edge_sacks>=12 HIGH, pd>=15 HIGH, tfl#1 low, tfl#5 low, tfl>=10 HIGH, fga#20 HIGH, fga#32 HIGH, fga>=35 HIGH
+OUTSIDE THE REAL RANGE NOW (sim measures with a real five-season range): 22
+  pass_int>=15 HIGH, rush_td>=8 HIGH, wr_rec_yds>=1300 HIGH, tackles>=80 HIGH, db_tackles#5 low, db_tackles>=80 HIGH, dl_tackles>=50 HIGH, solo>=100 HIGH, edge_sacks#10 HIGH, edge_sacks#20 HIGH, edge_sacks>=10 HIGH, edge_sacks>=12 HIGH, pd>=15 HIGH, tfl>=10 HIGH, fgm#10 HIGH, fgm>=30 HIGH, fgm>=35 HIGH, fga#10 HIGH, fga#20 HIGH, fga#32 HIGH, fga>=35 HIGH, punts#1 low
 
-Everything else (411 measures) is within the noise of the baseline.
+Everything else (409 measures) is within the noise of the baseline.

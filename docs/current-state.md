@@ -36,7 +36,7 @@ Read this, then search `docs/build-log.md` for your topic (section 6). Where the
 
 **Finances** - built Oct 26; stadium projects are next. `finances.py` (markets, real stadium mix, hidden franchise pull, two ticket prices a year, every team's books, owner money factor; profits drift only the staff budget), `news_finances.py`, `screens/finances_page.py`. `finance_check.py`: revenue 2.63x cap / 2.59, profit 0.48x / 0.45-0.50, ticket $160 / $161, crowd 67,963 / 69,376. Gaps: top team 1.42x average / 1.86x; 4.8% of team-seasons lose money / none.
 
-**Screens, UI, windows** - built; UI overhaul with Gemini in progress. `main_page.py` (team-colored bar, page strip with badges), `nav.SECTIONS` (Home; Team: Roster, Depth chart, Position counts, Contracts, Trades, Staff, Finances; Schedule: Schedule, Watch a game, Playoffs; League: Standings, Stats, Awards, History, Records, Hall of Fame, League finances; Draft (offseason only); Bitter), `home_page.py`, `theme.py` (`DESKTOP_CSS`, `TOPBAR_CSS`, `STEP2_CSS`, `STEP3_HOME_CSS`, `TEAM_COLORS`), `popups.py`, `windows.py` (OS windows at fixed sizes). Gemini Steps 1-3 merged; Step 4 (game screen) package in `docs/for-gemini-step4/`, awaiting Gemini. Gaps: no postgame screen; windows don't remember position; harmless Quasar "Anchor" warnings.
+**Screens, UI, windows** - built; UI overhaul with Gemini in progress. `main_page.py` (team-colored bar, page strip with badges), `nav.SECTIONS` (Home; Team: Roster, Depth chart, Position counts, Contracts, Trades, Staff, Finances; Schedule: Schedule, Watch a game, Playoffs; League: Standings, Stats, Awards, History, Records, Hall of Fame, League finances; Draft (offseason only); Bitter), `home_page.py`, `theme.py` (`DESKTOP_CSS`, `TOPBAR_CSS`, `STEP2_CSS`, `STEP3_HOME_CSS`, `TEAM_COLORS`), `popups.py`, `windows.py` (OS windows at fixed sizes). Gemini Steps 1-3 merged; Step 4 (game screen) package in `docs/for-gemini-step4/`, awaiting Gemini. Gaps: no postgame screen; windows don't remember position; harmless Quasar "Anchor" warnings. `error_log.py`: errors go to `saves/error-log.txt` (ask Blake for it when something breaks); one Sim/Next step at a time (Dec 15).
 
 **Check tools** (`tools/README.md`) - `scoreboard.py` (~10 min; suites fa, sim, determinism, rookies (8 leagues), integration, speed; ~380 numbers with noise bands; `--set`, `--save-baseline`), `lab.py`, `same_results.py`, `sweep.py`, `make_test_saves.py` + `screens_check.py` (last: 1,620 steps, 0 problems), `integration_check.py` (last: 0 problems), plus the per-system checks above. The fixed "saved" test league is `tools/data/realism_league.db`. Same seed = same league and results; New game is unseeded, so every new game differs.
 
@@ -69,11 +69,13 @@ Read this, then search `docs/build-log.md` for your topic (section 6). Where the
 - Hall of Fame: 25-season ballot, 5 a year, no pre-league careers, vote counts shown.
 - FA commitment (Oct 26): all-in teams count half their later restructure room, its guard, 0.1% minimum restructure.
 - Finances: the Oct 26 list (demand sensitivity, prices reset yearly, owner factor, seats/suites, value multiple, fan support).
+- Fix-up pass (Dec 15): fame growth numbers, guarantee weights, draft-room margins (8%, 35% with nobody in mind), new players slot in behind your starter with a note, club seats max 10x.
 - Looks: title screen, yellow main buttons, green headers, `DESKTOP_CSS`, 25 team color pairs, section name "Draft", Position counts as its own page.
 
 ## 5. Open threads, roughly by importance
 
 1. Blake's open questions: coordinators' pass lean following team quality (fixes the pass-happy end and tempo spread)? Tune punt returns? How Developed % feels?
+   Should star free agents hold a minimum price in summer? (~11 a year reach camp asking 1-3% of the cap, because teams that want them have no room; more AI restructuring was tried Dec 15 and broke cap legality.)
 2. Free agency mid-market shortfall and near-broke teams not being winners.
 3. Contract money pacing (cash spread, rookie bonuses), which also skews finances.
 4. Sim: red-zone rebalance, 10+ TFL seasons, return tables, defensive blowout rest and DB rotation.

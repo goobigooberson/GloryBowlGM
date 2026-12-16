@@ -240,6 +240,11 @@ def article(phrase):
     return "an" if phrase[:1].lower() in "aeiou" or phrase.startswith(("MCL", "LCL")) else "a"
 
 
+def year_pro(n):
+    """"a 5-year pro", "an 8-year pro"."""
+    return f"{'an' if n in (8, 11, 18) else 'a'} {n}-year pro"
+
+
 def pos_abbr(p):
     return POS_ABBR.get(p.position, p.position)
 
@@ -1730,7 +1735,8 @@ def _injuries(ctx, season, games):
         rng = ctx.rng(season, "inj", n)
         weeks = e["weeks"]
         remaining = total_end - int(cal)
-        season_over = weeks >= I.SEASON_ENDING_WEEKS or weeks >= remaining
+        # (hurt in the last game, only an injury that would have ended a season counts as one)
+        season_over = weeks >= I.SEASON_ENDING_WEEKS or 0 < remaining <= weeks
         # Back, at the earliest, after the last regular-season week.
         rest_of_regular = (not season_over and 6 <= cal and int(cal) <= 5 + ctx.n_weeks - 3
                            and int(cal) + weeks > 5 + ctx.n_weeks)
@@ -1924,7 +1930,7 @@ def _notable_move(ctx, season, cal, n, t, p, last_release):
         heads = [f"{c} releases {vet}{pos_abbr(p)} {p.name}", f"{c} cuts {pos_abbr(p)} {L}",
                  f"{L} let go by {c}"]
         body = (f"The {ctx.full(tid)} {'waived' if move == 'Waived' else 'released'} {vet}{POS_WORD[p.position]} "
-                f"{p.name}, {'a ' + plural(p.experience, 'year') + ' pro' if p.experience else 'a rookie'}"
+                f"{p.name}, {year_pro(p.experience) if p.experience else 'a rookie'}"
                 f"{', in ' + t['when'] if t.get('when') else ''}.")
         if t.get("note"):
             body += f" Note: {t['note']}."
@@ -1940,7 +1946,7 @@ def _notable_move(ctx, season, cal, n, t, p, last_release):
                + ".") if prior else ""
         heads = [f"{c} signs {pos_abbr(p)} {p.name}", f"{L} lands with {c}", f"{c} adds {pos_abbr(p)} {L}"]
         body = (f"The {ctx.full(tid)} signed {POS_WORD[p.position]} {p.name}"
-                f"{', a ' + plural(p.experience, 'year') + ' pro' if p.experience else ''}.{frm}")
+                f"{', ' + year_pro(p.experience) if p.experience else ''}.{frm}")
         ctx.add(season, cal, "moves", ctx.pick(("sign", season, int(cal)), rng, heads), body, teams=[tid],
                 players=[p.id], importance=24 + (8 if cal_imp >= NOTABLE else 0), key=f"sign-{season}-{n}")
         from . import bitter

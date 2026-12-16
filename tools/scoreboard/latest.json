@@ -1,7 +1,7 @@
 {
  "fa.room_w1_most": {
-  "mean": 0.30926201371451584,
-  "se": 0.02392941811466395,
+  "mean": 0.2736923888736465,
+  "se": 0.019469214309390213,
   "n": 12,
   "real": 0.26405030714995453,
   "label": "cap room after FA's first wave: most",
@@ -10,8 +10,8 @@
   "real_hi": null
  },
  "fa.room_w1_5th": {
-  "mean": 0.15650455052286963,
-  "se": 0.012445036030621606,
+  "mean": 0.15332010502220378,
+  "se": 0.013332267858855112,
   "n": 12,
   "real": 0.16307555219785963,
   "label": "cap room after the first wave: 5th most",
@@ -20,8 +20,8 @@
   "real_hi": null
  },
  "fa.room_w1_median": {
-  "mean": 0.07330821822808946,
-  "se": 0.003354339806577223,
+  "mean": 0.07482506139821396,
+  "se": 0.004455314588361342,
   "n": 12,
   "real": 0.07968529107726594,
   "label": "cap room after the first wave: median team",
@@ -30,8 +30,8 @@
   "real_hi": null
  },
  "fa.room_w1_24th": {
-  "mean": 0.03744399444272338,
-  "se": 0.004037680057750197,
+  "mean": 0.03853097938444873,
+  "se": 0.0038800287543580884,
   "n": 12,
   "real": 0.036565838140727835,
   "label": "cap room after the first wave: 24th",
@@ -40,8 +40,8 @@
   "real_hi": null
  },
  "fa.teams_under_2pct_w1": {
-  "mean": 5.5,
-  "se": 0.5967081414398551,
+  "mean": 6.166666666666667,
+  "se": 0.6134024993938534,
   "n": 12,
   "real": 5.75,
   "label": "teams under 2% of the cap after the first wave",
@@ -50,8 +50,8 @@
   "real_hi": null
  },
  "fa.room_open_median": {
-  "mean": 0.13600050019778653,
-  "se": 0.008026595867691368,
+  "mean": 0.13053566937768027,
+  "se": 0.008528808510859706,
   "n": 12,
   "real": null,
   "label": "cap room when FA opens: median team",
@@ -60,8 +60,8 @@
   "real_hi": null
  },
  "fa.room_open_24th": {
-  "mean": 0.07783747105815507,
-  "se": 0.007398871788776147,
+  "mean": 0.06748235728839981,
+  "se": 0.007028818261915293,
   "n": 12,
   "real": 0.02662490211433046,
   "label": "cap room when FA opens: 24th",
@@ -70,8 +70,8 @@
   "real_hi": null
  },
  "fa.teams_under_2pct_open": {
-  "mean": 3.9166666666666665,
-  "se": 0.35798961668820184,
+  "mean": 4.333333333333333,
+  "se": 0.6071959063489055,
   "n": 12,
   "real": 8,
   "label": "teams under 2% of the cap when FA opens",
@@ -80,8 +80,8 @@
   "real_hi": null
  },
  "fa.voided": {
-  "mean": 28.916666666666668,
-  "se": 5.263450782653349,
+  "mean": 27.333333333333332,
+  "se": 4.394096130955809,
   "n": 12,
   "real": 73,
   "label": "deals that void as the league year turns",
@@ -90,8 +90,8 @@
   "real_hi": null
  },
  "fa.voided_teams": {
-  "mean": 14.75,
-  "se": 2.085756166928145,
+  "mean": 14.083333333333334,
+  "se": 2.016816924029176,
   "n": 12,
   "real": 23,
   "label": "teams with a deal voiding",
@@ -100,8 +100,8 @@
   "real_hi": null
  },
  "fa.void_dead_mean": {
-  "mean": 0.018531242499407515,
-  "se": 0.004241679209855488,
+  "mean": 0.01614768545248052,
+  "se": 0.0036306747761898996,
   "n": 12,
   "real": 0.04,
   "label": "void-year dead money (average team)",
@@ -110,8 +110,8 @@
   "real_hi": null
  },
  "fa.void_dead_max": {
-  "mean": 0.10524977515789774,
-  "se": 0.019443548410150713,
+  "mean": 0.11242283559583281,
+  "se": 0.02259431281914252,
   "n": 12,
   "real": 0.22,
   "label": "void-year dead money: the most of any team",
@@ -120,8 +120,8 @@
   "real_hi": null
  },
  "fa.void_dead_10": {
-  "mean": 1.5833333333333333,
-  "se": 0.7012794944192575,
+  "mean": 1.1666666666666667,
+  "se": 0.4051436956703314,
   "n": 12,
   "real": 3.5,
   "label": "teams with 10%+ of the cap in void-year dead money",
@@ -130,8 +130,8 @@
   "real_hi": null
  },
  "fa.open2_streak_max": {
-  "mean": 1.5,
-  "se": 0.19462473604038075,
+  "mean": 1.75,
+  "se": 0.2175970699446223,
   "n": 12,
   "real": null,
   "label": "longest run of league years a team opens FA under 2% of the cap",
@@ -140,8 +140,8 @@
   "real_hi": null
  },
  "fa.same_all": {
-  "mean": 0.5003668603581009,
-  "se": 0.00929678962064831,
+  "mean": 0.5042470795303812,
+  "se": 0.008605053977984695,
   "n": 12,
   "real": 0.604,
   "label": "last season's players on the same team at week 1",
@@ -150,8 +150,8 @@
   "real_hi": null
  },
  "fa.new_all": {
-  "mean": 0.3106223889086495,
-  "se": 0.004373614866010281,
+  "mean": 0.3053267682117396,
+  "se": 0.004077162931813229,
   "n": 12,
   "real": 0.205,
   "label": "...on a new team",
@@ -160,8 +160,8 @@
   "real_hi": null
  },
  "fa.gone_all": {
-  "mean": 0.18901075073324958,
-  "se": 0.006479778891019857,
+  "mean": 0.1904261522578792,
+  "se": 0.005886766329473286,
   "n": 12,
   "real": 0.19,
   "label": "...out of the league",
@@ -170,8 +170,8 @@
   "real_hi": null
  },
  "fa.gone_0_2": {
-  "mean": 0.12281529290731193,
-  "se": 0.003393394963527173,
+  "mean": 0.12205083308628954,
+  "se": 0.003798563883562062,
   "n": 12,
   "real": 0.135,
   "label": "out of the league: 0-2 seasons",
@@ -180,8 +180,8 @@
   "real_hi": null
  },
  "fa.gone_3_4": {
-  "mean": 0.19893183627258199,
-  "se": 0.012684695009057662,
+  "mean": 0.21070863696749917,
+  "se": 0.012722555020477,
   "n": 12,
   "real": 0.18,
   "label": "out of the league: 3-4 seasons",
@@ -190,8 +190,8 @@
   "real_hi": null
  },
  "fa.gone_5_7": {
-  "mean": 0.22203247772986723,
-  "se": 0.009322196508737394,
+  "mean": 0.22327016531594773,
+  "se": 0.00806132214302544,
   "n": 12,
   "real": 0.231,
   "label": "out of the league: 5-7 seasons",
@@ -200,8 +200,8 @@
   "real_hi": null
  },
  "fa.gone_8p": {
-  "mean": 0.3398176056617721,
-  "se": 0.008820188822170272,
+  "mean": 0.32666070841349704,
+  "se": 0.006634382397370305,
   "n": 12,
   "real": 0.365,
   "label": "out of the league: 8+ seasons",
@@ -220,8 +220,8 @@
   "real_hi": null
  },
  "fa.market_deals": {
-  "mean": 270.9166666666667,
-  "se": 10.939543459903211,
+  "mean": 270.0833333333333,
+  "se": 10.800854577113777,
   "n": 12,
   "real": 299.90000000000003,
   "label": "market deals (1%+ of the cap) a league year",
@@ -230,8 +230,8 @@
   "real_hi": null
  },
  "fa.market_new_team": {
-  "mean": 101.58333333333333,
-  "se": 3.3630305897322357,
+  "mean": 100.08333333333333,
+  "se": 4.530132002447165,
   "n": 12,
   "real": 147.8,
   "label": "market deals with a new team",
@@ -240,8 +240,8 @@
   "real_hi": null
  },
  "fa.market_resigned": {
-  "mean": 124,
-  "se": 5.335700232368472,
+  "mean": 125.33333333333333,
+  "se": 5.560048688108892,
   "n": 12,
   "real": 101.8,
   "label": "market re-signings",
@@ -250,8 +250,8 @@
   "real_hi": null
  },
  "fa.market_extensions": {
-  "mean": 45.333333333333336,
-  "se": 4.655289160913334,
+  "mean": 44.666666666666664,
+  "se": 4.234299579540037,
   "n": 12,
   "real": 50.3,
   "label": "market extensions",
@@ -260,8 +260,8 @@
   "real_hi": null
  },
  "fa.fair_good_fa_signings": {
-  "mean": 85,
-  "se": 2.23606797749979,
+  "mean": 83.5,
+  "se": 3.3495816111414527,
   "n": 12,
   "real": 75.6,
   "label": "good free agents changing teams (fair-price check)",
@@ -270,8 +270,8 @@
   "real_hi": null
  },
  "fa.fair_under_60pct": {
-  "mean": 0.47412146886084644,
-  "se": 0.01792104174681859,
+  "mean": 0.4701602723317455,
+  "se": 0.017286134426601183,
   "n": 12,
   "real": 0.3456,
   "label": "...signing under 60% of market value",
@@ -280,8 +280,8 @@
   "real_hi": null
  },
  "fa.fair_under_40pct": {
-  "mean": 0.31996132673363714,
-  "se": 0.01970060141935782,
+  "mean": 0.330750049426065,
+  "se": 0.01708336009996751,
   "n": 12,
   "real": 0.2206,
   "label": "...under 40%",
@@ -290,8 +290,8 @@
   "real_hi": null
  },
  "fa.fair_minimum": {
-  "mean": 0.28221973354566066,
-  "se": 0.01325035602355317,
+  "mean": 0.29678505382844184,
+  "se": 0.017826692198436245,
   "n": 12,
   "real": 0.225,
   "label": "...at about the minimum",
@@ -300,8 +300,8 @@
   "real_hi": null
  },
  "fa.camp_unsigned_good": {
-  "mean": 58.75,
-  "se": 5.88671462625029,
+  "mean": 56.333333333333336,
+  "se": 5.676017240739471,
   "n": 12,
   "real": null,
   "label": "good players 30 or younger unsigned at camp",
@@ -310,8 +310,8 @@
   "real_hi": null
  },
  "fa.camp_unsigned_stars": {
-  "mean": 10.833333333333334,
-  "se": 2.2724747334440076,
+  "mean": 10.416666666666666,
+  "se": 1.6987443372186186,
   "n": 12,
   "real": 0.0,
   "label": "star-priced players unsigned at camp (your bargain window)",
@@ -320,8 +320,8 @@
   "real_hi": null
  },
  "fa.tags": {
-  "mean": 13.083333333333334,
-  "se": 1.0405296825184855,
+  "mean": 12.833333333333334,
+  "se": 0.9114867419815172,
   "n": 12,
   "real": 10.0,
   "label": "franchise tags",
@@ -330,8 +330,8 @@
   "real_hi": null
  },
  "fa.cap_cuts": {
-  "mean": 40.25,
-  "se": 2.6689147720761075,
+  "mean": 37.416666666666664,
+  "se": 2.2342320670183144,
   "n": 12,
   "real": null,
   "label": "cap cuts",
@@ -340,8 +340,8 @@
   "real_hi": null
  },
  "fa.extensions": {
-  "mean": 45.333333333333336,
-  "se": 4.655289160913334,
+  "mean": 44.666666666666664,
+  "se": 4.234299579540037,
   "n": 12,
   "real": null,
   "label": "extensions",
@@ -350,8 +350,8 @@
   "real_hi": null
  },
  "fa.wk1_cap_used": {
-  "mean": 0.9747450604572774,
-  "se": 0.003023784232915178,
+  "mean": 0.9744963581698284,
+  "se": 0.0025950167197943174,
   "n": 12,
   "real": null,
   "label": "cap used at week 1 (average team)",
@@ -360,8 +360,8 @@
   "real_hi": null
  },
  "fa.wk1_dead": {
-  "mean": 0.12356394761601307,
-  "se": 0.010236489532002062,
+  "mean": 0.11648114277249973,
+  "se": 0.008806990083531684,
   "n": 12,
   "real": null,
   "label": "dead money at week 1",
@@ -370,8 +370,8 @@
   "real_hi": null
  },
  "fa.in_season_deals": {
-  "mean": 1377.6666666666667,
-  "se": 61.905516145921354,
+  "mean": 1376.4166666666667,
+  "se": 55.26005438932459,
   "n": 12,
   "real": null,
   "label": "deals signed during a season",
@@ -390,8 +390,8 @@
   "real_hi": null
  },
  "fa.short_53": {
-  "mean": 0.02806712962962963,
-  "se": 0.0028816570854532917,
+  "mean": 0.027922453703703703,
+  "se": 0.0038255275472868044,
   "n": 12,
   "real": 0.046,
   "label": "AI team-weeks with fewer than 53 on the roster",
@@ -400,8 +400,8 @@
   "real_hi": null
  },
  "fa.short_51": {
-  "mean": 0.00390625,
-  "se": 0.0020842647504048547,
+  "mean": 0.002170138888888889,
+  "se": 0.0006091401608222544,
   "n": 12,
   "real": 0.005,
   "label": "...51 or fewer",
@@ -410,8 +410,8 @@
   "real_hi": null
  },
  "fa.short_50": {
-  "mean": 0.0,
-  "se": 0.0,
+  "mean": 0.00043402777777777775,
+  "se": 0.0003115193413911777,
   "n": 12,
   "real": 0.0,
   "label": "...50 or fewer",
@@ -420,8 +420,8 @@
   "real_hi": null
  },
  "fa.ps_size": {
-  "mean": 15.945891203703704,
-  "se": 0.02578332978938551,
+  "mean": 15.97337962962963,
+  "se": 0.006053171332111346,
   "n": 12,
   "real": null,
   "label": "AI practice squad size, regular season (average)",
@@ -430,8 +430,8 @@
   "real_hi": null
  },
  "fa.dead_end_mean": {
-  "mean": 0.1608131712600612,
-  "se": 0.009567734059072821,
+  "mean": 0.16065057864700283,
+  "se": 0.010588098581658588,
   "n": 9,
   "real": 0.1757,
   "label": "dead money over the league year (average team, at season's end)",
@@ -440,8 +440,8 @@
   "real_hi": null
  },
  "fa.dead_end_p90": {
-  "mean": 0.25248111779390675,
-  "se": 0.010462786209229304,
+  "mean": 0.24647690256493648,
+  "se": 0.016296268552723592,
   "n": 9,
   "real": 0.2922,
   "label": "...the 90th percentile team",
@@ -450,8 +450,8 @@
   "real_hi": null
  },
  "fa.dead_end_20": {
-  "mean": 9.444444444444445,
-  "se": 1.4250839264867399,
+  "mean": 8,
+  "se": 1.4337208778404378,
   "n": 9,
   "real": 12.5,
   "label": "teams with 20%+ of the cap in dead money",
@@ -460,8 +460,8 @@
   "real_hi": null
  },
  "fa.dead20_streak_max": {
-  "mean": 1.7777777777777777,
-  "se": 0.2222222222222222,
+  "mean": 1.6666666666666667,
+  "se": 0.23570226039551587,
   "n": 9,
   "real": null,
   "label": "longest run of seasons a team ends with 20%+ dead money",
@@ -470,8 +470,8 @@
   "real_hi": null
  },
  "fa.restr_none": {
-  "mean": 0.21875,
-  "se": 0.03682847818679935,
+  "mean": 0.2534722222222222,
+  "se": 0.044023341434395714,
   "n": 9,
   "real": 0.45,
   "label": "team-years with no restructure",
@@ -480,8 +480,8 @@
   "real_hi": null
  },
  "fa.restr_mid": {
-  "mean": 0.13194444444444445,
-  "se": 0.017874357883657988,
+  "mean": 0.11805555555555555,
+  "se": 0.020021810060192356,
   "n": 9,
   "real": 0.17,
   "label": "team-years restructuring 3.6-8.2% of the cap",
@@ -490,8 +490,8 @@
   "real_hi": null
  },
  "fa.restr_big": {
-  "mean": 0.3541666666666667,
-  "se": 0.026041666666666668,
+  "mean": 0.3645833333333333,
+  "se": 0.037917239006669365,
   "n": 9,
   "real": 0.2,
   "label": "team-years restructuring 8.2%+ of the cap",
@@ -500,8 +500,8 @@
   "real_hi": null
  },
  "fa.restr_mean": {
-  "mean": 0.07982327932456652,
-  "se": 0.006737752825564841,
+  "mean": 0.07851367894276177,
+  "se": 0.009158007367081259,
   "n": 9,
   "real": null,
   "label": "salary restructured a team-year (share of the cap)",
@@ -510,8 +510,8 @@
   "real_hi": null
  },
  "fa.restr_allin": {
-  "mean": 0.16973916482228868,
-  "se": 0.013122009529297747,
+  "mean": 0.16634931023268257,
+  "se": 0.017957022334067277,
   "n": 9,
   "real": null,
   "label": "...all-in teams",
@@ -520,8 +520,8 @@
   "real_hi": null
  },
  "fa.restr_rebuild": {
-  "mean": 0.020073302040962925,
-  "se": 0.0036360132440756976,
+  "mean": 0.020368150436343355,
+  "se": 0.008095049607577872,
   "n": 9,
   "real": null,
   "label": "...rebuilding teams",
@@ -530,8 +530,8 @@
   "real_hi": null
  },
  "fa.restr_void_years": {
-  "mean": 59.888888888888886,
-  "se": 7.495265995658794,
+  "mean": 62.888888888888886,
+  "se": 7.73061095121287,
   "n": 9,
   "real": null,
   "label": "void years added by restructures a league year",
@@ -540,8 +540,8 @@
   "real_hi": null
  },
  "fa.void_deals_open": {
-  "mean": 145.11111111111111,
-  "se": 9.286256937067517,
+  "mean": 135.55555555555554,
+  "se": 6.538584435468665,
   "n": 9,
   "real": null,
   "label": "deals carrying void years at season's end",
@@ -550,8 +550,8 @@
   "real_hi": null
  },
  "sim.avg.points": {
-  "mean": 22.936810661764707,
-  "se": 0.12200686698253305,
+  "mean": 22.858800551470587,
+  "se": 0.11620015129999169,
   "n": 16,
   "real": 22.6,
   "label": "league average per team-game: Points",
@@ -560,8 +560,8 @@
   "real_hi": null
  },
  "sim.avg.total_yds": {
-  "mean": 332.71702665441177,
-  "se": 1.4500533624195662,
+  "mean": 331.72277113970586,
+  "se": 1.390674662839971,
   "n": 16,
   "real": 333,
   "label": "league average per team-game: Total yards",
@@ -570,8 +570,8 @@
   "real_hi": null
  },
  "sim.avg.plays": {
-  "mean": 61.98414522058823,
-  "se": 0.11877165692818387,
+  "mean": 61.969094669117645,
+  "se": 0.1429267068405136,
   "n": 16,
   "real": 62.4,
   "label": "league average per team-game: Offensive plays",
@@ -580,8 +580,8 @@
   "real_hi": null
  },
  "sim.avg.pass_att": {
-  "mean": 32.968864889705884,
-  "se": 0.16765517722656242,
+  "mean": 32.957835477941174,
+  "se": 0.1745101214345264,
   "n": 16,
   "real": 33.0,
   "label": "league average per team-game: Pass attempts",
@@ -590,8 +590,8 @@
   "real_hi": null
  },
  "sim.avg.cmp_pct": {
-  "mean": 65.158713545149,
-  "se": 0.1360341996113393,
+  "mean": 65.19536290360757,
+  "se": 0.17343819210536002,
   "n": 16,
   "real": 64.4,
   "label": "league average per team-game: Completion %",
@@ -600,8 +600,8 @@
   "real_hi": null
  },
  "sim.avg.pass_yds": {
-  "mean": 233.9249770220588,
-  "se": 1.3138810845710824,
+  "mean": 234.03435202205884,
+  "se": 1.5048769934481632,
   "n": 16,
   "real": 231.6,
   "label": "league average per team-game: Passing yards (gross)",
@@ -610,8 +610,8 @@
   "real_hi": null
  },
  "sim.avg.ypa": {
-  "mean": 7.127314133081988,
-  "se": 0.020744841337943146,
+  "mean": 7.131134237304912,
+  "se": 0.024812875104198426,
   "n": 16,
   "real": 7.02,
   "label": "league average per team-game: Yards per attempt",
@@ -620,8 +620,8 @@
   "real_hi": null
  },
  "sim.avg.pass_td": {
-  "mean": 1.4774816176470589,
-  "se": 0.013259420242446559,
+  "mean": 1.4522058823529411,
+  "se": 0.01787047731356519,
   "n": 16,
   "real": 1.45,
   "label": "league average per team-game: Passing TDs",
@@ -630,8 +630,8 @@
   "real_hi": null
  },
  "sim.avg.int_thrown": {
-  "mean": 0.7394301470588235,
-  "se": 0.014022193292640034,
+  "mean": 0.7413832720588235,
+  "se": 0.010554148005999877,
   "n": 16,
   "real": 0.73,
   "label": "league average per team-game: Interceptions thrown",
@@ -640,8 +640,8 @@
   "real_hi": null
  },
  "sim.avg.sacked": {
-  "mean": 2.3454733455882355,
-  "se": 0.022961678528139854,
+  "mean": 2.3848805147058822,
+  "se": 0.024369548338790833,
   "n": 16,
   "real": 2.46,
   "label": "league average per team-game: Sacks allowed",
@@ -650,8 +650,8 @@
   "real_hi": null
  },
  "sim.avg.rush_att": {
-  "mean": 25.801470588235293,
-  "se": 0.06492358895688148,
+  "mean": 25.760684742647058,
+  "se": 0.08461711724636777,
   "n": 16,
   "real": 26.2,
   "label": "league average per team-game: Rushes (incl. scrambles)",
@@ -660,8 +660,8 @@
   "real_hi": null
  },
  "sim.avg.rush_yds": {
-  "mean": 114.02562040441177,
-  "se": 0.6737155021284639,
+  "mean": 113.23322610294117,
+  "se": 0.5297832141671303,
   "n": 16,
   "real": 117,
   "label": "league average per team-game: Rushing yards",
@@ -670,8 +670,8 @@
   "real_hi": null
  },
  "sim.avg.ypc": {
-  "mean": 4.452788255669174,
-  "se": 0.02081780963972,
+  "mean": 4.429072195657273,
+  "se": 0.011941816687463082,
   "n": 16,
   "real": 4.48,
   "label": "league average per team-game: Yards per carry",
@@ -680,8 +680,8 @@
   "real_hi": null
  },
  "sim.avg.rush_td": {
-  "mean": 0.9756433823529412,
-  "se": 0.009456197534999695,
+  "mean": 0.9744944852941176,
+  "se": 0.009597153718272019,
   "n": 16,
   "real": 0.91,
   "label": "league average per team-game: Rushing TDs",
@@ -690,8 +690,8 @@
   "real_hi": null
  },
  "sim.avg.fd": {
-  "mean": 19.415785845588236,
-  "se": 0.0781544096082946,
+  "mean": 19.369370404411764,
+  "se": 0.06515100004149076,
   "n": 16,
   "real": 19.2,
   "label": "league average per team-game: First downs",
@@ -700,8 +700,8 @@
   "real_hi": null
  },
  "sim.avg.third_pct": {
-  "mean": 40.04475227191316,
-  "se": 0.1768248491846467,
+  "mean": 39.62369532929751,
+  "se": 0.2037415294667782,
   "n": 16,
   "real": 39.3,
   "label": "league average per team-game: 3rd down conversion %",
@@ -710,8 +710,8 @@
   "real_hi": null
  },
  "sim.avg.fum_lost": {
-  "mean": 0.4811580882352941,
-  "se": 0.005891202366124208,
+  "mean": 0.48977481617647056,
+  "se": 0.008501993490235837,
   "n": 16,
   "real": 0.5,
   "label": "league average per team-game: Fumbles lost",
@@ -720,8 +720,8 @@
   "real_hi": null
  },
  "sim.avg.penalties": {
-  "mean": 6.121783088235294,
-  "se": 0.03834586288276054,
+  "mean": 6.172449448529412,
+  "se": 0.033869295629440736,
   "n": 16,
   "real": 6.17,
   "label": "league average per team-game: Penalties",
@@ -730,8 +730,8 @@
   "real_hi": null
  },
  "sim.avg.penalty_yds": {
-  "mean": 53.01734834558823,
-  "se": 0.4351544670158554,
+  "mean": 53.791819852941174,
+  "se": 0.361029579458399,
   "n": 16,
   "real": 50.1,
   "label": "league average per team-game: Penalty yards",
@@ -740,8 +740,8 @@
   "real_hi": null
  },
  "sim.avg.punts": {
-  "mean": 3.786764705882353,
-  "se": 0.027051845994016162,
+  "mean": 3.8087086397058822,
+  "se": 0.03314030690870597,
   "n": 16,
   "real": 3.8,
   "label": "league average per team-game: Punts",
@@ -750,8 +750,8 @@
   "real_hi": null
  },
  "sim.avg.fga": {
-  "mean": 2.012637867647059,
-  "se": 0.019261948185862836,
+  "mean": 2.0538832720588234,
+  "se": 0.017415374583808797,
   "n": 16,
   "real": 2.0,
   "label": "league average per team-game: Field goal attempts",
@@ -760,8 +760,8 @@
   "real_hi": null
  },
  "sim.avg.fg_pct": {
-  "mean": 85.23653343841237,
-  "se": 0.2979631138700594,
+  "mean": 84.69021818431189,
+  "se": 0.30078587547516955,
   "n": 16,
   "real": 85.2,
   "label": "league average per team-game: Field goal %",
@@ -770,8 +770,8 @@
   "real_hi": null
  },
  "sim.avg.xp_pct": {
-  "mean": 95.86182771274215,
-  "se": 0.130813218192959,
+  "mean": 95.79107834166213,
+  "se": 0.13846834565559168,
   "n": 16,
   "real": 95.9,
   "label": "league average per team-game: Extra point %",
@@ -780,8 +780,8 @@
   "real_hi": null
  },
  "sim.common.pass_yds#1": {
-  "mean": 4831.75,
-  "se": 45.13881367515101,
+  "mean": 4862.375,
+  "se": 54.36718334620619,
   "n": 16,
   "real": 4963.0,
   "label": "pass_yds#1",
@@ -790,8 +790,8 @@
   "real_hi": 5316.0
  },
  "sim.common.pass_yds#3": {
-  "mean": 4479.3125,
-  "se": 34.38479784609278,
+  "mean": 4448.625,
+  "se": 41.814359076757356,
   "n": 16,
   "real": 4629.6,
   "label": "pass_yds#3",
@@ -800,8 +800,8 @@
   "real_hi": 4886.0
  },
  "sim.common.pass_yds#5": {
-  "mean": 4290.5,
-  "se": 28.49356652532872,
+  "mean": 4270.1875,
+  "se": 40.01095878527115,
   "n": 16,
   "real": 4385.2,
   "label": "pass_yds#5",
@@ -810,8 +810,8 @@
   "real_hi": 4804.0
  },
  "sim.common.pass_yds#10": {
-  "mean": 3920.375,
-  "se": 26.54177132370784,
+  "mean": 3987.1875,
+  "se": 41.74558047965477,
   "n": 16,
   "real": 3877.8,
   "label": "pass_yds#10",
@@ -820,8 +820,8 @@
   "real_hi": 4115.0
  },
  "sim.common.pass_yds#15": {
-  "mean": 3640.5625,
-  "se": 45.25133227780887,
+  "mean": 3640.5,
+  "se": 63.68267687003534,
   "n": 16,
   "real": 3534.4,
   "label": "pass_yds#15",
@@ -830,8 +830,8 @@
   "real_hi": 3740.0
  },
  "sim.common.pass_yds#20": {
-  "mean": 3223.0625,
-  "se": 68.14656195473107,
+  "mean": 3313.5625,
+  "se": 65.71985803076063,
   "n": 16,
   "real": 2982.0,
   "label": "pass_yds#20",
@@ -840,8 +840,8 @@
   "real_hi": 3245.0
  },
  "sim.common.pass_yds#25": {
-  "mean": 2815.0625,
-  "se": 80.09012989282762,
+  "mean": 2788.375,
+  "se": 93.74952777658847,
   "n": 16,
   "real": 2417.6,
   "label": "pass_yds#25",
@@ -850,8 +850,8 @@
   "real_hi": 2882.0
  },
  "sim.common.pass_yds#32": {
-  "mean": 1803.625,
-  "se": 48.94000366094524,
+  "mean": 1883.4375,
+  "se": 59.76223506181252,
   "n": 16,
   "real": 1721.6,
   "label": "pass_yds#32",
@@ -860,8 +860,8 @@
   "real_hi": 1844.0
  },
  "sim.common.pass_yds>=3000": {
-  "mean": 22.4375,
-  "se": 0.7744285527621856,
+  "mean": 23.0625,
+  "se": 0.793036096278095,
   "n": 16,
   "real": 20.0,
   "label": "pass_yds>=3000",
@@ -870,8 +870,8 @@
   "real_hi": 24.0
  },
  "sim.common.pass_yds>=3500": {
-  "mean": 17.0,
-  "se": 0.7637626158259734,
+  "mean": 16.8125,
+  "se": 0.9000868013697345,
   "n": 16,
   "real": 15.6,
   "label": "pass_yds>=3500",
@@ -880,8 +880,8 @@
   "real_hi": 18.0
  },
  "sim.common.pass_yds>=4000": {
-  "mean": 8.5,
-  "se": 0.4654746681256314,
+  "mean": 9.0,
+  "se": 0.7905694150420949,
   "n": 16,
   "real": 8.2,
   "label": "pass_yds>=4000",
@@ -890,8 +890,8 @@
   "real_hi": 10.0
  },
  "sim.common.pass_yds>=4500": {
-  "mean": 2.25,
-  "se": 0.25,
+  "mean": 2.4375,
+  "se": 0.35318491379634737,
   "n": 16,
   "real": 3.8,
   "label": "pass_yds>=4500",
@@ -910,8 +910,8 @@
   "real_hi": 2.0
  },
  "sim.common.pass_td#1": {
-  "mean": 37.8125,
-  "se": 0.7200622079607659,
+  "mean": 37.875,
+  "se": 1.267790072001933,
   "n": 16,
   "real": 41.8,
   "label": "pass_td#1",
@@ -920,8 +920,8 @@
   "real_hi": 46.0
  },
  "sim.common.pass_td#3": {
-  "mean": 33.625,
-  "se": 0.6637959023675877,
+  "mean": 32.1875,
+  "se": 0.7757724644937243,
   "n": 16,
   "real": 35.2,
   "label": "pass_td#3",
@@ -930,8 +930,8 @@
   "real_hi": 41.0
  },
  "sim.common.pass_td#5": {
-  "mean": 30.5625,
-  "se": 0.6452954749570153,
+  "mean": 29.875,
+  "se": 0.6182973933849848,
   "n": 16,
   "real": 31.8,
   "label": "pass_td#5",
@@ -941,7 +941,7 @@
  },
  "sim.common.pass_td#10": {
   "mean": 26.1875,
-  "se": 0.43029786195146263,
+  "se": 0.586079843821073,
   "n": 16,
   "real": 25.4,
   "label": "pass_td#10",
@@ -950,8 +950,8 @@
   "real_hi": 27.0
  },
  "sim.common.pass_td#20": {
-  "mean": 19.5625,
-  "se": 0.39758384859884166,
+  "mean": 19.375,
+  "se": 0.5543389456520863,
   "n": 16,
   "real": 17.8,
   "label": "pass_td#20",
@@ -960,8 +960,8 @@
   "real_hi": 20.0
  },
  "sim.common.pass_td#32": {
-  "mean": 10.25,
-  "se": 0.4425306015783918,
+  "mean": 10.375,
+  "se": 0.3145764348029479,
   "n": 16,
   "real": 9.2,
   "label": "pass_td#32",
@@ -970,8 +970,8 @@
   "real_hi": 10.0
  },
  "sim.common.pass_td>=20": {
-  "mean": 19.25,
-  "se": 0.704154339142587,
+  "mean": 18.9375,
+  "se": 0.9419339591146151,
   "n": 16,
   "real": 17.8,
   "label": "pass_td>=20",
@@ -980,8 +980,8 @@
   "real_hi": 20.0
  },
  "sim.common.pass_td>=25": {
-  "mean": 11.4375,
-  "se": 0.5983919423477113,
+  "mean": 12.0,
+  "se": 0.752772652709081,
   "n": 16,
   "real": 11.0,
   "label": "pass_td>=25",
@@ -990,8 +990,8 @@
   "real_hi": 12.0
  },
  "sim.common.pass_td>=30": {
-  "mean": 5.8125,
-  "se": 0.4934466367636255,
+  "mean": 4.3125,
+  "se": 0.5825143059759705,
   "n": 16,
   "real": 5.2,
   "label": "pass_td>=30",
@@ -1000,8 +1000,8 @@
   "real_hi": 9.0
  },
  "sim.common.pass_td>=35": {
-  "mean": 2.0,
-  "se": 0.3763863263545405,
+  "mean": 1.75,
+  "se": 0.30956959368344517,
   "n": 16,
   "real": 3.4,
   "label": "pass_td>=35",
@@ -1010,8 +1010,8 @@
   "real_hi": 7.0
  },
  "sim.common.pass_td>=40": {
-  "mean": 0.4375,
-  "se": 0.20348525745124632,
+  "mean": 0.375,
+  "se": 0.20155644370746373,
   "n": 16,
   "real": 1.4,
   "label": "pass_td>=40",
@@ -1020,8 +1020,8 @@
   "real_hi": 3.0
  },
  "sim.common.pass_int#1": {
-  "mean": 22.3125,
-  "se": 1.1244211473761363,
+  "mean": 20.5625,
+  "se": 0.5698592662520575,
   "n": 16,
   "real": 17.2,
   "label": "pass_int#1",
@@ -1030,8 +1030,8 @@
   "real_hi": 21.0
  },
  "sim.common.pass_int#5": {
-  "mean": 14.5,
-  "se": 0.45643546458763845,
+  "mean": 15.5625,
+  "se": 0.34118360159890454,
   "n": 16,
   "real": 13.4,
   "label": "pass_int#5",
@@ -1040,8 +1040,8 @@
   "real_hi": 15.0
  },
  "sim.common.pass_int#10": {
-  "mean": 12.375,
-  "se": 0.3010398644698074,
+  "mean": 12.5,
+  "se": 0.28867513459481287,
   "n": 16,
   "real": 11.6,
   "label": "pass_int#10",
@@ -1050,8 +1050,8 @@
   "real_hi": 13.0
  },
  "sim.common.pass_int#20": {
-  "mean": 9.0625,
-  "se": 0.21347814095749162,
+  "mean": 9.25,
+  "se": 0.21408720964441882,
   "n": 16,
   "real": 8.8,
   "label": "pass_int#20",
@@ -1060,8 +1060,8 @@
   "real_hi": 10.0
  },
  "sim.common.pass_int>=10": {
-  "mean": 18.0,
-  "se": 0.7637626158259734,
+  "mean": 19.0625,
+  "se": 0.6485159340113908,
   "n": 16,
   "real": 17.0,
   "label": "pass_int>=10",
@@ -1070,8 +1070,8 @@
   "real_hi": 24.0
  },
  "sim.common.pass_int>=15": {
-  "mean": 4.6875,
-  "se": 0.5680283883750882,
+  "mean": 6.375,
+  "se": 0.5691733772176395,
   "n": 16,
   "real": 3.0,
   "label": "pass_int>=15",
@@ -1080,8 +1080,8 @@
   "real_hi": 5.0
  },
  "sim.common.rush_yds#1": {
-  "mean": 1699.875,
-  "se": 31.439210523378815,
+  "mean": 1698.3125,
+  "se": 35.06858978606544,
   "n": 16,
   "real": 1709.8,
   "label": "rush_yds#1",
@@ -1090,8 +1090,8 @@
   "real_hi": 2005.0
  },
  "sim.common.rush_yds#3": {
-  "mean": 1420.4375,
-  "se": 31.95582481463017,
+  "mean": 1438.8125,
+  "se": 26.468569214258636,
   "n": 16,
   "real": 1383.0,
   "label": "rush_yds#3",
@@ -1100,8 +1100,8 @@
   "real_hi": 1585.0
  },
  "sim.common.rush_yds#5": {
-  "mean": 1299.125,
-  "se": 28.857245623932997,
+  "mean": 1336.75,
+  "se": 23.434038633292953,
   "n": 16,
   "real": 1247.8,
   "label": "rush_yds#5",
@@ -1110,8 +1110,8 @@
   "real_hi": 1412.0
  },
  "sim.common.rush_yds#10": {
-  "mean": 1074.9375,
-  "se": 18.800813091902878,
+  "mean": 1120.4375,
+  "se": 22.660716513752753,
   "n": 16,
   "real": 1064.8,
   "label": "rush_yds#10",
@@ -1120,8 +1120,8 @@
   "real_hi": 1140.0
  },
  "sim.common.rush_yds#15": {
-  "mean": 929.5625,
-  "se": 11.722474408161444,
+  "mean": 962.1875,
+  "se": 13.537977061461829,
   "n": 16,
   "real": 992.6,
   "label": "rush_yds#15",
@@ -1130,8 +1130,8 @@
   "real_hi": 1065.0
  },
  "sim.common.rush_yds#20": {
-  "mean": 840.1875,
-  "se": 9.32032668865922,
+  "mean": 854.25,
+  "se": 11.317942981537472,
   "n": 16,
   "real": 889.2,
   "label": "rush_yds#20",
@@ -1140,8 +1140,8 @@
   "real_hi": 929.0
  },
  "sim.common.rush_yds#30": {
-  "mean": 700.125,
-  "se": 9.397639331236329,
+  "mean": 692.3125,
+  "se": 10.409818582312885,
   "n": 16,
   "real": 739.4,
   "label": "rush_yds#30",
@@ -1150,8 +1150,8 @@
   "real_hi": 786.0
  },
  "sim.common.rush_yds#40": {
-  "mean": 587.9375,
-  "se": 7.921736315354103,
+  "mean": 576.125,
+  "se": 6.934740442150665,
   "n": 16,
   "real": 590.2,
   "label": "rush_yds#40",
@@ -1160,8 +1160,8 @@
   "real_hi": 668.0
  },
  "sim.common.rush_yds>=500": {
-  "mean": 47.875,
-  "se": 0.8938446919534363,
+  "mean": 46.4375,
+  "se": 0.836504383331811,
   "n": 16,
   "real": 45.0,
   "label": "rush_yds>=500",
@@ -1170,8 +1170,8 @@
   "real_hi": 48.0
  },
  "sim.common.rush_yds>=750": {
-  "mean": 25.9375,
-  "se": 0.8537600658264592,
+  "mean": 25.5625,
+  "se": 0.6452954749570153,
   "n": 16,
   "real": 29.6,
   "label": "rush_yds>=750",
@@ -1180,8 +1180,8 @@
   "real_hi": 36.0
  },
  "sim.common.rush_yds>=1000": {
-  "mean": 11.8125,
-  "se": 0.541746788946029,
+  "mean": 12.6875,
+  "se": 0.5680283883750882,
   "n": 16,
   "real": 13.6,
   "label": "rush_yds>=1000",
@@ -1190,8 +1190,8 @@
   "real_hi": 17.0
  },
  "sim.common.rush_yds>=1250": {
-  "mean": 5.375,
-  "se": 0.375,
+  "mean": 6.0,
+  "se": 0.4915960401250875,
   "n": 16,
   "real": 4.2,
   "label": "rush_yds>=1250",
@@ -1200,8 +1200,8 @@
   "real_hi": 7.0
  },
  "sim.common.rush_yds>=1500": {
-  "mean": 1.6875,
-  "se": 0.25361962989222003,
+  "mean": 1.8125,
+  "se": 0.2918154382482188,
   "n": 16,
   "real": 1.8,
   "label": "rush_yds>=1500",
@@ -1210,8 +1210,8 @@
   "real_hi": 3.0
  },
  "sim.common.rush_att#1": {
-  "mean": 354.1875,
-  "se": 6.076744434042514,
+  "mean": 351.625,
+  "se": 5.95110283897027,
   "n": 16,
   "real": 325.8,
   "label": "rush_att#1",
@@ -1220,8 +1220,8 @@
   "real_hi": 349.0
  },
  "sim.common.rush_att#5": {
-  "mean": 277.1875,
-  "se": 5.953443506352717,
+  "mean": 285.6875,
+  "se": 5.500544480624925,
   "n": 16,
   "real": 273.6,
   "label": "rush_att#5",
@@ -1230,8 +1230,8 @@
   "real_hi": 303.0
  },
  "sim.common.rush_att#10": {
-  "mean": 236.8125,
-  "se": 4.600922688258664,
+  "mean": 247.125,
+  "se": 4.352082834689615,
   "n": 16,
   "real": 238.4,
   "label": "rush_att#10",
@@ -1240,8 +1240,8 @@
   "real_hi": 253.0
  },
  "sim.common.rush_att#20": {
-  "mean": 189.125,
-  "se": 2.6784245991502793,
+  "mean": 195.625,
+  "se": 3.2568837355156948,
   "n": 16,
   "real": 205.6,
   "label": "rush_att#20",
@@ -1250,8 +1250,8 @@
   "real_hi": 221.0
  },
  "sim.common.rush_att#30": {
-  "mean": 156.1875,
-  "se": 1.7916908913091008,
+  "mean": 155.6875,
+  "se": 2.6263389442339693,
   "n": 16,
   "real": 164.0,
   "label": "rush_att#30",
@@ -1260,8 +1260,8 @@
   "real_hi": 180.0
  },
  "sim.common.rush_att>=150": {
-  "mean": 32.0625,
-  "se": 0.793036096278095,
+  "mean": 31.75,
+  "se": 0.8684276980075352,
   "n": 16,
   "real": 33.2,
   "label": "rush_att>=150",
@@ -1270,8 +1270,8 @@
   "real_hi": 36.0
  },
  "sim.common.rush_att>=200": {
-  "mean": 16.375,
-  "se": 0.6381940666181931,
+  "mean": 18.0625,
+  "se": 0.8188851669597311,
   "n": 16,
   "real": 21.4,
   "label": "rush_att>=200",
@@ -1280,8 +1280,8 @@
   "real_hi": 23.0
  },
  "sim.common.rush_att>=250": {
-  "mean": 7.625,
-  "se": 0.5618051263561058,
+  "mean": 9.125,
+  "se": 0.773923984208613,
   "n": 16,
   "real": 8.2,
   "label": "rush_att>=250",
@@ -1290,8 +1290,8 @@
   "real_hi": 12.0
  },
  "sim.common.rush_att>=300": {
-  "mean": 2.9375,
-  "se": 0.381540190106713,
+  "mean": 3.625,
+  "se": 0.4366062299143245,
   "n": 16,
   "real": 3.0,
   "label": "rush_att>=300",
@@ -1300,8 +1300,8 @@
   "real_hi": 6.0
  },
  "sim.common.rush_td#1": {
-  "mean": 16.5625,
-  "se": 0.4827762594273528,
+  "mean": 16.9375,
+  "se": 0.5120933345917845,
   "n": 16,
   "real": 17.4,
   "label": "rush_td#1",
@@ -1310,8 +1310,8 @@
   "real_hi": 18.0
  },
  "sim.common.rush_td#3": {
-  "mean": 13.875,
-  "se": 0.38595120589698034,
+  "mean": 14.0,
+  "se": 0.3763863263545405,
   "n": 16,
   "real": 14.6,
   "label": "rush_td#3",
@@ -1320,8 +1320,8 @@
   "real_hi": 16.0
  },
  "sim.common.rush_td#5": {
-  "mean": 12.75,
-  "se": 0.2958039891549808,
+  "mean": 12.625,
+  "se": 0.23935677693908453,
   "n": 16,
   "real": 12.8,
   "label": "rush_td#5",
@@ -1330,8 +1330,8 @@
   "real_hi": 14.0
  },
  "sim.common.rush_td#10": {
-  "mean": 10.375,
-  "se": 0.23935677693908453,
+  "mean": 10.625,
+  "se": 0.15478479684172258,
   "n": 16,
   "real": 9.8,
   "label": "rush_td#10",
@@ -1340,8 +1340,8 @@
   "real_hi": 12.0
  },
  "sim.common.rush_td#20": {
-  "mean": 8.125,
-  "se": 0.15478479684172258,
+  "mean": 7.9375,
+  "se": 0.14343262065048754,
   "n": 16,
   "real": 7.0,
   "label": "rush_td#20",
@@ -1350,8 +1350,8 @@
   "real_hi": 8.0
  },
  "sim.common.rush_td>=5": {
-  "mean": 44.0625,
-  "se": 0.7272594103894429,
+  "mean": 43.25,
+  "se": 0.8088057039033952,
   "n": 16,
   "real": 38.2,
   "label": "rush_td>=5",
@@ -1360,8 +1360,8 @@
   "real_hi": 44.0
  },
  "sim.common.rush_td>=8": {
-  "mean": 23.4375,
-  "se": 1.0800028935146424,
+  "mean": 22.5625,
+  "se": 0.9616338093751349,
   "n": 16,
   "real": 16.4,
   "label": "rush_td>=8",
@@ -1370,8 +1370,8 @@
   "real_hi": 20.0
  },
  "sim.common.rush_td>=10": {
-  "mean": 13.0625,
-  "se": 0.6087470054683363,
+  "mean": 13.5625,
+  "se": 0.6643841132959156,
   "n": 16,
   "real": 10.0,
   "label": "rush_td>=10",
@@ -1380,8 +1380,8 @@
   "real_hi": 13.0
  },
  "sim.common.rush_td>=12": {
-  "mean": 6.75,
-  "se": 0.6224949798994366,
+  "mean": 6.9375,
+  "se": 0.5359473699285531,
   "n": 16,
   "real": 7.4,
   "label": "rush_td>=12",
@@ -1390,8 +1390,8 @@
   "real_hi": 10.0
  },
  "sim.common.rush_td>=15": {
-  "mean": 1.625,
-  "se": 0.25617376914899,
+  "mean": 1.875,
+  "se": 0.2719528145346787,
   "n": 16,
   "real": 2.6,
   "label": "rush_td>=15",
@@ -1400,8 +1400,8 @@
   "real_hi": 4.0
  },
  "sim.common.qb_rush_yds#1": {
-  "mean": 859.3125,
-  "se": 22.344782901533563,
+  "mean": 843.3125,
+  "se": 48.04318532580869,
   "n": 16,
   "real": 848.4,
   "label": "qb_rush_yds#1",
@@ -1410,8 +1410,8 @@
   "real_hi": 1143.0
  },
  "sim.common.qb_rush_yds#3": {
-  "mean": 645.75,
-  "se": 18.870722473362452,
+  "mean": 573.75,
+  "se": 23.29422317514223,
   "n": 16,
   "real": 649.4,
   "label": "qb_rush_yds#3",
@@ -1420,8 +1420,8 @@
   "real_hi": 763.0
  },
  "sim.common.qb_rush_yds#5": {
-  "mean": 486.3125,
-  "se": 22.063869173757052,
+  "mean": 476.0,
+  "se": 22.534787921492995,
   "n": 16,
   "real": 500.4,
   "label": "qb_rush_yds#5",
@@ -1430,8 +1430,8 @@
   "real_hi": 708.0
  },
  "sim.common.qb_rush_yds#10": {
-  "mean": 309.8125,
-  "se": 18.977666424422857,
+  "mean": 303.3125,
+  "se": 16.352552998945864,
   "n": 16,
   "real": 315.8,
   "label": "qb_rush_yds#10",
@@ -1440,8 +1440,8 @@
   "real_hi": 378.0
  },
  "sim.common.qb_rush_yds>=400": {
-  "mean": 6.625,
-  "se": 0.5977387946809766,
+  "mean": 6.3125,
+  "se": 0.5059541316496322,
   "n": 16,
   "real": 6.4,
   "label": "qb_rush_yds>=400",
@@ -1450,8 +1450,8 @@
   "real_hi": 9.0
  },
  "sim.common.qb_rush_yds>=600": {
-  "mean": 3.125,
-  "se": 0.20155644370746373,
+  "mean": 2.3125,
+  "se": 0.33811672047780583,
   "n": 16,
   "real": 2.8,
   "label": "qb_rush_yds>=600",
@@ -1460,8 +1460,8 @@
   "real_hi": 5.0
  },
  "sim.common.qb_rush_yds>=800": {
-  "mean": 1.0,
-  "se": 0.15811388300841897,
+  "mean": 0.75,
+  "se": 0.21408720964441882,
   "n": 16,
   "real": 0.8,
   "label": "qb_rush_yds>=800",
@@ -1470,8 +1470,8 @@
   "real_hi": 2.0
  },
  "sim.common.rec_yds#1": {
-  "mean": 1741.75,
-  "se": 41.66708333125002,
+  "mean": 1782.625,
+  "se": 47.56082728114248,
   "n": 16,
   "real": 1811.2,
   "label": "rec_yds#1",
@@ -1480,8 +1480,8 @@
   "real_hi": 1947.0
  },
  "sim.common.rec_yds#3": {
-  "mean": 1533.75,
-  "se": 18.532066803246746,
+  "mean": 1540.25,
+  "se": 28.96053348956127,
   "n": 16,
   "real": 1459.0,
   "label": "rec_yds#3",
@@ -1490,8 +1490,8 @@
   "real_hi": 1553.0
  },
  "sim.common.rec_yds#5": {
-  "mean": 1403.375,
-  "se": 20.812631380966703,
+  "mean": 1419.4375,
+  "se": 17.394436071629343,
   "n": 16,
   "real": 1390.8,
   "label": "rec_yds#5",
@@ -1500,8 +1500,8 @@
   "real_hi": 1456.0
  },
  "sim.common.rec_yds#10": {
-  "mean": 1255.0,
-  "se": 16.300306745579974,
+  "mean": 1245.5625,
+  "se": 13.065848853021375,
   "n": 16,
   "real": 1173.6,
   "label": "rec_yds#10",
@@ -1510,8 +1510,8 @@
   "real_hi": 1250.0
  },
  "sim.common.rec_yds#20": {
-  "mean": 1042.9375,
-  "se": 14.736991085360675,
+  "mean": 1046.75,
+  "se": 14.545188207788856,
   "n": 16,
   "real": 1035.6,
   "label": "rec_yds#20",
@@ -1520,8 +1520,8 @@
   "real_hi": 1066.0
  },
  "sim.common.rec_yds#30": {
-  "mean": 905.625,
-  "se": 10.416283326279741,
+  "mean": 899.3125,
+  "se": 13.178176008714813,
   "n": 16,
   "real": 909.2,
   "label": "rec_yds#30",
@@ -1530,8 +1530,8 @@
   "real_hi": 963.0
  },
  "sim.common.rec_yds#40": {
-  "mean": 794.375,
-  "se": 8.839247234163476,
+  "mean": 787.5,
+  "se": 7.42630459919333,
   "n": 16,
   "real": 795.2,
   "label": "rec_yds#40",
@@ -1540,8 +1540,8 @@
   "real_hi": 826.0
  },
  "sim.common.rec_yds#50": {
-  "mean": 705.0,
-  "se": 6.830080526611674,
+  "mean": 694.0,
+  "se": 8.409320226193474,
   "n": 16,
   "real": 713.6,
   "label": "rec_yds#50",
@@ -1550,8 +1550,8 @@
   "real_hi": 737.0
  },
  "sim.common.rec_yds>=800": {
-  "mean": 38.5,
-  "se": 0.9486832980505138,
+  "mean": 37.75,
+  "se": 0.7664854858377946,
   "n": 16,
   "real": 39.6,
   "label": "rec_yds>=800",
@@ -1560,8 +1560,8 @@
   "real_hi": 44.0
  },
  "sim.common.rec_yds>=1000": {
-  "mean": 22.4375,
-  "se": 0.7797903030088709,
+  "mean": 22.6875,
+  "se": 0.9691867295143215,
   "n": 16,
   "real": 24.0,
   "label": "rec_yds>=1000",
@@ -1570,8 +1570,8 @@
   "real_hi": 28.0
  },
  "sim.common.rec_yds>=1200": {
-  "mean": 11.625,
-  "se": 0.7352720584926371,
+  "mean": 11.6875,
+  "se": 0.5896238207535377,
   "n": 16,
   "real": 8.4,
   "label": "rec_yds>=1200",
@@ -1580,8 +1580,8 @@
   "real_hi": 12.0
  },
  "sim.common.rec_yds>=1400": {
-  "mean": 5.0,
-  "se": 0.4183300132670378,
+  "mean": 4.875,
+  "se": 0.375,
   "n": 16,
   "real": 4.4,
   "label": "rec_yds>=1400",
@@ -1590,8 +1590,8 @@
   "real_hi": 5.0
  },
  "sim.common.rec_yds>=1600": {
-  "mean": 1.8125,
-  "se": 0.2918154382482188,
+  "mean": 1.625,
+  "se": 0.32755406678389243,
   "n": 16,
   "real": 1.8,
   "label": "rec_yds>=1600",
@@ -1600,8 +1600,8 @@
   "real_hi": 2.0
  },
  "sim.common.rec#1": {
-  "mean": 124.0,
-  "se": 2.7033929298815096,
+  "mean": 126.5625,
+  "se": 3.065899473781444,
   "n": 16,
   "real": 132.8,
   "label": "rec#1",
@@ -1610,8 +1610,8 @@
   "real_hi": 145.0
  },
  "sim.common.rec#3": {
-  "mean": 112.0,
-  "se": 2.079663434308542,
+  "mean": 112.125,
+  "se": 1.6903525273346582,
   "n": 16,
   "real": 115.4,
   "label": "rec#3",
@@ -1620,8 +1620,8 @@
   "real_hi": 125.0
  },
  "sim.common.rec#5": {
-  "mean": 105.875,
-  "se": 1.3810473079031966,
+  "mean": 105.625,
+  "se": 1.0443299287102712,
   "n": 16,
   "real": 109.8,
   "label": "rec#5",
@@ -1630,8 +1630,8 @@
   "real_hi": 117.0
  },
  "sim.common.rec#10": {
-  "mean": 95.9375,
-  "se": 0.997784003012008,
+  "mean": 96.5,
+  "se": 0.9309493362512627,
   "n": 16,
   "real": 98.6,
   "label": "rec#10",
@@ -1640,8 +1640,8 @@
   "real_hi": 103.0
  },
  "sim.common.rec#20": {
-  "mean": 83.3125,
-  "se": 0.9206824914160147,
+  "mean": 82.875,
+  "se": 0.8003905296791061,
   "n": 16,
   "real": 81.0,
   "label": "rec#20",
@@ -1650,8 +1650,8 @@
   "real_hi": 83.0
  },
  "sim.common.rec#30": {
-  "mean": 73.75,
-  "se": 0.7388053419767168,
+  "mean": 73.875,
+  "se": 0.789910332463966,
   "n": 16,
   "real": 73.6,
   "label": "rec#30",
@@ -1660,8 +1660,8 @@
   "real_hi": 76.0
  },
  "sim.common.rec#50": {
-  "mean": 61.0,
-  "se": 0.4183300132670378,
+  "mean": 62.1875,
+  "se": 0.541746788946029,
   "n": 16,
   "real": 61.2,
   "label": "rec#50",
@@ -1670,8 +1670,8 @@
   "real_hi": 63.0
  },
  "sim.common.rec>=70": {
-  "mean": 35.1875,
-  "se": 0.8954456525477504,
+  "mean": 35.0,
+  "se": 1.02469507659596,
   "n": 16,
   "real": 36.0,
   "label": "rec>=70",
@@ -1680,8 +1680,8 @@
   "real_hi": 40.0
  },
  "sim.common.rec>=80": {
-  "mean": 22.8125,
-  "se": 0.922942531616496,
+  "mean": 23.0625,
+  "se": 0.8389912097274917,
   "n": 16,
   "real": 20.8,
   "label": "rec>=80",
@@ -1690,8 +1690,8 @@
   "real_hi": 23.0
  },
  "sim.common.rec>=90": {
-  "mean": 14.3125,
-  "se": 0.8099318386959073,
+  "mean": 14.0,
+  "se": 0.689202437604511,
   "n": 16,
   "real": 13.4,
   "label": "rec>=90",
@@ -1700,8 +1700,8 @@
   "real_hi": 16.0
  },
  "sim.common.rec>=100": {
-  "mean": 7.0,
-  "se": 0.6258327785172862,
+  "mean": 7.75,
+  "se": 0.5880759588125783,
   "n": 16,
   "real": 9.6,
   "label": "rec>=100",
@@ -1710,8 +1710,8 @@
   "real_hi": 12.0
  },
  "sim.common.rec>=110": {
-  "mean": 3.25,
-  "se": 0.5204164998665332,
+  "mean": 3.125,
+  "se": 0.42695628191498325,
   "n": 16,
   "real": 3.8,
   "label": "rec>=110",
@@ -1721,7 +1721,7 @@
  },
  "sim.common.rec>=120": {
   "mean": 1.25,
-  "se": 0.3227486121839514,
+  "se": 0.2813657169355689,
   "n": 16,
   "real": 1.6,
   "label": "rec>=120",
@@ -1730,8 +1730,8 @@
   "real_hi": 3.0
  },
  "sim.common.rec_td#1": {
-  "mean": 14.375,
-  "se": 0.5764474535173754,
+  "mean": 15.3125,
+  "se": 0.6564979690245304,
   "n": 16,
   "real": 14.8,
   "label": "rec_td#1",
@@ -1740,8 +1740,8 @@
   "real_hi": 17.0
  },
  "sim.common.rec_td#3": {
-  "mean": 11.625,
-  "se": 0.34003676271838607,
+  "mean": 12.0,
+  "se": 0.5,
   "n": 16,
   "real": 11.8,
   "label": "rec_td#3",
@@ -1750,8 +1750,8 @@
   "real_hi": 13.0
  },
  "sim.common.rec_td#5": {
-  "mean": 10.9375,
-  "se": 0.2809025631780529,
+  "mean": 10.5625,
+  "se": 0.24098322901535424,
   "n": 16,
   "real": 10.8,
   "label": "rec_td#5",
@@ -1760,8 +1760,8 @@
   "real_hi": 11.0
  },
  "sim.common.rec_td#10": {
-  "mean": 9.3125,
-  "se": 0.1505199322349037,
+  "mean": 9.25,
+  "se": 0.1707825127659933,
   "n": 16,
   "real": 8.8,
   "label": "rec_td#10",
@@ -1770,8 +1770,8 @@
   "real_hi": 9.0
  },
  "sim.common.rec_td#20": {
-  "mean": 7.4375,
-  "se": 0.15728821740147395,
+  "mean": 7.25,
+  "se": 0.11180339887498948,
   "n": 16,
   "real": 7.4,
   "label": "rec_td#20",
@@ -1790,8 +1790,8 @@
   "real_hi": 7.0
  },
  "sim.common.rec_td>=6": {
-  "mean": 41.25,
-  "se": 1.382931668593933,
+  "mean": 38.5,
+  "se": 1.37234592334926,
   "n": 16,
   "real": 40.0,
   "label": "rec_td>=6",
@@ -1800,8 +1800,8 @@
   "real_hi": 49.0
  },
  "sim.common.rec_td>=8": {
-  "mean": 19.125,
-  "se": 1.0718947398571061,
+  "mean": 18.4375,
+  "se": 0.6121597694502092,
   "n": 16,
   "real": 17.4,
   "label": "rec_td>=8",
@@ -1810,8 +1810,8 @@
   "real_hi": 22.0
  },
  "sim.common.rec_td>=10": {
-  "mean": 8.8125,
-  "se": 0.764955064039712,
+  "mean": 8.6875,
+  "se": 0.6172435364856673,
   "n": 16,
   "real": 7.0,
   "label": "rec_td>=10",
@@ -1820,8 +1820,8 @@
   "real_hi": 8.0
  },
  "sim.common.rec_td>=12": {
-  "mean": 3.0625,
-  "se": 0.5587840220812809,
+  "mean": 2.75,
+  "se": 0.4133198922545748,
   "n": 16,
   "real": 2.6,
   "label": "rec_td>=12",
@@ -1830,8 +1830,8 @@
   "real_hi": 4.0
  },
  "sim.common.rec_td>=14": {
-  "mean": 0.875,
-  "se": 0.2212653007891959,
+  "mean": 1.3125,
+  "se": 0.2695482331605978,
   "n": 16,
   "real": 1.0,
   "label": "rec_td>=14",
@@ -1840,8 +1840,8 @@
   "real_hi": 2.0
  },
  "sim.common.targets#1": {
-  "mean": 181.0,
-  "se": 4.236744032862972,
+  "mean": 183.1875,
+  "se": 3.291679852294266,
   "n": 16,
   "real": 183.2,
   "label": "targets#1",
@@ -1850,8 +1850,8 @@
   "real_hi": 191.0
  },
  "sim.common.targets#5": {
-  "mean": 156.75,
-  "se": 2.582795642967777,
+  "mean": 155.375,
+  "se": 1.8436264082870297,
   "n": 16,
   "real": 159.8,
   "label": "targets#5",
@@ -1860,8 +1860,8 @@
   "real_hi": 164.0
  },
  "sim.common.targets#10": {
-  "mean": 141.5625,
-  "se": 1.3415437314278402,
+  "mean": 138.5625,
+  "se": 1.625240366838087,
   "n": 16,
   "real": 142.2,
   "label": "targets#10",
@@ -1870,8 +1870,8 @@
   "real_hi": 150.0
  },
  "sim.common.targets#20": {
-  "mean": 121.4375,
-  "se": 0.9263222531423212,
+  "mean": 122.0625,
+  "se": 1.397821966489295,
   "n": 16,
   "real": 124.6,
   "label": "targets#20",
@@ -1880,8 +1880,8 @@
   "real_hi": 130.0
  },
  "sim.common.targets#40": {
-  "mean": 97.625,
-  "se": 0.7520804478245662,
+  "mean": 98.3125,
+  "se": 0.8302547299875301,
   "n": 16,
   "real": 100.2,
   "label": "targets#40",
@@ -1890,8 +1890,8 @@
   "real_hi": 103.0
  },
  "sim.common.targets>=100": {
-  "mean": 38.0,
-  "se": 0.5322906474223771,
+  "mean": 38.6875,
+  "se": 0.9691867295143215,
   "n": 16,
   "real": 39.8,
   "label": "targets>=100",
@@ -1900,8 +1900,8 @@
   "real_hi": 42.0
  },
  "sim.common.targets>=120": {
-  "mean": 21.1875,
-  "se": 0.6138590364787886,
+  "mean": 20.5625,
+  "se": 0.8214253364325532,
   "n": 16,
   "real": 22.2,
   "label": "targets>=120",
@@ -1910,8 +1910,8 @@
   "real_hi": 26.0
  },
  "sim.common.targets>=140": {
-  "mean": 10.1875,
-  "se": 0.48492911853177056,
+  "mean": 9.875,
+  "se": 0.5907269532815761,
   "n": 16,
   "real": 11.6,
   "label": "targets>=140",
@@ -1921,7 +1921,7 @@
  },
  "sim.common.targets>=160": {
   "mean": 3.25,
-  "se": 0.6157651067303722,
+  "se": 0.4133198922545748,
   "n": 16,
   "real": 4.6,
   "label": "targets>=160",
@@ -1930,8 +1930,8 @@
   "real_hi": 7.0
  },
  "sim.common.wr_rec_yds#1": {
-  "mean": 1741.75,
-  "se": 41.66708333125002,
+  "mean": 1782.625,
+  "se": 47.56082728114248,
   "n": 16,
   "real": 1811.2,
   "label": "wr_rec_yds#1",
@@ -1940,8 +1940,8 @@
   "real_hi": 1947.0
  },
  "sim.common.wr_rec_yds#5": {
-  "mean": 1396.25,
-  "se": 19.68216197474251,
+  "mean": 1419.4375,
+  "se": 17.394436071629343,
   "n": 16,
   "real": 1390.8,
   "label": "wr_rec_yds#5",
@@ -1950,8 +1950,8 @@
   "real_hi": 1456.0
  },
  "sim.common.wr_rec_yds#10": {
-  "mean": 1251.0625,
-  "se": 15.864128495340255,
+  "mean": 1245.25,
+  "se": 13.132497858366474,
   "n": 16,
   "real": 1155.0,
   "label": "wr_rec_yds#10",
@@ -1960,8 +1960,8 @@
   "real_hi": 1250.0
  },
  "sim.common.wr_rec_yds#20": {
-  "mean": 1034.5,
-  "se": 14.202405899471165,
+  "mean": 1029.8125,
+  "se": 15.03169394701298,
   "n": 16,
   "real": 1013.6,
   "label": "wr_rec_yds#20",
@@ -1970,8 +1970,8 @@
   "real_hi": 1066.0
  },
  "sim.common.wr_rec_yds#30": {
-  "mean": 858.875,
-  "se": 13.228087226302474,
+  "mean": 869.75,
+  "se": 13.678602511465368,
   "n": 16,
   "real": 853.6,
   "label": "wr_rec_yds#30",
@@ -1980,8 +1980,8 @@
   "real_hi": 905.0
  },
  "sim.common.wr_rec_yds>=1000": {
-  "mean": 21.25,
-  "se": 0.6922186552431729,
+  "mean": 21.5,
+  "se": 0.8755950357709131,
   "n": 16,
   "real": 22.2,
   "label": "wr_rec_yds>=1000",
@@ -1990,8 +1990,8 @@
   "real_hi": 27.0
  },
  "sim.common.wr_rec_yds>=1300": {
-  "mean": 7.75,
-  "se": 0.6487166818676188,
+  "mean": 7.8125,
+  "se": 0.4674286933141068,
   "n": 16,
   "real": 5.2,
   "label": "wr_rec_yds>=1300",
@@ -2000,8 +2000,8 @@
   "real_hi": 7.0
  },
  "sim.common.te_rec_yds#1": {
-  "mean": 1077.75,
-  "se": 42.42154523352491,
+  "mean": 1075.0,
+  "se": 23.73991013743172,
   "n": 16,
   "real": 1230.4,
   "label": "te_rec_yds#1",
@@ -2010,8 +2010,8 @@
   "real_hi": 1361.0
  },
  "sim.common.te_rec_yds#3": {
-  "mean": 890.9375,
-  "se": 22.6263984374447,
+  "mean": 889.375,
+  "se": 22.374441333807646,
   "n": 16,
   "real": 966.2,
   "label": "te_rec_yds#3",
@@ -2020,8 +2020,8 @@
   "real_hi": 1106.0
  },
  "sim.common.te_rec_yds#5": {
-  "mean": 782.1875,
-  "se": 18.714125402575814,
+  "mean": 784.25,
+  "se": 16.624404751248488,
   "n": 16,
   "real": 824.8,
   "label": "te_rec_yds#5",
@@ -2030,8 +2030,8 @@
   "real_hi": 889.0
  },
  "sim.common.te_rec_yds#10": {
-  "mean": 631.625,
-  "se": 12.91022688930498,
+  "mean": 639.9375,
+  "se": 14.564645764659023,
   "n": 16,
   "real": 653.0,
   "label": "te_rec_yds#10",
@@ -2040,8 +2040,8 @@
   "real_hi": 680.0
  },
  "sim.common.te_rec_yds>=700": {
-  "mean": 7.0625,
-  "se": 0.4870724620971025,
+  "mean": 7.25,
+  "se": 0.6089608635481704,
   "n": 16,
   "real": 8.2,
   "label": "te_rec_yds>=700",
@@ -2050,8 +2050,8 @@
   "real_hi": 9.0
  },
  "sim.common.te_rec_yds>=900": {
-  "mean": 2.3125,
-  "se": 0.3255604142602926,
+  "mean": 2.25,
+  "se": 0.26614532371118854,
   "n": 16,
   "real": 3.0,
   "label": "te_rec_yds>=900",
@@ -2070,8 +2070,8 @@
   "real_hi": 3.0
  },
  "sim.common.te_rec#1": {
-  "mean": 101.125,
-  "se": 3.492700721981964,
+  "mean": 105.0,
+  "se": 1.466287829861518,
   "n": 16,
   "real": 113.8,
   "label": "te_rec#1",
@@ -2080,8 +2080,8 @@
   "real_hi": 126.0
  },
  "sim.common.te_rec#3": {
-  "mean": 84.6875,
-  "se": 2.058961611265899,
+  "mean": 86.125,
+  "se": 1.892694287693252,
   "n": 16,
   "real": 84.6,
   "label": "te_rec#3",
@@ -2090,8 +2090,8 @@
   "real_hi": 97.0
  },
  "sim.common.te_rec#5": {
-  "mean": 75.625,
-  "se": 1.7075201316529185,
+  "mean": 78.6875,
+  "se": 1.5294845264554549,
   "n": 16,
   "real": 76.2,
   "label": "te_rec#5",
@@ -2100,8 +2100,8 @@
   "real_hi": 81.0
  },
  "sim.common.te_rec#10": {
-  "mean": 65.0,
-  "se": 1.2616127245183708,
+  "mean": 66.0625,
+  "se": 1.2092309884109542,
   "n": 16,
   "real": 61.6,
   "label": "te_rec#10",
@@ -2110,8 +2110,8 @@
   "real_hi": 65.0
  },
  "sim.common.te_rec>=60": {
-  "mean": 12.125,
-  "se": 0.6046693311223912,
+  "mean": 12.375,
+  "se": 0.5907269532815761,
   "n": 16,
   "real": 10.6,
   "label": "te_rec>=60",
@@ -2120,8 +2120,8 @@
   "real_hi": 13.0
  },
  "sim.common.te_rec>=80": {
-  "mean": 3.9375,
-  "se": 0.6289458773747282,
+  "mean": 4.5625,
+  "se": 0.44692234597671815,
   "n": 16,
   "real": 3.6,
   "label": "te_rec>=80",
@@ -2130,8 +2130,8 @@
   "real_hi": 6.0
  },
  "sim.common.te_rec>=100": {
-  "mean": 0.5,
-  "se": 0.15811388300841897,
+  "mean": 0.9375,
+  "se": 0.14343262065048754,
   "n": 16,
   "real": 1.2,
   "label": "te_rec>=100",
@@ -2140,8 +2140,8 @@
   "real_hi": 2.0
  },
  "sim.common.rb_rec#1": {
-  "mean": 88.0625,
-  "se": 2.6840093610119915,
+  "mean": 88.9375,
+  "se": 3.0034268622136726,
   "n": 16,
   "real": 87.4,
   "label": "rb_rec#1",
@@ -2150,8 +2150,8 @@
   "real_hi": 107.0
  },
  "sim.common.rb_rec#3": {
-  "mean": 66.75,
-  "se": 1.4505745987941008,
+  "mean": 69.1875,
+  "se": 1.3392122995751397,
   "n": 16,
   "real": 69.4,
   "label": "rb_rec#3",
@@ -2160,8 +2160,8 @@
   "real_hi": 77.0
  },
  "sim.common.rb_rec#5": {
-  "mean": 58.875,
-  "se": 0.6511208285205852,
+  "mean": 61.9375,
+  "se": 1.2664542036726003,
   "n": 16,
   "real": 59.6,
   "label": "rb_rec#5",
@@ -2170,8 +2170,8 @@
   "real_hi": 69.0
  },
  "sim.common.rb_rec#10": {
-  "mean": 49.375,
-  "se": 0.875,
+  "mean": 50.875,
+  "se": 1.1967838846954226,
   "n": 16,
   "real": 48.8,
   "label": "rb_rec#10",
@@ -2180,8 +2180,8 @@
   "real_hi": 53.0
  },
  "sim.common.rb_rec#20": {
-  "mean": 37.0625,
-  "se": 0.5661915900705932,
+  "mean": 38.1875,
+  "se": 0.659663740097938,
   "n": 16,
   "real": 38.8,
   "label": "rb_rec#20",
@@ -2190,8 +2190,8 @@
   "real_hi": 41.0
  },
  "sim.common.rb_rec>=40": {
-  "mean": 16.9375,
-  "se": 0.6420588628259354,
+  "mean": 17.75,
+  "se": 0.733143914930759,
   "n": 16,
   "real": 18.0,
   "label": "rb_rec>=40",
@@ -2200,8 +2200,8 @@
   "real_hi": 24.0
  },
  "sim.common.rb_rec>=50": {
-  "mean": 9.75,
-  "se": 0.4873397172404482,
+  "mean": 10.25,
+  "se": 0.635741037425355,
   "n": 16,
   "real": 9.6,
   "label": "rb_rec>=50",
@@ -2210,8 +2210,8 @@
   "real_hi": 14.0
  },
  "sim.common.rb_rec>=60": {
-  "mean": 4.3125,
-  "se": 0.33811672047780583,
+  "mean": 5.625,
+  "se": 0.40697051490249264,
   "n": 16,
   "real": 4.6,
   "label": "rb_rec>=60",
@@ -2230,8 +2230,8 @@
   "real_hi": 2.0
  },
  "sim.common.rb_rec_yds#1": {
-  "mean": 670.3125,
-  "se": 22.7256680778219,
+  "mean": 708.8125,
+  "se": 23.368108386930537,
   "n": 16,
   "real": 699.0,
   "label": "rb_rec_yds#1",
@@ -2240,8 +2240,8 @@
   "real_hi": 924.0
  },
  "sim.common.rb_rec_yds#3": {
-  "mean": 502.75,
-  "se": 9.412978628822371,
+  "mean": 526.6875,
+  "se": 14.015086737155785,
   "n": 16,
   "real": 534.4,
   "label": "rb_rec_yds#3",
@@ -2250,8 +2250,8 @@
   "real_hi": 616.0
  },
  "sim.common.rb_rec_yds#5": {
-  "mean": 442.5,
-  "se": 8.078778785600376,
+  "mean": 469.1875,
+  "se": 10.384772004398235,
   "n": 16,
   "real": 467.0,
   "label": "rb_rec_yds#5",
@@ -2260,8 +2260,8 @@
   "real_hi": 490.0
  },
  "sim.common.rb_rec_yds#10": {
-  "mean": 365.25,
-  "se": 7.783261955418606,
+  "mean": 374.9375,
+  "se": 8.7709125095397,
   "n": 16,
   "real": 381.4,
   "label": "rb_rec_yds#10",
@@ -2270,8 +2270,8 @@
   "real_hi": 395.0
  },
  "sim.common.rb_rec_yds>=400": {
-  "mean": 6.9375,
-  "se": 0.4870724620971025,
+  "mean": 8.3125,
+  "se": 0.5896238207535377,
   "n": 16,
   "real": 7.6,
   "label": "rb_rec_yds>=400",
@@ -2280,8 +2280,8 @@
   "real_hi": 9.0
  },
  "sim.common.rb_rec_yds>=600": {
-  "mean": 1.0,
-  "se": 0.15811388300841897,
+  "mean": 1.5,
+  "se": 0.2041241452319315,
   "n": 16,
   "real": 1.2,
   "label": "rb_rec_yds>=600",
@@ -2290,8 +2290,8 @@
   "real_hi": 3.0
  },
  "sim.common.tackles#1": {
-  "mean": 190.5,
-  "se": 3.3960761671866746,
+  "mean": 189.5625,
+  "se": 3.178008745005799,
   "n": 16,
   "real": 183.0,
   "label": "tackles#1",
@@ -2300,8 +2300,8 @@
   "real_hi": 192.0
  },
  "sim.common.tackles#3": {
-  "mean": 171.875,
-  "se": 1.9682373671214897,
+  "mean": 168.0625,
+  "se": 1.8696451312125162,
   "n": 16,
   "real": 169.6,
   "label": "tackles#3",
@@ -2310,8 +2310,8 @@
   "real_hi": 177.0
  },
  "sim.common.tackles#5": {
-  "mean": 163.25,
-  "se": 1.5505375411987503,
+  "mean": 160.5,
+  "se": 1.6355427233796127,
   "n": 16,
   "real": 161.0,
   "label": "tackles#5",
@@ -2320,8 +2320,8 @@
   "real_hi": 163.0
  },
  "sim.common.tackles#10": {
-  "mean": 146.3125,
-  "se": 2.3143011004044682,
+  "mean": 143.6875,
+  "se": 1.9931523398877469,
   "n": 16,
   "real": 145.4,
   "label": "tackles#10",
@@ -2330,8 +2330,8 @@
   "real_hi": 151.0
  },
  "sim.common.tackles#20": {
-  "mean": 126.0,
-  "se": 1.4605934866804429,
+  "mean": 125.6875,
+  "se": 1.5961379169733423,
   "n": 16,
   "real": 126.8,
   "label": "tackles#20",
@@ -2340,8 +2340,8 @@
   "real_hi": 131.0
  },
  "sim.common.tackles#30": {
-  "mean": 113.8125,
-  "se": 0.8574125319821259,
+  "mean": 113.875,
+  "se": 0.841006341632848,
   "n": 16,
   "real": 117.2,
   "label": "tackles#30",
@@ -2350,8 +2350,8 @@
   "real_hi": 121.0
  },
  "sim.common.tackles#50": {
-  "mean": 100.4375,
-  "se": 0.6388058520917499,
+  "mean": 100.75,
+  "se": 0.5361902647381804,
   "n": 16,
   "real": 102.8,
   "label": "tackles#50",
@@ -2360,8 +2360,8 @@
   "real_hi": 106.0
  },
  "sim.common.tackles#75": {
-  "mean": 89.75,
-  "se": 0.51234753829798,
+  "mean": 90.125,
+  "se": 0.4366062299143245,
   "n": 16,
   "real": 89.6,
   "label": "tackles#75",
@@ -2370,7 +2370,7 @@
   "real_hi": 92.0
  },
  "sim.common.tackles#100": {
-  "mean": 82.375,
+  "mean": 83.125,
   "se": 0.4732423621500228,
   "n": 16,
   "real": 80.0,
@@ -2380,8 +2380,8 @@
   "real_hi": 82.0
  },
  "sim.common.tackles>=80": {
-  "mean": 112.375,
-  "se": 2.0245884355427237,
+  "mean": 114.25,
+  "se": 1.689427911059441,
   "n": 16,
   "real": 102.2,
   "label": "tackles>=80",
@@ -2390,8 +2390,8 @@
   "real_hi": 110.0
  },
  "sim.common.tackles>=100": {
-  "mean": 50.25,
-  "se": 1.3768926368215255,
+  "mean": 51.75,
+  "se": 0.9810708435174291,
   "n": 16,
   "real": 54.4,
   "label": "tackles>=100",
@@ -2401,7 +2401,7 @@
  },
  "sim.common.tackles>=120": {
   "mean": 23.625,
-  "se": 0.898494110535326,
+  "se": 0.889170962188937,
   "n": 16,
   "real": 27.0,
   "label": "tackles>=120",
@@ -2410,8 +2410,8 @@
   "real_hi": 30.0
  },
  "sim.common.tackles>=140": {
-  "mean": 11.125,
-  "se": 0.6700435309241731,
+  "mean": 11.5,
+  "se": 0.917423929634859,
   "n": 16,
   "real": 11.8,
   "label": "tackles>=140",
@@ -2420,8 +2420,8 @@
   "real_hi": 13.0
  },
  "sim.common.lb_tackles#1": {
-  "mean": 190.5,
-  "se": 3.3960761671866746,
+  "mean": 189.5625,
+  "se": 3.178008745005799,
   "n": 16,
   "real": 183.0,
   "label": "lb_tackles#1",
@@ -2430,8 +2430,8 @@
   "real_hi": 192.0
  },
  "sim.common.lb_tackles#5": {
-  "mean": 163.25,
-  "se": 1.5505375411987503,
+  "mean": 160.4375,
+  "se": 1.6380088267975441,
   "n": 16,
   "real": 160.4,
   "label": "lb_tackles#5",
@@ -2440,8 +2440,8 @@
   "real_hi": 163.0
  },
  "sim.common.lb_tackles#10": {
-  "mean": 145.8125,
-  "se": 2.38959332314099,
+  "mean": 142.8125,
+  "se": 2.068048093412401,
   "n": 16,
   "real": 145.2,
   "label": "lb_tackles#10",
@@ -2450,8 +2450,8 @@
   "real_hi": 151.0
  },
  "sim.common.lb_tackles#20": {
-  "mean": 123.4375,
-  "se": 1.3692112997391357,
+  "mean": 123.375,
+  "se": 1.7269312860292578,
   "n": 16,
   "real": 123.6,
   "label": "lb_tackles#20",
@@ -2460,8 +2460,8 @@
   "real_hi": 129.0
  },
  "sim.common.lb_tackles#30": {
-  "mean": 108.25,
-  "se": 1.0428326807307104,
+  "mean": 109.1875,
+  "se": 1.0255841831203651,
   "n": 16,
   "real": 110.0,
   "label": "lb_tackles#30",
@@ -2470,8 +2470,8 @@
   "real_hi": 114.0
  },
  "sim.common.lb_tackles>=100": {
-  "mean": 36.5625,
-  "se": 1.0486846920468198,
+  "mean": 36.5,
+  "se": 0.6191391873668903,
   "n": 16,
   "real": 38.6,
   "label": "lb_tackles>=100",
@@ -2480,8 +2480,8 @@
   "real_hi": 45.0
  },
  "sim.common.lb_tackles>=120": {
-  "mean": 20.625,
-  "se": 0.7685213074469699,
+  "mean": 21.125,
+  "se": 0.9525185912446363,
   "n": 16,
   "real": 23.0,
   "label": "lb_tackles>=120",
@@ -2490,8 +2490,8 @@
   "real_hi": 26.0
  },
  "sim.common.db_tackles#1": {
-  "mean": 134.25,
-  "se": 2.9629658564800687,
+  "mean": 132.6875,
+  "se": 3.0107013994527367,
   "n": 16,
   "real": 139.4,
   "label": "db_tackles#1",
@@ -2500,8 +2500,8 @@
   "real_hi": 164.0
  },
  "sim.common.db_tackles#5": {
-  "mean": 115.125,
-  "se": 1.4458993740921253,
+  "mean": 112.0,
+  "se": 1.469126724735934,
   "n": 16,
   "real": 118.2,
   "label": "db_tackles#5",
@@ -2510,8 +2510,8 @@
   "real_hi": 122.0
  },
  "sim.common.db_tackles#10": {
-  "mean": 104.3125,
-  "se": 1.0712871930532915,
+  "mean": 104.5625,
+  "se": 0.8112169356384682,
   "n": 16,
   "real": 108.6,
   "label": "db_tackles#10",
@@ -2520,8 +2520,8 @@
   "real_hi": 113.0
  },
  "sim.common.db_tackles#20": {
-  "mean": 95.8125,
-  "se": 0.796966906464754,
+  "mean": 95.9375,
+  "se": 0.6485159340113908,
   "n": 16,
   "real": 95.6,
   "label": "db_tackles#20",
@@ -2530,8 +2530,8 @@
   "real_hi": 98.0
  },
  "sim.common.db_tackles#30": {
-  "mean": 89.625,
-  "se": 0.729583214353693,
+  "mean": 89.75,
+  "se": 0.5880759588125783,
   "n": 16,
   "real": 88.2,
   "label": "db_tackles#30",
@@ -2540,8 +2540,8 @@
   "real_hi": 90.0
  },
  "sim.common.db_tackles>=80": {
-  "mean": 54.875,
-  "se": 1.9766870431777173,
+  "mean": 56.8125,
+  "se": 1.3392122995751397,
   "n": 16,
   "real": 46.0,
   "label": "db_tackles>=80",
@@ -2550,8 +2550,8 @@
   "real_hi": 52.0
  },
  "sim.common.db_tackles>=100": {
-  "mean": 13.625,
-  "se": 1.1063265039459795,
+  "mean": 15.0625,
+  "se": 0.8239576748838499,
   "n": 16,
   "real": 15.6,
   "label": "db_tackles>=100",
@@ -2560,8 +2560,8 @@
   "real_hi": 17.0
  },
  "sim.common.dl_tackles#1": {
-  "mean": 86.8125,
-  "se": 1.6513094551496599,
+  "mean": 91.125,
+  "se": 2.3091755382964427,
   "n": 16,
   "real": 89.6,
   "label": "dl_tackles#1",
@@ -2570,8 +2570,8 @@
   "real_hi": 103.0
  },
  "sim.common.dl_tackles#5": {
-  "mean": 74.1875,
-  "se": 0.9319278852643768,
+  "mean": 73.9375,
+  "se": 0.901243354113268,
   "n": 16,
   "real": 71.6,
   "label": "dl_tackles#5",
@@ -2580,8 +2580,8 @@
   "real_hi": 81.0
  },
  "sim.common.dl_tackles#10": {
-  "mean": 67.375,
-  "se": 0.5691733772176395,
+  "mean": 66.5,
+  "se": 0.5552777082985894,
   "n": 16,
   "real": 63.4,
   "label": "dl_tackles#10",
@@ -2590,8 +2590,8 @@
   "real_hi": 65.0
  },
  "sim.common.dl_tackles#20": {
-  "mean": 59.375,
-  "se": 0.4170831252080733,
+  "mean": 60.4375,
+  "se": 0.5398205720422296,
   "n": 16,
   "real": 56.0,
   "label": "dl_tackles#20",
@@ -2600,8 +2600,8 @@
   "real_hi": 59.0
  },
  "sim.common.dl_tackles>=50": {
-  "mean": 48.875,
-  "se": 1.1614466553971963,
+  "mean": 51.5,
+  "se": 1.6906606203887677,
   "n": 16,
   "real": 33.6,
   "label": "dl_tackles>=50",
@@ -2610,8 +2610,8 @@
   "real_hi": 41.0
  },
  "sim.common.dl_tackles>=70": {
-  "mean": 7.3125,
-  "se": 0.6035916804153837,
+  "mean": 6.6875,
+  "se": 0.6564979690245304,
   "n": 16,
   "real": 5.4,
   "label": "dl_tackles>=70",
@@ -2620,8 +2620,8 @@
   "real_hi": 7.0
  },
  "sim.common.solo#1": {
-  "mean": 99.875,
-  "se": 1.3350249685555198,
+  "mean": 98.5625,
+  "se": 2.185117750450381,
   "n": 16,
   "real": 93.0,
   "label": "solo#1",
@@ -2630,8 +2630,8 @@
   "real_hi": 99.0
  },
  "sim.common.solo#5": {
-  "mean": 84.6875,
-  "se": 1.075169560270999,
+  "mean": 83.6875,
+  "se": 1.2373316383788677,
   "n": 16,
   "real": 79.4,
   "label": "solo#5",
@@ -2640,8 +2640,8 @@
   "real_hi": 84.0
  },
  "sim.common.solo#10": {
-  "mean": 76.375,
-  "se": 0.9348573866282136,
+  "mean": 76.0,
+  "se": 0.811377429642539,
   "n": 16,
   "real": 74.2,
   "label": "solo#10",
@@ -2650,8 +2650,8 @@
   "real_hi": 76.0
  },
  "sim.common.solo#20": {
-  "mean": 67.75,
-  "se": 0.5880759588125783,
+  "mean": 68.1875,
+  "se": 0.6533168577854598,
   "n": 16,
   "real": 66.0,
   "label": "solo#20",
@@ -2660,8 +2660,8 @@
   "real_hi": 67.0
  },
  "sim.common.solo>=60": {
-  "mean": 38.1875,
-  "se": 1.0886488184901502,
+  "mean": 40.3125,
+  "se": 1.1427990126585397,
   "n": 16,
   "real": 38.2,
   "label": "solo>=60",
@@ -2670,7 +2670,7 @@
   "real_hi": 47.0
  },
  "sim.common.solo>=80": {
-  "mean": 7.5625,
+  "mean": 6.4375,
   "se": 0.6053150006401625,
   "n": 16,
   "real": 5.4,
@@ -2680,8 +2680,8 @@
   "real_hi": 8.0
  },
  "sim.common.solo>=100": {
-  "mean": 0.6875,
-  "se": 0.17603858478564674,
+  "mean": 0.5625,
+  "se": 0.1818596070232933,
   "n": 16,
   "real": 0.0,
   "label": "solo>=100",
@@ -2690,8 +2690,8 @@
   "real_hi": 0.0
  },
  "sim.common.sacks#1": {
-  "mean": 17.71875,
-  "se": 0.3321920566479578,
+  "mean": 18.1875,
+  "se": 0.6138590364787886,
   "n": 16,
   "real": 20.1,
   "label": "sacks#1",
@@ -2701,7 +2701,7 @@
  },
  "sim.common.sacks#3": {
   "mean": 14.90625,
-  "se": 0.4983697380794036,
+  "se": 0.27469206243840877,
   "n": 16,
   "real": 15.6,
   "label": "sacks#3",
@@ -2710,8 +2710,8 @@
   "real_hi": 17.5
  },
  "sim.common.sacks#5": {
-  "mean": 13.375,
-  "se": 0.3369594436525955,
+  "mean": 13.40625,
+  "se": 0.27469206243840877,
   "n": 16,
   "real": 14.4,
   "label": "sacks#5",
@@ -2720,8 +2720,8 @@
   "real_hi": 16.5
  },
  "sim.common.sacks#10": {
-  "mean": 11.46875,
-  "se": 0.1961544353309402,
+  "mean": 11.90625,
+  "se": 0.23812964781115908,
   "n": 16,
   "real": 12.0,
   "label": "sacks#10",
@@ -2730,7 +2730,7 @@
   "real_hi": 12.5
  },
  "sim.common.sacks#15": {
-  "mean": 10.5,
+  "mean": 11.0,
   "se": 0.19364916731037085,
   "n": 16,
   "real": 10.5,
@@ -2740,8 +2740,8 @@
   "real_hi": 11.0
  },
  "sim.common.sacks#20": {
-  "mean": 9.625,
-  "se": 0.1479019945774904,
+  "mean": 10.1875,
+  "se": 0.22302372818454394,
   "n": 16,
   "real": 9.4,
   "label": "sacks#20",
@@ -2750,8 +2750,8 @@
   "real_hi": 10.5
  },
  "sim.common.sacks#30": {
-  "mean": 8.59375,
-  "se": 0.11382323649706445,
+  "mean": 8.6875,
+  "se": 0.1505199322349037,
   "n": 16,
   "real": 8.2,
   "label": "sacks#30",
@@ -2760,8 +2760,8 @@
   "real_hi": 9.0
  },
  "sim.common.sacks#50": {
-  "mean": 6.84375,
-  "se": 0.1347741165802989,
+  "mean": 7.09375,
+  "se": 0.10427078130201832,
   "n": 16,
   "real": 6.5,
   "label": "sacks#50",
@@ -2770,8 +2770,8 @@
   "real_hi": 7.5
  },
  "sim.common.sacks>=5": {
-  "mean": 96.625,
-  "se": 1.510725543130408,
+  "mean": 97.0625,
+  "se": 1.3798210934755273,
   "n": 16,
   "real": 87.4,
   "label": "sacks>=5",
@@ -2780,8 +2780,8 @@
   "real_hi": 98.0
  },
  "sim.common.sacks>=8": {
-  "mean": 40.25,
-  "se": 1.5124483462254175,
+  "mean": 43.0,
+  "se": 1.2682008253164534,
   "n": 16,
   "real": 36.2,
   "label": "sacks>=8",
@@ -2790,8 +2790,8 @@
   "real_hi": 45.0
  },
  "sim.common.sacks>=10": {
-  "mean": 19.4375,
-  "se": 1.0722591027048143,
+  "mean": 22.9375,
+  "se": 1.1563907571981598,
   "n": 16,
   "real": 18.8,
   "label": "sacks>=10",
@@ -2800,8 +2800,8 @@
   "real_hi": 24.0
  },
  "sim.common.sacks>=12": {
-  "mean": 9.125,
-  "se": 0.9031195934094222,
+  "mean": 11.5625,
+  "se": 1.224638552117862,
   "n": 16,
   "real": 9.8,
   "label": "sacks>=12",
@@ -2810,8 +2810,8 @@
   "real_hi": 11.0
  },
  "sim.common.sacks>=15": {
-  "mean": 2.9375,
-  "se": 0.34723611083334444,
+  "mean": 2.8125,
+  "se": 0.3442231592053814,
   "n": 16,
   "real": 3.6,
   "label": "sacks>=15",
@@ -2820,8 +2820,8 @@
   "real_hi": 5.0
  },
  "sim.common.dt_sacks#1": {
-  "mean": 10.25,
-  "se": 0.4425306015783918,
+  "mean": 10.40625,
+  "se": 0.3541973025965425,
   "n": 16,
   "real": 10.8,
   "label": "dt_sacks#1",
@@ -2830,8 +2830,8 @@
   "real_hi": 13.0
  },
  "sim.common.dt_sacks#3": {
-  "mean": 7.6875,
-  "se": 0.26565563548825133,
+  "mean": 7.8125,
+  "se": 0.19297560294849017,
   "n": 16,
   "real": 7.7,
   "label": "dt_sacks#3",
@@ -2840,8 +2840,8 @@
   "real_hi": 9.5
  },
  "sim.common.dt_sacks#5": {
-  "mean": 6.65625,
-  "se": 0.1627802071301463,
+  "mean": 6.78125,
+  "se": 0.13669270585270207,
   "n": 16,
   "real": 7.0,
   "label": "dt_sacks#5",
@@ -2851,7 +2851,7 @@
  },
  "sim.common.dt_sacks#10": {
   "mean": 5.46875,
-  "se": 0.11608859763129194,
+  "se": 0.16751088273104328,
   "n": 16,
   "real": 5.0,
   "label": "dt_sacks#10",
@@ -2860,8 +2860,8 @@
   "real_hi": 5.5
  },
  "sim.common.dt_sacks>=6": {
-  "mean": 9.4375,
-  "se": 0.9081517402578345,
+  "mean": 9.75,
+  "se": 0.7388053419767168,
   "n": 16,
   "real": 7.2,
   "label": "dt_sacks>=6",
@@ -2870,8 +2870,8 @@
   "real_hi": 9.0
  },
  "sim.common.dt_sacks>=8": {
-  "mean": 2.5625,
-  "se": 0.2882237267586877,
+  "mean": 2.8125,
+  "se": 0.27716947282604315,
   "n": 16,
   "real": 2.8,
   "label": "dt_sacks>=8",
@@ -2880,8 +2880,8 @@
   "real_hi": 6.0
  },
  "sim.common.dt_sacks>=10": {
-  "mean": 0.9375,
-  "se": 0.21347814095749162,
+  "mean": 0.75,
+  "se": 0.1707825127659933,
   "n": 16,
   "real": 0.8,
   "label": "dt_sacks>=10",
@@ -2890,8 +2890,8 @@
   "real_hi": 2.0
  },
  "sim.common.edge_sacks#1": {
-  "mean": 17.71875,
-  "se": 0.3321920566479578,
+  "mean": 18.1875,
+  "se": 0.6138590364787886,
   "n": 16,
   "real": 19.4,
   "label": "edge_sacks#1",
@@ -2900,8 +2900,8 @@
   "real_hi": 23.0
  },
  "sim.common.edge_sacks#5": {
-  "mean": 13.375,
-  "se": 0.3369594436525955,
+  "mean": 13.40625,
+  "se": 0.27469206243840877,
   "n": 16,
   "real": 12.8,
   "label": "edge_sacks#5",
@@ -2910,8 +2910,8 @@
   "real_hi": 15.5
  },
  "sim.common.edge_sacks#10": {
-  "mean": 11.4375,
-  "se": 0.1983000672381799,
+  "mean": 11.90625,
+  "se": 0.23812964781115908,
   "n": 16,
   "real": 10.0,
   "label": "edge_sacks#10",
@@ -2920,8 +2920,8 @@
   "real_hi": 11.0
  },
  "sim.common.edge_sacks#20": {
-  "mean": 9.5,
-  "se": 0.12909944487358058,
+  "mean": 10.03125,
+  "se": 0.21148655394610788,
   "n": 16,
   "real": 7.9,
   "label": "edge_sacks#20",
@@ -2930,8 +2930,8 @@
   "real_hi": 9.0
  },
  "sim.common.edge_sacks>=10": {
-  "mean": 18.4375,
-  "se": 0.9998697831884577,
+  "mean": 22.0625,
+  "se": 1.1197795541980573,
   "n": 16,
   "real": 11.2,
   "label": "edge_sacks>=10",
@@ -2940,8 +2940,8 @@
   "real_hi": 17.0
  },
  "sim.common.edge_sacks>=12": {
-  "mean": 8.9375,
-  "se": 0.8966081920214649,
+  "mean": 11.25,
+  "se": 1.1528949070347507,
   "n": 16,
   "real": 5.0,
   "label": "edge_sacks>=12",
@@ -2950,8 +2950,8 @@
   "real_hi": 7.0
  },
  "sim.common.int#1": {
-  "mean": 7.875,
-  "se": 0.3966001344763598,
+  "mean": 7.8125,
+  "se": 0.3057606634826222,
   "n": 16,
   "real": 8.4,
   "label": "int#1",
@@ -2960,8 +2960,8 @@
   "real_hi": 11.0
  },
  "sim.common.int#3": {
-  "mean": 6.4375,
-  "se": 0.22302372818454394,
+  "mean": 6.25,
+  "se": 0.21408720964441882,
   "n": 16,
   "real": 5.8,
   "label": "int#3",
@@ -2970,8 +2970,8 @@
   "real_hi": 6.0
  },
  "sim.common.int#5": {
-  "mean": 5.25,
-  "se": 0.14433756729740643,
+  "mean": 5.6875,
+  "se": 0.1505199322349037,
   "n": 16,
   "real": 5.2,
   "label": "int#5",
@@ -2980,8 +2980,8 @@
   "real_hi": 6.0
  },
  "sim.common.int#10": {
-  "mean": 4.5625,
-  "se": 0.128086884574495,
+  "mean": 4.75,
+  "se": 0.14433756729740643,
   "n": 16,
   "real": 4.4,
   "label": "int#10",
@@ -2990,8 +2990,8 @@
   "real_hi": 5.0
  },
  "sim.common.int#20": {
-  "mean": 3.625,
-  "se": 0.125,
+  "mean": 3.875,
+  "se": 0.08539125638299665,
   "n": 16,
   "real": 3.8,
   "label": "int#20",
@@ -3000,8 +3000,8 @@
   "real_hi": 4.0
  },
  "sim.common.int#30": {
-  "mean": 3.125,
-  "se": 0.08539125638299665,
+  "mean": 3.0625,
+  "se": 0.0625,
   "n": 16,
   "real": 3.0,
   "label": "int#30",
@@ -3010,8 +3010,8 @@
   "real_hi": 3.0
  },
  "sim.common.int>=3": {
-  "mean": 46.4375,
-  "se": 1.8347768937939022,
+  "mean": 49.25,
+  "se": 1.3799154563474774,
   "n": 16,
   "real": 44.0,
   "label": "int>=3",
@@ -3020,8 +3020,8 @@
   "real_hi": 54.0
  },
  "sim.common.int>=4": {
-  "mean": 22.5625,
-  "se": 1.3446460190944927,
+  "mean": 23.1875,
+  "se": 0.852539099787609,
   "n": 16,
   "real": 22.4,
   "label": "int>=4",
@@ -3030,8 +3030,8 @@
   "real_hi": 27.0
  },
  "sim.common.int>=5": {
-  "mean": 10.5,
-  "se": 0.8990735972840784,
+  "mean": 10.9375,
+  "se": 0.7877645058433813,
   "n": 16,
   "real": 8.6,
   "label": "int>=5",
@@ -3040,8 +3040,8 @@
   "real_hi": 11.0
  },
  "sim.common.int>=6": {
-  "mean": 4.4375,
-  "se": 0.4561501032189587,
+  "mean": 4.875,
+  "se": 0.625,
   "n": 16,
   "real": 3.2,
   "label": "int>=6",
@@ -3050,8 +3050,8 @@
   "real_hi": 5.0
  },
  "sim.common.int>=7": {
-  "mean": 2.125,
-  "se": 0.32755406678389243,
+  "mean": 2.1875,
+  "se": 0.40019526483955303,
   "n": 16,
   "real": 1.4,
   "label": "int>=7",
@@ -3060,8 +3060,8 @@
   "real_hi": 2.0
  },
  "sim.common.pd#1": {
-  "mean": 21.25,
-  "se": 0.4699290726623895,
+  "mean": 22.4375,
+  "se": 0.676810842604244,
   "n": 16,
   "real": 20.8,
   "label": "pd#1",
@@ -3070,8 +3070,8 @@
   "real_hi": 23.0
  },
  "sim.common.pd#5": {
-  "mean": 17.3125,
-  "se": 0.3255604142602926,
+  "mean": 17.5625,
+  "se": 0.3869619921043065,
   "n": 16,
   "real": 16.6,
   "label": "pd#5",
@@ -3080,8 +3080,8 @@
   "real_hi": 18.0
  },
  "sim.common.pd#10": {
-  "mean": 15.375,
-  "se": 0.3010398644698074,
+  "mean": 15.8125,
+  "se": 0.3057606634826222,
   "n": 16,
   "real": 15.0,
   "label": "pd#10",
@@ -3090,8 +3090,8 @@
   "real_hi": 16.0
  },
  "sim.common.pd#20": {
-  "mean": 13.3125,
-  "se": 0.1983000672381799,
+  "mean": 13.5,
+  "se": 0.12909944487358058,
   "n": 16,
   "real": 12.2,
   "label": "pd#20",
@@ -3100,8 +3100,8 @@
   "real_hi": 13.0
  },
  "sim.common.pd#40": {
-  "mean": 10.75,
-  "se": 0.19364916731037085,
+  "mean": 11.0,
+  "se": 0.15811388300841897,
   "n": 16,
   "real": 10.4,
   "label": "pd#40",
@@ -3110,8 +3110,8 @@
   "real_hi": 11.0
  },
  "sim.common.pd>=10": {
-  "mean": 53.0625,
-  "se": 1.6494159319791557,
+  "mean": 56.0,
+  "se": 1.5,
   "n": 16,
   "real": 49.6,
   "label": "pd>=10",
@@ -3120,8 +3120,8 @@
   "real_hi": 55.0
  },
  "sim.common.pd>=15": {
-  "mean": 13.5625,
-  "se": 1.0486846920468198,
+  "mean": 14.0625,
+  "se": 0.9935993072327161,
   "n": 16,
   "real": 9.8,
   "label": "pd>=15",
@@ -3130,8 +3130,8 @@
   "real_hi": 11.0
  },
  "sim.common.pd>=20": {
-  "mean": 1.75,
-  "se": 0.4232808366400098,
+  "mean": 2.25,
+  "se": 0.4873397172404482,
   "n": 16,
   "real": 0.8,
   "label": "pd>=20",
@@ -3140,8 +3140,8 @@
   "real_hi": 2.0
  },
  "sim.common.ff#1": {
-  "mean": 7.4375,
-  "se": 0.31581574269395335,
+  "mean": 7.8125,
+  "se": 0.5340002340823456,
   "n": 16,
   "real": 6.0,
   "label": "ff#1",
@@ -3150,8 +3150,8 @@
   "real_hi": 8.0
  },
  "sim.common.ff#5": {
-  "mean": 4.6875,
-  "se": 0.21830311495716226,
+  "mean": 4.8125,
+  "se": 0.1875,
   "n": 16,
   "real": 4.2,
   "label": "ff#5",
@@ -3160,8 +3160,8 @@
   "real_hi": 5.0
  },
  "sim.common.ff#10": {
-  "mean": 3.6875,
-  "se": 0.1505199322349037,
+  "mean": 3.875,
+  "se": 0.125,
   "n": 16,
   "real": 3.4,
   "label": "ff#10",
@@ -3170,8 +3170,8 @@
   "real_hi": 4.0
  },
  "sim.common.ff#20": {
-  "mean": 2.875,
-  "se": 0.08539125638299665,
+  "mean": 3.0625,
+  "se": 0.0625,
   "n": 16,
   "real": 3.0,
   "label": "ff#20",
@@ -3180,8 +3180,8 @@
   "real_hi": 3.0
  },
  "sim.common.ff>=3": {
-  "mean": 24.5625,
-  "se": 1.1327280859353082,
+  "mean": 26.125,
+  "se": 1.0443299287102712,
   "n": 16,
   "real": 24.6,
   "label": "ff>=3",
@@ -3190,8 +3190,8 @@
   "real_hi": 31.0
  },
  "sim.common.ff>=4": {
-  "mean": 10.875,
-  "se": 0.8055795015597985,
+  "mean": 12.25,
+  "se": 1.0226599304428297,
   "n": 16,
   "real": 8.4,
   "label": "ff>=4",
@@ -3200,8 +3200,8 @@
   "real_hi": 12.0
  },
  "sim.common.ff>=5": {
-  "mean": 5.5625,
-  "se": 0.5983919423477113,
+  "mean": 5.5,
+  "se": 0.5845225972250061,
   "n": 16,
   "real": 3.2,
   "label": "ff>=5",
@@ -3210,8 +3210,8 @@
   "real_hi": 6.0
  },
  "sim.common.tfl#1": {
-  "mean": 20.8125,
-  "se": 0.5569167352486366,
+  "mean": 22.0625,
+  "se": 0.7098635432250342,
   "n": 16,
   "real": 27.5,
   "label": "tfl#1",
@@ -3220,8 +3220,8 @@
   "real_hi": 33.0
  },
  "sim.common.tfl#5": {
-  "mean": 16.625,
-  "se": 0.3520771695712935,
+  "mean": 17.5625,
+  "se": 0.20348525745124632,
   "n": 16,
   "real": 19.0,
   "label": "tfl#5",
@@ -3230,8 +3230,8 @@
   "real_hi": 20.0
  },
  "sim.common.tfl#10": {
-  "mean": 15.0,
-  "se": 0.24152294576982397,
+  "mean": 15.4375,
+  "se": 0.24098322901535424,
   "n": 16,
   "real": 15.5,
   "label": "tfl#10",
@@ -3240,8 +3240,8 @@
   "real_hi": 16.0
  },
  "sim.common.tfl#20": {
-  "mean": 13.125,
-  "se": 0.1796988221070652,
+  "mean": 13.5625,
+  "se": 0.1818596070232933,
   "n": 16,
   "real": 12.5,
   "label": "tfl#20",
@@ -3250,8 +3250,8 @@
   "real_hi": 13.0
  },
  "sim.common.tfl#40": {
-  "mean": 11.3125,
-  "se": 0.11967838846954226,
+  "mean": 11.4375,
+  "se": 0.128086884574495,
   "n": 16,
   "real": 10.5,
   "label": "tfl#40",
@@ -3260,8 +3260,8 @@
   "real_hi": 11.0
  },
  "sim.common.tfl>=10": {
-  "mean": 66.75,
-  "se": 2.01142569669708,
+  "mean": 68.375,
+  "se": 1.186293246489529,
   "n": 16,
   "real": 53.0,
   "label": "tfl>=10",
@@ -3270,8 +3270,8 @@
   "real_hi": 56.0
  },
  "sim.common.tfl>=15": {
-  "mean": 12.0,
-  "se": 0.9036961141150639,
+  "mean": 13.375,
+  "se": 1.0036392114035135,
   "n": 16,
   "real": 12.5,
   "label": "tfl>=15",
@@ -3280,8 +3280,8 @@
   "real_hi": 15.0
  },
  "sim.common.tfl>=20": {
-  "mean": 1.4375,
-  "se": 0.35318491379634737,
+  "mean": 1.3125,
+  "se": 0.28458668860881975,
   "n": 16,
   "real": 3.0,
   "label": "tfl>=20",
@@ -3290,8 +3290,8 @@
   "real_hi": 5.0
  },
  "sim.common.qb_hits#1": {
-  "mean": 36.875,
-  "se": 0.898494110535326,
+  "mean": 38.4375,
+  "se": 1.290893585854388,
   "n": 16,
   "real": 42.0,
   "label": "qb_hits#1",
@@ -3300,8 +3300,8 @@
   "real_hi": 48.0
  },
  "sim.common.qb_hits#5": {
-  "mean": 29.4375,
-  "se": 0.5474847790882714,
+  "mean": 29.5625,
+  "se": 0.407929221802018,
   "n": 16,
   "real": 29.6,
   "label": "qb_hits#5",
@@ -3310,8 +3310,8 @@
   "real_hi": 33.0
  },
  "sim.common.qb_hits#10": {
-  "mean": 25.9375,
-  "se": 0.3590351654086268,
+  "mean": 26.5,
+  "se": 0.32914029430219166,
   "n": 16,
   "real": 25.0,
   "label": "qb_hits#10",
@@ -3320,8 +3320,8 @@
   "real_hi": 26.0
  },
  "sim.common.qb_hits#20": {
-  "mean": 22.0,
-  "se": 0.28867513459481287,
+  "mean": 23.0,
+  "se": 0.30276503540974914,
   "n": 16,
   "real": 21.0,
   "label": "qb_hits#20",
@@ -3330,8 +3330,8 @@
   "real_hi": 22.0
  },
  "sim.common.qb_hits>=15": {
-  "mean": 62.9375,
-  "se": 1.6769733400782891,
+  "mean": 65.0625,
+  "se": 0.8682777493406127,
   "n": 16,
   "real": 53.8,
   "label": "qb_hits>=15",
@@ -3340,8 +3340,8 @@
   "real_hi": 65.0
  },
  "sim.common.qb_hits>=20": {
-  "mean": 29.875,
-  "se": 1.2512493756242198,
+  "mean": 32.625,
+  "se": 0.9393038202129632,
   "n": 16,
   "real": 26.8,
   "label": "qb_hits>=20",
@@ -3350,8 +3350,8 @@
   "real_hi": 33.0
  },
  "sim.common.qb_hits>=30": {
-  "mean": 4.375,
-  "se": 0.34003676271838607,
+  "mean": 4.75,
+  "se": 0.4958158260214506,
   "n": 16,
   "real": 4.4,
   "label": "qb_hits>=30",
@@ -3360,8 +3360,8 @@
   "real_hi": 8.0
  },
  "sim.common.fgm#1": {
-  "mean": 41.25,
-  "se": 0.937638878602347,
+  "mean": 42.6875,
+  "se": 0.9386104534541118,
   "n": 16,
   "real": 39.6,
   "label": "fgm#1",
@@ -3371,7 +3371,7 @@
  },
  "sim.common.fgm#5": {
   "mean": 35.5,
-  "se": 0.5916079783099616,
+  "se": 0.3651483716701107,
   "n": 16,
   "real": 33.4,
   "label": "fgm#5",
@@ -3380,8 +3380,8 @@
   "real_hi": 36.0
  },
  "sim.common.fgm#10": {
-  "mean": 31.9375,
-  "se": 0.3923088706618804,
+  "mean": 32.5,
+  "se": 0.3415650255319866,
   "n": 16,
   "real": 29.6,
   "label": "fgm#10",
@@ -3390,8 +3390,8 @@
   "real_hi": 31.0
  },
  "sim.common.fgm#20": {
-  "mean": 27.3125,
-  "se": 0.3255604142602926,
+  "mean": 27.6875,
+  "se": 0.38426065372348495,
   "n": 16,
   "real": 25.2,
   "label": "fgm#20",
@@ -3400,8 +3400,8 @@
   "real_hi": 27.0
  },
  "sim.common.fgm#32": {
-  "mean": 17.0,
-  "se": 0.6324555320336759,
+  "mean": 17.5,
+  "se": 0.570087712549569,
   "n": 16,
   "real": 14.4,
   "label": "fgm#32",
@@ -3410,8 +3410,8 @@
   "real_hi": 17.0
  },
  "sim.common.fgm>=30": {
-  "mean": 14.625,
-  "se": 0.729583214353693,
+  "mean": 14.9375,
+  "se": 0.7272594103894429,
   "n": 16,
   "real": 10.2,
   "label": "fgm>=30",
@@ -3420,8 +3420,8 @@
   "real_hi": 14.0
  },
  "sim.common.fgm>=35": {
-  "mean": 5.3125,
-  "se": 0.6814124424067017,
+  "mean": 6.1875,
+  "se": 0.541746788946029,
   "n": 16,
   "real": 3.6,
   "label": "fgm>=35",
@@ -3430,8 +3430,8 @@
   "real_hi": 5.0
  },
  "sim.common.fgm>=40": {
-  "mean": 1.1875,
-  "se": 0.33189795118379384,
+  "mean": 1.4375,
+  "se": 0.2882237267586877,
   "n": 16,
   "real": 1.0,
   "label": "fgm>=40",
@@ -3440,8 +3440,8 @@
   "real_hi": 2.0
  },
  "sim.common.fga#1": {
-  "mean": 46.0625,
-  "se": 0.7982728752333587,
+  "mean": 46.4375,
+  "se": 0.7956587941238799,
   "n": 16,
   "real": 44.6,
   "label": "fga#1",
@@ -3450,8 +3450,8 @@
   "real_hi": 48.0
  },
  "sim.common.fga#5": {
-  "mean": 40.3125,
-  "se": 0.5378874572498105,
+  "mean": 40.75,
+  "se": 0.3227486121839514,
   "n": 16,
   "real": 38.2,
   "label": "fga#5",
@@ -3460,8 +3460,8 @@
   "real_hi": 41.0
  },
  "sim.common.fga#10": {
-  "mean": 37.3125,
-  "se": 0.5455788210698799,
+  "mean": 37.9375,
+  "se": 0.3590351654086268,
   "n": 16,
   "real": 34.6,
   "label": "fga#10",
@@ -3470,8 +3470,8 @@
   "real_hi": 36.0
  },
  "sim.common.fga#20": {
-  "mean": 32.4375,
-  "se": 0.35318491379634737,
+  "mean": 33.125,
+  "se": 0.375,
   "n": 16,
   "real": 29.8,
   "label": "fga#20",
@@ -3480,8 +3480,8 @@
   "real_hi": 31.0
  },
  "sim.common.fga#32": {
-  "mean": 21.125,
-  "se": 0.6823672031978091,
+  "mean": 22.125,
+  "se": 0.7122441060947199,
   "n": 16,
   "real": 17.0,
   "label": "fga#32",
@@ -3490,8 +3490,8 @@
   "real_hi": 20.0
  },
  "sim.common.fga>=35": {
-  "mean": 13.875,
-  "se": 0.9568829604502319,
+  "mean": 16.4375,
+  "se": 0.8315084184781294,
   "n": 16,
   "real": 9.2,
   "label": "fga>=35",
@@ -3500,8 +3500,8 @@
   "real_hi": 11.0
  },
  "sim.common.fga>=40": {
-  "mean": 5.9375,
-  "se": 0.7442487823302097,
+  "mean": 6.3125,
+  "se": 0.5531632519729898,
   "n": 16,
   "real": 3.0,
   "label": "fga>=40",
@@ -3510,8 +3510,8 @@
   "real_hi": 6.0
  },
  "sim.common.fga>=45": {
-  "mean": 1.3125,
-  "se": 0.3619248310538161,
+  "mean": 1.0,
+  "se": 0.24152294576982397,
   "n": 16,
   "real": 0.6,
   "label": "fga>=45",
@@ -3520,8 +3520,8 @@
   "real_hi": 2.0
  },
  "sim.common.punts#1": {
-  "mean": 85.5625,
-  "se": 1.106679530547725,
+  "mean": 84.5625,
+  "se": 1.0566012729502081,
   "n": 16,
   "real": 92.6,
   "label": "punts#1",
@@ -3530,8 +3530,8 @@
   "real_hi": 99.0
  },
  "sim.common.punts#5": {
-  "mean": 74.9375,
-  "se": 0.5949002017145397,
+  "mean": 75.375,
+  "se": 0.9213893494789992,
   "n": 16,
   "real": 78.2,
   "label": "punts#5",
@@ -3540,8 +3540,8 @@
   "real_hi": 83.0
  },
  "sim.common.punts#10": {
-  "mean": 69.4375,
-  "se": 0.6950344715671782,
+  "mean": 69.8125,
+  "se": 0.6721777418709033,
   "n": 16,
   "real": 69.6,
   "label": "punts#10",
@@ -3550,8 +3550,8 @@
   "real_hi": 75.0
  },
  "sim.common.punts#20": {
-  "mean": 61.375,
-  "se": 0.4366062299143245,
+  "mean": 61.125,
+  "se": 0.5691733772176395,
   "n": 16,
   "real": 58.2,
   "label": "punts#20",
@@ -3560,8 +3560,8 @@
   "real_hi": 63.0
  },
  "sim.common.punts#32": {
-  "mean": 43.1875,
-  "se": 1.0296388930105544,
+  "mean": 43.625,
+  "se": 1.6977313293529888,
   "n": 16,
   "real": 33.6,
   "label": "punts#32",
@@ -3570,8 +3570,8 @@
   "real_hi": 44.0
  },
  "sim.common.punts>=60": {
-  "mean": 21.875,
-  "se": 0.5691733772176395,
+  "mean": 21.4375,
+  "se": 0.7127923376879599,
   "n": 16,
   "real": 18.4,
   "label": "punts>=60",
@@ -3580,8 +3580,8 @@
   "real_hi": 22.0
  },
  "sim.common.punts>=70": {
-  "mean": 9.25,
-  "se": 0.75,
+  "mean": 10.125,
+  "se": 0.729583214353693,
   "n": 16,
   "real": 10.4,
   "label": "punts>=70",
@@ -3590,8 +3590,8 @@
   "real_hi": 14.0
  },
  "sim.common.punts>=80": {
-  "mean": 1.75,
-  "se": 0.1707825127659933,
+  "mean": 2.625,
+  "se": 0.5977387946809766,
   "n": 16,
   "real": 3.4,
   "label": "punts>=80",
@@ -3600,8 +3600,8 @@
   "real_hi": 6.0
  },
  "sim.common.pass_rating#1": {
-  "mean": 111.78633543087348,
-  "se": 1.2681343805995782,
+  "mean": 113.76989604361505,
+  "se": 1.2351433724613963,
   "n": 16,
   "real": 112.70358053905838,
   "label": "pass_rating#1",
@@ -3610,8 +3610,8 @@
   "real_hi": 119.62904360056257
  },
  "sim.common.pass_rating#3": {
-  "mean": 105.95304789829008,
-  "se": 0.8786292764402015,
+  "mean": 107.03602334773174,
+  "se": 0.8881088334788425,
   "n": 16,
   "real": 104.99736067270025,
   "label": "pass_rating#3",
@@ -3620,8 +3620,8 @@
   "real_hi": 108.53783231083847
  },
  "sim.common.pass_rating#5": {
-  "mean": 103.20673801508343,
-  "se": 0.8223538393022183,
+  "mean": 102.90566845709348,
+  "se": 1.0316253989028614,
   "n": 16,
   "real": 102.16822160210619,
   "label": "pass_rating#5",
@@ -3630,8 +3630,8 @@
   "real_hi": 103.68767313019391
  },
  "sim.common.pass_rating#10": {
-  "mean": 97.40815283451768,
-  "se": 0.4768437599004668,
+  "mean": 97.23209757337675,
+  "se": 0.6154566870241868,
   "n": 16,
   "real": 98.38745654418429,
   "label": "pass_rating#10",
@@ -3640,8 +3640,8 @@
   "real_hi": 101.02299880525688
  },
  "sim.common.pass_rating#20": {
-  "mean": 89.84607792232472,
-  "se": 0.4352322285694658,
+  "mean": 89.53355304624873,
+  "se": 0.4457573681546083,
   "n": 16,
   "real": 89.82540183190399,
   "label": "pass_rating#20",
@@ -3650,8 +3650,8 @@
   "real_hi": 90.9747023809524
  },
  "sim.common.cmp_pct#1": {
-  "mean": 71.38808853326734,
-  "se": 0.3508774299310819,
+  "mean": 71.36877296118008,
+  "se": 0.4178196401399112,
   "n": 16,
   "real": 71.07875616989865,
   "label": "cmp_pct#1",
@@ -3660,8 +3660,8 @@
   "real_hi": 72.93233082706767
  },
  "sim.common.cmp_pct#3": {
-  "mean": 69.69492168217693,
-  "se": 0.24855745076617994,
+  "mean": 69.79537754711838,
+  "se": 0.2927697770540633,
   "n": 16,
   "real": 69.4779958361544,
   "label": "cmp_pct#3",
@@ -3670,8 +3670,8 @@
   "real_hi": 71.40350877192982
  },
  "sim.common.cmp_pct#5": {
-  "mean": 68.57635862226165,
-  "se": 0.23483280827401046,
+  "mean": 68.85687760382835,
+  "se": 0.3005669671267375,
   "n": 16,
   "real": 68.65448360410608,
   "label": "cmp_pct#5",
@@ -3680,8 +3680,8 @@
   "real_hi": 70.41522491349481
  },
  "sim.common.cmp_pct#10": {
-  "mean": 66.80017876096619,
-  "se": 0.18855549013139877,
+  "mean": 66.60798064992854,
+  "se": 0.1804172216321984,
   "n": 16,
   "real": 67.16031950612769,
   "label": "cmp_pct#10",
@@ -3690,8 +3690,8 @@
   "real_hi": 67.58409785932722
  },
  "sim.common.ypa_q#1": {
-  "mean": 8.43001639473998,
-  "se": 0.06651183449977235,
+  "mean": 8.66126287504364,
+  "se": 0.10395270567075808,
   "n": 16,
   "real": 9.0219058809207,
   "label": "ypa_q#1",
@@ -3700,8 +3700,8 @@
   "real_hi": 9.63963963963964
  },
  "sim.common.ypa_q#3": {
-  "mean": 8.063943636931153,
-  "se": 0.054819909241771166,
+  "mean": 8.148920575024109,
+  "se": 0.061471919529592856,
   "n": 16,
   "real": 8.268121168183486,
   "label": "ypa_q#3",
@@ -3710,8 +3710,8 @@
   "real_hi": 8.492307692307692
  },
  "sim.common.ypa_q#5": {
-  "mean": 7.8055695319729566,
-  "se": 0.03237916276991452,
+  "mean": 7.895397422936074,
+  "se": 0.047179097976814105,
   "n": 16,
   "real": 7.900137160582884,
   "label": "ypa_q#5",
@@ -3720,8 +3720,8 @@
   "real_hi": 7.974117647058823
  },
  "sim.common.ypa_q#10": {
-  "mean": 7.5091161744712265,
-  "se": 0.020610021498493447,
+  "mean": 7.523148892955153,
+  "se": 0.04733303208745421,
   "n": 16,
   "real": 7.514646150670748,
   "label": "ypa_q#10",
@@ -3730,8 +3730,8 @@
   "real_hi": 7.688172043010753
  },
  "sim.common.td_pct#1": {
-  "mean": 7.292093914680217,
-  "se": 0.15624261502121298,
+  "mean": 7.13464833970722,
+  "se": 0.1940349613210087,
   "n": 16,
   "real": 7.3264218138494765,
   "label": "td_pct#1",
@@ -3740,8 +3740,8 @@
   "real_hi": 8.649789029535865
  },
  "sim.common.td_pct#3": {
-  "mean": 6.365023623520633,
-  "se": 0.1106737337757264,
+  "mean": 6.282068372619673,
+  "se": 0.15298517556465213,
   "n": 16,
   "real": 6.469212449200978,
   "label": "td_pct#3",
@@ -3750,8 +3750,8 @@
   "real_hi": 6.953642384105961
  },
  "sim.common.td_pct#5": {
-  "mean": 5.9314500093664595,
-  "se": 0.10408212299837268,
+  "mean": 5.810653670762581,
+  "se": 0.12960212675644775,
   "n": 16,
   "real": 6.04664657987891,
   "label": "td_pct#5",
@@ -3760,8 +3760,8 @@
   "real_hi": 6.422018348623853
  },
  "sim.common.td_pct#10": {
-  "mean": 5.1966971339049595,
-  "se": 0.0723724490617597,
+  "mean": 5.092592001779149,
+  "se": 0.06412787817599566,
   "n": 16,
   "real": 5.174714057360289,
   "label": "td_pct#10",
@@ -3770,8 +3770,8 @@
   "real_hi": 5.572755417956657
  },
  "sim.common.int_pct_low#1": {
-  "mean": 0.8275859510009852,
-  "se": 0.0686083296984536,
+  "mean": 0.6846613360188255,
+  "se": 0.08050651297506495,
   "n": 16,
   "real": 0.8993632654882937,
   "label": "int_pct_low#1",
@@ -3780,8 +3780,8 @@
   "real_hi": 1.0869565217391304
  },
  "sim.common.int_pct_low#3": {
-  "mean": 1.1899559081667395,
-  "se": 0.0479493617241892,
+  "mean": 1.1629882259208089,
+  "se": 0.03880867900114621,
   "n": 16,
   "real": 1.2816371897482202,
   "label": "int_pct_low#3",
@@ -3790,8 +3790,8 @@
   "real_hi": 1.4598540145985401
  },
  "sim.common.int_pct_low#5": {
-  "mean": 1.4131764953640356,
-  "se": 0.033911124194697634,
+  "mean": 1.4131458302251094,
+  "se": 0.039072042028767955,
   "n": 16,
   "real": 1.4351822577344862,
   "label": "int_pct_low#5",
@@ -3800,8 +3800,8 @@
   "real_hi": 1.6194331983805668
  },
  "sim.common.int_pct_low#10": {
-  "mean": 1.791852612005349,
-  "se": 0.02807510641475508,
+  "mean": 1.7341826232419166,
+  "se": 0.035386136402900975,
   "n": 16,
   "real": 1.7648206530675687,
   "label": "int_pct_low#10",
@@ -3810,8 +3810,8 @@
   "real_hi": 1.9390581717451523
  },
  "sim.qb.qb_efficient_low_volume": {
-  "mean": 0.4375,
-  "se": 0.1818596070232933,
+  "mean": 0.375,
+  "se": 0.15478479684172258,
   "n": 16,
   "real": 0.6,
   "label": "QB seasons with a 100+ passer rating on under a 3,600-yard pace",
@@ -3820,8 +3820,8 @@
   "real_hi": 2
  },
  "sim.qb.qb_600_rush": {
-  "mean": 3.125,
-  "se": 0.20155644370746373,
+  "mean": 2.3125,
+  "se": 0.33811672047780583,
   "n": 16,
   "real": 2.8,
   "label": "QB seasons with 600+ rushing yards",
@@ -3830,8 +3830,8 @@
   "real_hi": 5
  },
  "sim.qb.qb_att_pg_p10": {
-  "mean": 28.46744896796004,
-  "se": 0.28583712679099976,
+  "mean": 28.217741163721612,
+  "se": 0.3949070912512234,
   "n": 4,
   "real": 27.491205801073573,
   "label": "starting QBs' pass attempts per game: low (10th percentile)",
@@ -3840,8 +3840,8 @@
   "real_hi": null
  },
  "sim.qb.qb_att_pg_p50": {
-  "mean": 32.49754278032473,
-  "se": 0.4007337752043131,
+  "mean": 32.48760782956145,
+  "se": 0.2974952790550018,
   "n": 4,
   "real": 32.53355129185256,
   "label": "...middle (median)",
@@ -3850,8 +3850,8 @@
   "real_hi": null
  },
  "sim.qb.qb_att_pg_p90": {
-  "mean": 36.296959929845755,
-  "se": 0.247245382167421,
+  "mean": 36.20351896397989,
+  "se": 0.2511374437571903,
   "n": 4,
   "real": 37.086618415692065,
   "label": "...high (90th percentile)",
@@ -3860,8 +3860,8 @@
   "real_hi": null
  },
  "rookies.r1.rookie_regular": {
-  "mean": 0.6171875,
-  "se": 0.00933772351042495,
+  "mean": 0.58203125,
+  "se": 0.023943569143889436,
   "n": 8,
   "real": 0.6097560975609756,
   "label": "round 1: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3870,8 +3870,8 @@
   "real_hi": null
  },
  "rookies.r1.started_as_rookie": {
-  "mean": 0.6488353407246668,
-  "se": 0.007855194171678102,
+  "mean": 0.640053650184973,
+  "se": 0.022631264416016136,
   "n": 8,
   "real": 0.6628787878787878,
   "label": "round 1: eventual regulars (years 1-5) who already were as rookies",
@@ -3880,8 +3880,8 @@
   "real_hi": null
  },
  "rookies.r1.ever": {
-  "mean": 0.951171875,
-  "se": 0.007492032132866937,
+  "mean": 0.908203125,
+  "se": 0.010824310681512735,
   "n": 8,
   "real": 0.9198606271777003,
   "label": "round 1: drafted players who are regulars in years 1-5",
@@ -3891,7 +3891,7 @@
  },
  "rookies.r2.rookie_regular": {
   "mean": 0.41015625,
-  "se": 0.01790068630842125,
+  "se": 0.024305001942391255,
   "n": 8,
   "real": 0.4245614035087719,
   "label": "round 2: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3900,8 +3900,8 @@
   "real_hi": null
  },
  "rookies.r2.started_as_rookie": {
-  "mean": 0.5535413133415562,
-  "se": 0.026306868065465096,
+  "mean": 0.5370699596728323,
+  "se": 0.025739686801824247,
   "n": 8,
   "real": 0.568075117370892,
   "label": "round 2: eventual regulars (years 1-5) who already were as rookies",
@@ -3910,8 +3910,8 @@
   "real_hi": null
  },
  "rookies.r2.ever": {
-  "mean": 0.7421875,
-  "se": 0.009793487039500136,
+  "mean": 0.76171875,
+  "se": 0.018616994774120845,
   "n": 8,
   "real": 0.7473684210526316,
   "label": "round 2: drafted players who are regulars in years 1-5",
@@ -3920,8 +3920,8 @@
   "real_hi": null
  },
  "rookies.r3.rookie_regular": {
-  "mean": 0.25093005952380953,
-  "se": 0.019490208336621743,
+  "mean": 0.23046875,
+  "se": 0.020404581806676585,
   "n": 8,
   "real": 0.21407624633431085,
   "label": "round 3: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3930,8 +3930,8 @@
   "real_hi": null
  },
  "rookies.r3.started_as_rookie": {
-  "mean": 0.4293486119144014,
-  "se": 0.038106481001929315,
+  "mean": 0.4147849957060483,
+  "se": 0.03915356355096344,
   "n": 8,
   "real": 0.36683417085427134,
   "label": "round 3: eventual regulars (years 1-5) who already were as rookies",
@@ -3940,8 +3940,8 @@
   "real_hi": null
  },
  "rookies.r3.ever": {
-  "mean": 0.5882626488095238,
-  "se": 0.013640022447907064,
+  "mean": 0.55859375,
+  "se": 0.02124203829316326,
   "n": 8,
   "real": 0.5835777126099707,
   "label": "round 3: drafted players who are regulars in years 1-5",
@@ -3950,8 +3950,8 @@
   "real_hi": null
  },
  "rookies.r4-5.rookie_regular": {
-  "mean": 0.0984738968175853,
-  "se": 0.010135279297856455,
+  "mean": 0.106939025199975,
+  "se": 0.007474021361632453,
   "n": 8,
   "real": 0.09559939301972686,
   "label": "round 4-5: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3960,8 +3960,8 @@
   "real_hi": null
  },
  "rookies.r4-5.started_as_rookie": {
-  "mean": 0.2667007712798496,
-  "se": 0.022978788769910472,
+  "mean": 0.2958448208949072,
+  "se": 0.026213691816498495,
   "n": 8,
   "real": 0.2423076923076923,
   "label": "round 4-5: eventual regulars (years 1-5) who already were as rookies",
@@ -3970,8 +3970,8 @@
   "real_hi": null
  },
  "rookies.r4-5.ever": {
-  "mean": 0.3673896231721035,
-  "se": 0.012771025181876276,
+  "mean": 0.36901490829271344,
+  "se": 0.019590804234741372,
   "n": 8,
   "real": 0.3945371775417299,
   "label": "round 4-5: drafted players who are regulars in years 1-5",
@@ -3980,8 +3980,8 @@
   "real_hi": null
  },
  "rookies.r6-7.rookie_regular": {
-  "mean": 0.04000256055719235,
-  "se": 0.004000732040651407,
+  "mean": 0.03907224484566636,
+  "se": 0.006331207697897541,
   "n": 8,
   "real": 0.03508771929824561,
   "label": "round 6-7: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3990,8 +3990,8 @@
   "real_hi": null
  },
  "rookies.r6-7.started_as_rookie": {
-  "mean": 0.1763562091503268,
-  "se": 0.019923987104485744,
+  "mean": 0.1710019841269841,
+  "se": 0.02001060921449036,
   "n": 8,
   "real": 0.20512820512820512,
   "label": "round 6-7: eventual regulars (years 1-5) who already were as rookies",
@@ -4000,8 +4000,8 @@
   "real_hi": null
  },
  "rookies.r6-7.ever": {
-  "mean": 0.23102587572403174,
-  "se": 0.010096771837751914,
+  "mean": 0.22406407647721016,
+  "se": 0.011608651424736764,
   "n": 8,
   "real": 0.17105263157894737,
   "label": "round 6-7: drafted players who are regulars in years 1-5",
@@ -4010,8 +4010,8 @@
   "real_hi": null
  },
  "rookies.devl_70plus": {
-  "mean": 0.10546875,
-  "se": 0.0018693965069049275,
+  "mean": 0.10035342261904762,
+  "se": 0.004888029434856984,
   "n": 8,
   "real": null,
   "label": "draft board: drafted players shown 70%+ developed",
@@ -4020,8 +4020,8 @@
   "real_hi": null
  },
  "rookies.devl_80plus": {
-  "mean": 0.05626860119047619,
-  "se": 0.0017217767866244975,
+  "mean": 0.05264136904761905,
+  "se": 0.0019266893130659242,
   "n": 8,
   "real": null,
   "label": "draft board: ...80%+ developed",
@@ -4050,8 +4050,8 @@
   "real_hi": null
  },
  "speed.sec_per_week_real_games": {
-  "mean": 1.1847426470588236,
-  "se": 0.04838698322873114,
+  "mean": 1.1700367647058822,
+  "se": 0.057968204239449574,
   "n": 17,
   "real": null,
   "label": "seconds per regular-season week (real games, one league)",
@@ -4060,8 +4060,8 @@
   "real_hi": null
  },
  "speed.sec_per_fa_wave": {
-  "mean": 0.8660714285714286,
-  "se": 0.1268857544619338,
+  "mean": 0.8392857142857143,
+  "se": 0.11829655190315934,
   "n": 7,
   "real": null,
   "label": "seconds per free agency Next click",
@@ -4070,7 +4070,7 @@
   "real_hi": null
  },
  "speed.sec_offseason_total": {
-  "mean": 13.953125,
+  "mean": 13.125,
   "se": 0.0,
   "n": 1,
   "real": null,
@@ -4080,7 +4080,7 @@
   "real_hi": null
  },
  "speed.sec_resign_phase": {
-  "mean": 0.234375,
+  "mean": 0.125,
   "se": 0.0,
   "n": 1,
   "real": null,
@@ -4090,7 +4090,7 @@
   "real_hi": null
  },
  "speed.sec_draft_phase": {
-  "mean": 1.25,
+  "mean": 1.109375,
   "se": 0.0,
   "n": 1,
   "real": null,
@@ -4100,7 +4100,7 @@
   "real_hi": null
  },
  "speed.sec_camp_phase": {
-  "mean": 2.859375,
+  "mean": 2.5,
   "se": 0.0,
   "n": 1,
   "real": null,
@@ -4110,7 +4110,7 @@
   "real_hi": null
  },
  "_meta": {
-  "when": "2026-10-26 22:12",
+  "when": "2026-12-15 19:38",
   "suites": [
    "fa",
    "sim",
@@ -4119,7 +4119,7 @@
    "integration",
    "speed"
   ],
-  "seconds": 448.6714997291565,
+  "seconds": 399.96511244773865,
   "set": []
  }
 }

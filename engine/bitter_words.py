@@ -182,10 +182,10 @@ BITTER_BANK = {
     "team_back": ["Look who's back. {last} has been activated. {tag}", "{last} is back. {tag}",
                   "Welcome back, {last}. Activated from {list_name}.", "{pos} {name}: activated. {tag}",
                   ("{last} returns after {out_t} on {list_name}. {tag}", "out")],
-    "team_retire": ["Thank you, {name}. {seasons_t} of memories. Forever a {Nick}.",
+    "team_retire": ["Thank you, {name}. {seasons_t} of memories. Once one of the {Nick}, always one of the {Nick}.",
                     "Congratulations on a great career, {name}. {tag}",
                     "{name} is retiring. Thank you for everything. {tag}",
-                    "A {Nick} for life. Happy retirement, {name}."],
+                    "One of the {Nick} for life. Happy retirement, {name}."],
 
     # =====================================================================
     # Beat writers: each team's game, from that team's side.
