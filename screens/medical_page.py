@@ -15,7 +15,6 @@ from nicegui import ui
 from engine import formatting as fmt
 from engine import medical as M
 from engine import season
-from engine.news import ordinal
 from . import popups, theme
 from .state import state, FREE_AGENTS, injury_tag
 
@@ -24,6 +23,7 @@ CSS = """
   .med-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
   @media (max-width: 1250px) { .med-grid { grid-template-columns: minmax(0, 1fr); } }
   .med-table td.num, .med-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .med-table { margin-top: 8px; }
   .med-table td.wrap { min-width: 150px; line-height: 1.3; }
   .med-risk { font-weight: 600; cursor: help; }
   .med-risk.high { color: #B4471F; }
@@ -47,12 +47,12 @@ def _risk(row):
 
 
 def _rank(r):
-    """'3rd fewest', 'tied 3rd fewest', 'most in the league'."""
+    """'12th', 'Tied 3rd' (1st = fewest), or '-' when every team is the same."""
     if r["ties"] + 1 == r["teams"]:
-        return "same as everyone"
-    last = r["rank"] + r["ties"] == r["teams"]
-    word = "most" if last else "fewest" if r["rank"] == 1 else f'{ordinal(r["rank"])} fewest'
-    return ("tied " if r["ties"] else "") + word
+        return "-"
+    n = r["rank"]
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return ("Tied " if r["ties"] else "") + f"{n}{suffix}"
 
 
 def build_medical_tab(go=None):
@@ -62,7 +62,8 @@ def build_medical_tab(go=None):
 
     def who(pid):
         p = league.player(pid)
-        return (f'<td>{escape(p.position)}</td><td>{popups.player_link(p)}{injury_tag(pid)}</td>')
+        tag = "" if season.in_offseason(league) else injury_tag(pid)       # (game-day tags mean nothing then)
+        return f'<td>{escape(p.position)}</td><td>{popups.player_link(p)}{tag}</td>'
 
     with ui.element("div").classes("w-full px-8 pt-3"):
         @ui.refreshable
@@ -167,7 +168,7 @@ def build_medical_tab(go=None):
                         f'<td class="wrap" style="min-width:0">{_rank(r)}</td></tr>'
                         for r in M.season_totals(league, tid))
                     ui.html('<table class="ledger-table med-table"><thead><tr><th></th><th class="num">Team</th>'
-                            '<th class="num">League average</th><th title="Among the 32 teams">Rank</th></tr></thead>'
+                            '<th class="num">League average</th><th title="Among the 32 teams: 1st has the fewest">Rank</th></tr></thead>'
                             f'<tbody>{body}</tbody></table>', sanitize=False)
                     ui.label("Mostly luck in any one season.").classes("legend")
                     ui.label("Medical staff").classes("panel-heading")
