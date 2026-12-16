@@ -1015,9 +1015,16 @@ def _option_terms(league, c, table, depth):
     return starter, salary, table[p.id]["price"] * C.cap_for(league, league.season + 1)
 
 
+def _note_option(league, c, used, salary=None):
+    """For the news (news_contracts.py): a fifth-year option picked up or declined."""
+    league.fa.setdefault("options", []).append({"pid": c["pid"], "team": c["team"], "used": bool(used),
+                                                "season": c["option"]["season"], "salary": salary})
+
+
 def _decide_option(league, c, table, depth, rng):
     """Fifth-year option for a first-rounder about to play year 4."""
     _starter, salary, worth = _option_terms(league, c, table, depth)
+    _note_option(league, c, worth >= OPTION_MIN_VALUE * salary, salary)
     if worth >= OPTION_MIN_VALUE * salary:
         C.option_contract(league, c, salary)
         return True
@@ -1654,6 +1661,7 @@ def _bidding_round(league, wave, pre, fas, table, quality, cap, rng, signings, l
         role_of = {(pid, tid): role for tid, _w, role in lst}
         second = lst[1][1] if len(lst) > 1 else ask
         offers = []
+        weighed = {}                # team -> what went into his choice (recorded below, never used to decide)
         uo = league.fa.get("user_offers", {}).get(pid)
         for i, (tid, w, role) in enumerate(lst):
             amount = max(ask, min(w, second)) if i == 0 else w
@@ -1666,18 +1674,28 @@ def _bidding_round(league, wave, pre, fas, table, quality, cap, rng, signings, l
             if amount < ask:
                 continue
             u = amount / max(info["price"], 1e-9)
-            u += WINNER_K * ((p.wants_winner - 50) / 50) * (quality.get(tid, 0.5) - 0.5)
+            part = weighed[tid] = {"money": u, "winning": 0.0, "home": 0.0, "role": 0.0, "feel": 0.0}
+            part["winning"] = WINNER_K * ((p.wants_winner - 50) / 50) * (quality.get(tid, 0.5) - 0.5)
+            u += part["winning"]
             if tid == league.fa["former"].get(pid):
-                u += FAMILIAR + LOYALTY_K * (p.loyalty - 50) / 50
+                part["home"] = FAMILIAR + LOYALTY_K * (p.loyalty - 50) / 50
+                u += part["home"]
             if role == "starter":
+                part["role"] = ROLE_K
                 u += ROLE_K
-            u += rng.gauss(0, CHOICE_SD)
+            part["feel"] = rng.gauss(0, CHOICE_SD)
+            u += part["feel"]
             offers.append((u, tid, amount))
+        yours = None                # what became of your offer (None: he never got to it)
+        if uo is not None and uo["team"] not in weighed:
+            yours = "short"         # under what he'd take by the time he chose
+        picked = None
         for _u, tid, amount in sorted(offers, reverse=True):
             if tid == league.user_team_id and uo is not None:
                 c = C.build(league, pid, tid, "veteran" if uo["apy"] / cap > M.MINIMUM_LINE else "minimum",
                             league.season, uo["years"], uo["apy"], guaranteed=uo["guaranteed"])
                 if C.room_after(league, tid, C.cap_hit(league, c)) < 0:
+                    yours = "cap"
                     continue          # your offer can't fit under your cap any more: he looks elsewhere
             else:
                 c = make_deal(league, p, tid, amount, rng)
@@ -1708,7 +1726,57 @@ def _bidding_round(league, wave, pre, fas, table, quality, cap, rng, signings, l
                              "former": former})
             landed[tid] += 1
             league.fa.get("user_offers", {}).pop(pid, None)
+            picked = tid
             break
+        _note_choice(league, wave, p, picked, offers, weighed, uo, yours, table)
+
+
+def _why(a, b):
+    """Why he liked offer a better than offer b: the parts of his choice that
+    leaned a's way, biggest first (the top one, and the next if it's at least
+    half as big). a, b: entries of `weighed` (_bidding_round)."""
+    gaps = sorted(((a[k] - b[k], k) for k in ("money", "winning", "home", "role", "feel")), reverse=True)
+    gaps = [(g, k) for g, k in gaps if g > 0.005]
+    return [k for g, k in gaps[:2] if g >= 0.5 * gaps[0][0]]
+
+
+def _note_choice(league, wave, p, team, offers, weighed, uo, yours, table):
+    """Writes down how a free agent chose, for the results window and the news
+    (screens/fa_results.py, news_contracts.py). Only records what
+    _bidding_round has already decided; nothing reads it back into the rules.
+    league.fa["choices"]: each market-level signing {wave, pid, team, n (offers he
+    weighed), over (the team he liked next), why, less (share of the winner's
+    money he turned down elsewhere)}.
+    league.fa["your_offers"]: each offer of yours {wave, pid, apy, years,
+    guaranteed, result: 'signed' / 'lost' / 'cap' (he chose you, but it no
+    longer fit under your cap) / 'short' (below what he'd take), to: the team he
+    signed with or None, deal: that contract's money, why}."""
+    cap = C.cap_for(league, league.season)
+    deal = league.contracts.get(p.id) if team is not None else None
+    money = {tid: amount for _u, tid, amount in offers}
+    if deal is not None and deal["apy"] / cap >= M.MARKET_LINE:
+        rest = [tid for _u, tid, _a in sorted(offers, reverse=True) if tid != team]
+        more = max((money[t] for t in rest), default=0.0) / max(money[team], 1e-9) - 1
+        league.fa.setdefault("choices", []).append({
+            "wave": wave, "pid": p.id, "team": team, "n": len(offers), "over": rest[0] if rest else None,
+            "why": _why(weighed[team], weighed[rest[0]]) if rest else [], "less": round(max(0.0, more), 3)})
+    if uo is None:
+        return
+    mine = uo["team"]
+    row = {"wave": wave, "pid": p.id, "apy": uo["apy"], "years": uo["years"], "guaranteed": uo["guaranteed"],
+           "result": "signed" if team == mine else yours or "lost", "to": team, "deal": None, "why": []}
+    if deal is not None:
+        row["deal"] = {k: deal[k] for k in ("apy", "guaranteed", "value")}
+        row["deal"]["years"] = len(deal["years"])
+    if row["result"] == "lost" and team is not None:
+        row["why"] = _why(weighed[team], weighed[mine])
+        if "money" in row["why"] and deal["apy"] <= uo["apy"]:
+            # As much a year from you, or more: it was the guaranteed money or the years that cost you.
+            ask = asking_terms(league, p.id, mine, wave, table=table)
+            terms = "guarantee" if uo["guaranteed"] < ask["guaranteed"] else "years"
+            row["why"] = [terms if k == "money" else k for k in row["why"]]
+    log = [r for r in league.fa.get("your_offers", []) if not (r["wave"] == wave and r["pid"] == p.id)]
+    league.fa["your_offers"] = log + [row]          # (a later round of the same wave replaces the earlier note)
 
 
 def tagged_long_term(league, rng=None):
@@ -2569,6 +2637,7 @@ def extension_offer(league, pid, apy, years, guaranteed):
     p = league.player(pid)
     ext = _extend(league, p, c, apy / C.cap_for(league, S), random.Random(0), years=years, apy_k=apy,
                   gtd=guaranteed)
+    league.contract_log[-1]["when"] = _when(league)      # (for the news: yours can come any week)
     from .transactions import log
     note = (f"{years} more yr through {C.last_season(ext)}, {C.fmt_money(apy)} a year, "
             f"{C.fmt_money(int(guaranteed))} guaranteed")
@@ -2608,6 +2677,7 @@ def decide_option(league, pid, exercise):
         return False, "His fifth-year option isn't up for a decision now."
     c = league.contracts[pid]
     from .transactions import log
+    _note_option(league, c, exercise, r["salary"])
     if exercise:
         C.option_contract(league, c, r["salary"])
         msg = (f"Option exercised: he's signed through {r['season']} at {C.fmt_money(r['salary'])} that season, "
@@ -2630,6 +2700,7 @@ def lapse_your_options(league):
         if (c["team"] == tid and c.get("option") and c["option"].get("exercised") is None
                 and C.years_left(c, league.season) == 1):
             c["option"]["exercised"] = False
+            _note_option(league, c, False)
             log(league, "After the draft", tid, c["pid"], "Fifth-year option declined", "deadline passed")
 
 

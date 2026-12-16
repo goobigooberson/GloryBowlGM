@@ -43,7 +43,7 @@ def benching_news(ctx, season):
         ctx.add(season, cal, "moves", head, body, teams=[tid], players=[back.id, man.id],
                 importance=58 + (8 if ctx.notable(man, tid) else 0), key=f"qb-change-{season}-{tid}-{c['week']}")
         ctx.post(season, cal, ctx.insider(rng), ctx.pick(("qb-benched-bit", season), rng, [
-            f"The {team} are making a quarterback change: {back.name} starts next week, {man.name} to the bench.",
+            f"The {team} are making a quarterback change: {back.name} starts the next game, {man.name} to the bench.",
             f"{back.name} is the {possessive(team)} new starter at quarterback. {man.name} sits.",
             f"Change at quarterback for the {team}: {man.name} out, {back.name} in."]),
             teams=[tid], players=[back.id, man.id], importance=45)
