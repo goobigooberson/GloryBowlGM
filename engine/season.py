@@ -461,6 +461,9 @@ def record_game(league, g, game):
         if injuries.lasting(kind):
             league.season_injuries.setdefault(pid, []).append([kind, weeks_out])
         note_long_injury(league, pid, kind, weeks_out, cal, league.injuries[pid]["team"])
+    if not is_preseason_game(g) and not is_playoff_game(g):
+        from . import benching          # what the coaches saw (Dec 16)
+        benching.after_game(league, g, game)
     # Reserve lists: one more game missed; elevated players go back to the practice squad.
     if not is_preseason_game(g):
         transactions.count_reserve_games(league, ids)
@@ -540,6 +543,9 @@ def answer_staff_request(league, index, approve):
     if 0 <= index < len(reqs) and "cap" in reqs[index].get("then", {}):
         from . import free_agency
         return free_agency.answer_cap_request(league, index, approve)
+    if 0 <= index < len(reqs) and "bench" in reqs[index].get("then", {}):
+        from . import benching
+        return benching.answer(league, index, approve)
     return transactions.answer_request(league, league.injuries, league.recovering, index, approve,
                                        calendar(league), week_label(league),
                                        random.Random(f"ask-{league.settings.get('salt', '')}-{league.season}-"
@@ -897,6 +903,9 @@ def end_week(league):
         trades.step(league)
         if league.week > n_weeks(league):
             start_playoffs(league)
+        else:
+            from . import benching      # coaches bench men who keep playing badly (Dec 16)
+            benching.week(league)
         return
     if in_playoffs(league) and league.playoff_round < 5:
         alive = ({tid for ids in (league.playoff_seeds or {}).values() for tid in ids}

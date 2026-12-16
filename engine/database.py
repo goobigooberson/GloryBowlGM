@@ -8,10 +8,12 @@
 # player's skill ratings, combine results) are stored together as text in a
 # format called JSON.
 
+import itertools
 import json
 import os
 import random
 import sqlite3
+import zlib
 from datetime import date, datetime
 from pathlib import Path
 
@@ -112,7 +114,7 @@ CREATE TABLE transactions (         -- every roster move, kept for good (transac
 CREATE TABLE contracts (            -- every current contract (contracts.py)
     player_id INTEGER PRIMARY KEY, team_id INTEGER, data TEXT   -- data: the whole contract as JSON
 );
-CREATE TABLE contract_log (         -- every signing, kept for good
+CREATE TABLE contract_log (         -- every signing, kept for good (a finished season: one packed row)
     season INTEGER, data TEXT
 );
 """
@@ -210,6 +212,8 @@ def save_league(league: League, path, created=None):
         "news_archive": json.dumps(getattr(league, "news_archive", None) or {}, separators=(",", ":")),
         # The record book's best single games (history.py, Oct 25).
         "history": json.dumps(getattr(league, "history", None) or {}, separators=(",", ":")),
+        # Recent form and who was benched for it this season (benching.py, Dec 16).
+        "benching": json.dumps(getattr(league, "benching", None) or {}, separators=(",", ":")),
         # The owners, your season goals and report cards (owner_goals.py, Dec 16).
         "owner_goals": json.dumps(getattr(league, "owner_goals", None) or {}, separators=(",", ":")),
         # Film of the plays you called in your last few games (sim/playcalling.py, Oct 25).
@@ -286,13 +290,21 @@ def save_league(league: League, path, created=None):
                 "INSERT INTO contracts VALUES (?, ?, ?)",
                 [(pid, c.get("team"), json.dumps(c, separators=(",", ":")))
                  for pid, c in (getattr(league, "contracts", None) or {}).items()])
-            db.executemany(
-                "INSERT INTO contract_log VALUES (?, ?)",
-                [(r.get("season"), json.dumps(r, separators=(",", ":")))
-                 for r in (getattr(league, "contract_log", None) or [])])
+            db.executemany("INSERT INTO contract_log VALUES (?, ?)",
+                           _contract_log_rows(getattr(league, "contract_log", None) or [], league.season))
     finally:
         db.close()
     os.replace(tmp, path)
+
+
+def _contract_log_rows(log, season):
+    """The signings as rows: this season's one by one, each finished season's together as one
+    packed row (Dec 16: about 4,000 signings a year had become a fifth of a 30-season save)."""
+    for s, group in itertools.groupby(log, key=lambda r: r.get("season")):
+        if s is not None and s < season:
+            yield s, zlib.compress(json.dumps(list(group), separators=(",", ":")).encode("utf-8"))
+        else:
+            yield from ((s, json.dumps(r, separators=(",", ":"))) for r in group)
 
 
 def _write_depth_charts(db, league):
@@ -542,7 +554,11 @@ def load_league(path):
             for c in league.contracts.values():
                 c.setdefault("void", [])      # void years (Oct 26): deals in older saves have none
         if "contract_log" in tables:
-            league.contract_log = [json.loads(r["data"]) for r in db.execute("SELECT * FROM contract_log ORDER BY rowid")]
+            for r in db.execute("SELECT * FROM contract_log ORDER BY rowid"):
+                if isinstance(r["data"], bytes):
+                    league.contract_log.extend(json.loads(zlib.decompress(r["data"])))      # a finished season's
+                else:
+                    league.contract_log.append(json.loads(r["data"]))
         # Awards (saves from before Oct 23 have none: they start empty).
         league.awards = json.loads(info.get("awards") or "{}")
         from . import awards
@@ -559,6 +575,8 @@ def load_league(path):
         league.history = _int_keys(json.loads(info.get("history") or "{}")) or None
         # Film of the plays you called (saves from before Oct 25, or if you never called any: none).
         league.playcall_film = json.loads(info.get("playcall_film") or "{}") or None
+        # Recent form and benchings (saves from before Dec 16 have none: they start with the next game).
+        league.benching = json.loads(info.get("benching") or "{}") or None
         # Owners, goals and report cards (saves from before Dec 16 have none: every team gets its
         # owner once staffs and seasons are in, season.bring_up_to_date).
         league.owner_goals = json.loads(info.get("owner_goals") or "{}") or None

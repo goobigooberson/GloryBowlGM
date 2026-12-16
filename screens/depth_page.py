@@ -9,10 +9,12 @@ from html import escape
 
 from nicegui import ui
 
+from engine import benching
 from engine import depth
 from engine import formatting as fmt
 from engine.scale import shown
 from engine import evaluation
+from engine import season
 from . import theme
 from .formations import formation_svg, UNIT_PACKAGES
 from .popups import player_link
@@ -64,6 +66,22 @@ def build_depth_tab(on_change):
         caps = league.captains.get(state.team_id, {}).values()
         return '<span class="captain-star" title="Captain">★</span> ' if p.id in caps else ""
 
+    def coach_asks():
+        """Your head coach would bench someone who keeps playing badly: your call (engine/benching.py)."""
+        asks = benching.requests(league)
+        if not asks:
+            return
+        with ui.element("div").classes("notice w-full").style("margin-bottom:6px"):
+            ui.html("<b>Your head coach suggests</b> (nothing changes unless you say so; you can leave it and "
+                    "play on):", sanitize=False)
+            for i, r in asks:
+                with ui.row().classes("items-center gap-2 mt-1"):
+                    ui.label(r["why"])
+                    ui.button("Make the change", on_click=lambda _e, i=i: answer(i, True)) \
+                        .props("no-caps unelevated dense color=green-10")
+                    ui.button("Keep him in", on_click=lambda _e, i=i: answer(i, False)) \
+                        .props("no-caps outline dense color=green-10")
+
     # ---- Top bar --------------------------------------------------------
     with ui.row().classes("w-full px-8 pt-4 items-center gap-4"):
         ui.toggle(UNITS, value=state.depth_unit, on_change=lambda e: set_unit(e.value)) \
@@ -97,6 +115,8 @@ def build_depth_tab(on_change):
                     return
                 c = chart()
                 unit = state.depth_unit
+                if editable():
+                    coach_asks()
                 for note in depth.problems(c, roster()):
                     ui.label(note).classes("depth-warning w-full")
 
@@ -237,6 +257,11 @@ def build_depth_tab(on_change):
         board.refresh()
         side_panel.refresh()
         on_change()
+
+    def answer(index, approve):
+        done, msg = season.answer_staff_request(league, index, approve)
+        ui.notify(msg, type="positive" if done else "warning", position="top")
+        saved()
 
     def set_unit(unit):
         state.depth_unit = unit

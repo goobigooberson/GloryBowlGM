@@ -164,7 +164,7 @@ def report(results, out):
     w("")
 
     # 3. Composition
-    w("3. WHO GOES WHERE: picks per draft by position and round (sim | real scaled to 224 picks)")
+    w("3. WHO GOES WHERE: picks per draft by position and round (sim | real scaled to the sim's picks per draft)")
     comp = defaultdict(lambda: defaultdict(int))
     first_pick = defaultdict(list)
     ages = defaultdict(list)
@@ -180,7 +180,8 @@ def report(results, out):
                     first_pick[g].append(pk["pick"])
                     seen.add(g)
                 ages[pk["round"]].append(d["notes"][pk["pid"]]["age"])
-    scale_ = 224 / 257
+    per_draft = sum(len(d["picks"]) for r in results for d in r["drafts"]) / max(1, n_d)
+    scale_ = per_draft / 257          # (224 in a league's first draft, 256 with compensatory picks)
     real_comp = real["picks_per_draft_by_position_round"]
     for g in GROUPS:
         rv = real_comp.get(g, {})
@@ -334,7 +335,7 @@ def report(results, out):
     w("8. DRAFT-DAY TRADES (sim | real 2010-26, same-year pick-for-pick)")
     trades = [t for r in results for d in r["drafts"] for t in d["trades"]]
     w(f"   per draft: {len(trades) / max(1, n_d):.1f} | {real_ai['draft_trades']['per_draft']} (real drafts "
-      f"have ~257 picks, this one 224: scaled {real_ai['draft_trades']['per_draft'] * 224 / 257:.1f})")
+      f"have ~257 picks, this one {per_draft:.0f}: scaled {real_ai['draft_trades']['per_draft'] * scale_:.1f})")
     bands = [("1-10", 1, 10), ("11-32", 11, 32), ("33-64", 33, 64), ("65-128", 65, 128), ("129-262", 129, 262)]
     rt = real_ai["draft_trades"]["by_top_pick"]
     for name, a, b in bands:

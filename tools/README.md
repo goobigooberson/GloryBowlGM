@@ -67,6 +67,32 @@
   python tools/medical_check.py --games real --leagues 12 --seasons 2   # real games, ~10 min
   python tools/medical_check.py --games fast --leagues 24 --seasons 4   # made-up games
 
+## Long careers: the career check (Dec 16)
+
+- `career_check.py`: how a league holds up over many seasons. Startup-draft leagues through the
+  lab: team spread and how much of it carries over to next year, playoff turnover, league averages
+  and leaders (real games), stars, ages, cap room and dead money, unsigned players, fame, how big
+  every list in the save grows, and time, by season of the league next to the real NFL
+  (`real_career.json`: nflverse games 2006-2025, snap counts 2013-2025). Keeps each league's save in
+  week 10 of seasons 1, 10, 20 and 30; `time` opens them and times loading, saving, simming a week
+  and the slow pages' data. Judge the team spread on real games only (fast games make their own).
+
+  ```
+  python tools/career_check.py run --real-long 301 --real 302,303,304 --fast 401,402,403 --workers 7   # ~45 min
+  python tools/career_check.py report      # re-read the last run
+  python tools/career_check.py time        # the kept saves (~2 min)
+  ```
+  Writes `data/career/` (git-ignored, about 1.2 GB for the run above: delete it when done).
+
+## Garbage time and benching (Dec 16)
+
+- `garbage_check.py`: who leaves a decided game, by lead and time left, the game vs real
+  (nflverse play-by-play and participation, 2021-25; same code for both), and defenders used
+  a season. `garbage_check.py real` rebuilds `data/real_garbage.json`. ~1.5 min.
+- `benching_check.py`: how often coaches bench healthy quarterbacks (and others) who play
+  badly, by recent form, vs real (2013-25), on full seasons of real games. `--list` prints
+  every change with its reason. ~3 min.
+
 ## Team finances: the check (Oct 26)
 
 - `finance_check.py`: lab leagues' closed books (engine/finances.py) vs the real NFL
@@ -297,6 +323,7 @@ python tools/recenter.py --write      # then write the new centers into engine/s
 - `draft_check.py` - the draft vs the real NFL (`draft_report.txt`), incl. sections 14-15, the tight end checks
   against FOF8's "elite TEs fall past pick 8" exploit (rookie draft by true grade, public board and hindsight;
   startup draft vs real contract ranks; real data: `docs/research/te_draft.py`). ~10 min; `--startup-only` ~20 s
+- `comp_check.py` - compensatory draft picks: the real rules on made-up cases, picks a draft by round vs the real NFL, trading one, a save and reload mid-draft (~2 min)
 - `trade_check.py` - player trades vs the real NFL (`trade_report.txt`; real data: `docs/research/trade_research.py` -> `real_trades.json`): trades a league year and by phase, the deadline rush, deals per team, who's traded (position, age, contract size, stars), what comes back, how far out the picks are, legality; and the exploit checks (asks by position, quantity for quality, dumping bad contracts, buy low / sell high, lowballs). Made-up results, the game's own offseason. `--leagues 101,102,103,104,105,106 --seasons 3` (~4 min); `--calls 0` for a no-trades baseline
 - `career_mix_check.py` - aging and careers vs the real NFL (Oct 24): week-1 rosters by experience and age, the share
   of 9+ year veterans, starters' age and experience, leaving the league by experience and age, career length,

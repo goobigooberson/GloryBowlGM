@@ -133,6 +133,7 @@ class League:
     news_archive: dict = None                        # finished seasons' news, kept as it was (news.py)
     trades: dict = None                              # player trades: traded picks, the log, GMs' moods,
                                                      # offers to you (trades.py)
+    benching: dict = None                            # recent form, benchings and their log this season (benching.py)
     history: dict = None                             # the record book's best single games (history.py);
                                                      # the Hall of Fame is kept with the awards
     owner_goals: dict = None                         # every team's owner, your goals this season, your
@@ -193,6 +194,8 @@ class League:
         from .evaluation import seen
         players = [seen(self, team_id, p) for p in self.team_players(team_id)]
         self.depth_charts[team_id] = depth.auto_depth_chart(players, pick_of=pick_of)
+        from . import benching          # men benched for bad play this season stay benched (Dec 16)
+        benching.apply(self, team_id)
 
     def vote_captains(self, team_id, rng=random):
         """Captains are voted on by the players, not picked by the GM: one for

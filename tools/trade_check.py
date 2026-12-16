@@ -235,8 +235,10 @@ def _exploits(league, rng):
         firsts = [k for k in T.team_picks(league, o) if T.parse_key(k)[1] == 1
                   and mine and T.parse_key(k)[0] > T.parse_key(mine[0])[0]]
         if len(firsts) >= 2:
-            res["two_firsts_for_one"].append(T._accepts(league, o, {"players": [], "picks": mine},
-                                                        {"players": [], "picks": firsts[:2]}))
+            yes = T._accepts(league, o, {"players": [], "picks": mine}, {"players": [], "picks": firsts[:2]})
+            res["two_firsts_for_one"].append(yes)
+            if yes:
+                res["two_firsts_slot"].append(T.pick_number(league, mine[0]) or 0)
     # 4. Buy low, sell high: an AI team's ask for a player vs the most another AI team would pay you.
     sample = rng.sample([p for p in league.players if league.rosters.get(p.id) not in (None, uid)], 60)
     for p in sample:
@@ -561,7 +563,9 @@ def report(results, label=""):
         say("   " + "  ".join(line))
         two = [y for x in ex for y in x.get("two_firsts_for_one", [])]
         if two:
-            say(f"   Two later firsts for your next one: accepted {sum(two)} of {len(two)} (want none)")
+            say(f"   Two later firsts for your next one: accepted {sum(two)} of {len(two)} (want none, "
+                f"except for a top pick); your pick's number when they did: "
+                f"{sorted(y for x in ex for y in x.get('two_firsts_slot', []))}")
         q = Counter(k for x in ex for k in x.get("qty_for_quality", []))
         qt = [v for x in ex for v in x.get("qty_true", [])]
         say(f"2. Three of your average starters for one of their 12 most valuable players: " +

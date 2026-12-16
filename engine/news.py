@@ -2890,6 +2890,7 @@ def _cache_key(league, past_games):
             len(past_games or ()), tuple(sorted({r["season"] for r in past_games or ()})), len(league.boxes),
             league.user_team_id, tuple(len(v) for v in aw.values()), frozen,
             len((getattr(league, "trades", None) or {}).get("shopped", {})),   # rumors (news_trades.py)
+            len((getattr(league, "benching", None) or {}).get("log", ())),     # quarterback changes
             len(getattr(league, "contract_log", None) or ()))                  # contracts (news_contracts.py)
 
 
@@ -2967,6 +2968,33 @@ def _unpacked(league, key, text):
     return hit[1]
 
 
+def _fresh_state(league, text):
+    """What the writing carries on, as a new copy each time (it's written to). Kept as bytes:
+    copying it piece by piece took over a second a week in a 30-season league (Dec 16)."""
+    import pickle
+    memo = league.__dict__.get("_news_state")
+    if memo is None or memo[0] is not text:
+        memo = league.__dict__["_news_state"] = (text, pickle.dumps(_unpack(text), pickle.HIGHEST_PROTOCOL))
+    return pickle.loads(memo[1])
+
+
+def _newest_first(league, ctx, last, n_items, n_posts):
+    """(stories, bits), newest first (within a week, the most important first). The kept seasons'
+    part never changes, so it's sorted once and the seasons after it go in front (Dec 16)."""
+    def order(x):
+        return -x["season"], -x["cal"], -x["importance"]
+    new = sorted(ctx.items[n_items:], key=order), sorted(ctx.posts[n_posts:], key=order)
+    if last is None:
+        return new
+    if any(x["season"] <= last for part in new for x in part):
+        return sorted(ctx.items, key=order), sorted(ctx.posts, key=order)
+    memo = league.__dict__.get("_news_kept")
+    if memo is None or memo[0] is not league.news_archive:
+        memo = league.__dict__["_news_kept"] = (league.news_archive, sorted(ctx.items[:n_items], key=order),
+                                                sorted(ctx.posts[:n_posts], key=order))
+    return new[0] + memo[1], new[1] + memo[2]
+
+
 def _restore(ctx, league):
     """Start ctx where the last kept season left off: its stories and bits, and what
     the writing carries on. Returns that season (None: nothing kept yet)."""
@@ -2979,8 +3007,7 @@ def _restore(ctx, league):
         ctx.items.extend(part["items"])
         ctx.posts.extend(part["posts"])
         ctx.writer.errors.extend(part.get("errors", ()))
-    import copy
-    state = copy.deepcopy(_unpacked(league, "state", arch["state"]))
+    state = _fresh_state(league, arch["state"])
     ctx.writer.texts = state.pop("_writer_texts")
     ctx.__dict__.update(state)
     return last
@@ -2998,7 +3025,9 @@ def _season_news(ctx, season, past_games):
     from .news_front_office import front_office_news   # GMs and head coaches (Oct 22)
     from .news_trades import trade_news    # player trades (Oct 23)
     from .news_history import hall_of_fame_news   # the Hall of Fame (Oct 25)
+    from .news_comp import comp_news       # compensatory draft picks (Dec 16)
     from .news_finances import finance_news   # ticket prices, empty seats, team values (Oct 26)
+    from .news_benching import benching_news   # quarterbacks benched for bad play (Dec 16)
     sections = [lambda: [_game_story(ctx, season, phase, g, box, recs, track)
                          for phase, g, box in games if g.get("played") and box],
                 lambda: _performances_and_milestones(ctx, season, games, recs, track),
@@ -3008,7 +3037,9 @@ def _season_news(ctx, season, past_games):
                 lambda: _captains(ctx, season), lambda: awards_news(ctx, season), lambda: money_news(ctx, season),
                 lambda: front_office_news(ctx, season), lambda: trade_news(ctx, season),
                 lambda: hall_of_fame_news(ctx, season), lambda: finance_news(ctx, season),
+                lambda: benching_news(ctx, season),
                 lambda: news_contracts.contract_news(ctx, season),   # signings, tags, extensions, options (Dec 16)
+                lambda: comp_news(ctx, season),
                 lambda: ctx.finish_posts(start)]   # Bitter's bits, worded in calendar order (Oct 24)
     for section in sections:
         # Each kind of news keeps its own memory of recent wording, so a story
@@ -3055,13 +3086,14 @@ def build(league, past_games=None):
         return _cache[key]
     ctx = _Ctx(league)
     last = _restore(ctx, league)
+    n_items, n_posts = len(ctx.items), len(ctx.posts)
     for season in _seasons(ctx, league, past_games):
         if last is None or season > last:
             _season_news(ctx, season, past_games)
     _injury_reports(ctx)
     _playoff_picture(ctx)
-    order = lambda x: (-x["season"], -x["cal"], -x["importance"])
-    out = {"items": sorted(ctx.items, key=order), "posts": sorted(ctx.posts, key=order),
+    items, posts = _newest_first(league, ctx, last, n_items, n_posts)
+    out = {"items": items, "posts": posts, "kept": last,      # kept: the last season kept for good, or None
            "errors": list(ctx.writer.errors)}      # wording that couldn't be filled in (tools/news_check.py)
     _cache.clear()
     _cache[key] = out

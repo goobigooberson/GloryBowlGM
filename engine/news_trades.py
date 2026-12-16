@@ -8,6 +8,7 @@
 # player himself; players you shopped around show up as rumors.
 
 from .news import POS_WORD, join_and, plural, pos_abbr, possessive
+from .trades import is_comp, parse_key
 
 # Calendar spots for offseason trades (news.py: negative = the offseason; -2 is the draft).
 CAL = {"league_year": -4, "fa_early": -3.5, "pre_draft": -3, "draft": -2, "fa_late": -1.5}
@@ -27,8 +28,11 @@ def _cal(ctx, e):
 
 
 def _pick_text(e, key, long=True):
-    s, r, o = (int(x) for x in key.split("-"))
+    s, r, _o = parse_key(key)
     num = (e.get("picks") or {}).get(key, {}).get("num")
+    if is_comp(key):
+        return (f"a {s} {ORD.get(r, str(r))}" + ("-round compensatory pick" if long else " comp pick")
+                + (f" (No. {num})" if num else ""))
     if long:
         return f"a {s} {ORD.get(r, f'{r}th')}-round pick" + (f" (No. {num})" if num else "")
     return f"a {s} {ORD.get(r, str(r))}" + (f" (No. {num})" if num else "")
@@ -42,9 +46,9 @@ def _side(ctx, e, side, tid_from, long=True):
         p = ctx.player(pid)
         if p:
             bits.append(f"{POS_WORD.get(p.position, p.position)} {p.name}" if long else f"{pos_abbr(p)} {p.name}")
-    picks = sorted(g["picks"], key=lambda k: (int(k.split("-")[0]), int(k.split("-")[1])))
+    picks = sorted(g["picks"], key=lambda k: parse_key(k)[:2])
     for k in picks:
-        o = int(k.split("-")[2])
+        o = parse_key(k)[2]
         own = "" if o == tid_from else f" (from {ctx.full(o) if long else ctx.teams[o].abbrev})"
         bits.append(_pick_text(e, k, long) + own)
     return join_and(bits) if bits else "nothing"
