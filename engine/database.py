@@ -189,6 +189,7 @@ def save_league(league: League, path, created=None):
         "elevations": json.dumps({str(k): v for k, v in getattr(league, "elevations", {}).items()}),
         "elevated": json.dumps({str(k): v for k, v in getattr(league, "elevated", {}).items()}),
         "long_injuries": json.dumps({str(k): v for k, v in getattr(league, "long_injuries", {}).items()}),
+        "games_missed": json.dumps(getattr(league, "games_missed", None)),
         "staff_requests": json.dumps(getattr(league, "staff_requests", [])),
         # The offseason in progress (offseason.py phases), or null during a season.
         "offseason": json.dumps(getattr(league, "offseason", None)),
@@ -515,6 +516,9 @@ def load_league(path):
         league.elevations = {int(k): v for k, v in json.loads(info.get("elevations") or "{}").items()}
         league.elevated = {int(k): v for k, v in json.loads(info.get("elevated") or "{}").items()}
         league.long_injuries = {int(k): v for k, v in json.loads(info.get("long_injuries") or "{}").items()}
+        missed = json.loads(info.get("games_missed") or "null")       # None: medical.games_missed works it out
+        league.games_missed = None if missed is None else {
+            int(t): {int(k): n for k, n in v.items()} for t, v in missed.items()}
         league.staff_requests = json.loads(info.get("staff_requests") or "[]")
         league.offseason = json.loads(info.get("offseason") or "null")
         # This year's draft class and a draft in progress, or a startup draft (draft_day.py).
