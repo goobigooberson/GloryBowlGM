@@ -2890,6 +2890,7 @@ def _cache_key(league, past_games):
             len(past_games or ()), tuple(sorted({r["season"] for r in past_games or ()})), len(league.boxes),
             league.user_team_id, tuple(len(v) for v in aw.values()), frozen,
             len((getattr(league, "trades", None) or {}).get("shopped", {})),   # rumors (news_trades.py)
+            len((getattr(league, "benching", None) or {}).get("log", ())),     # quarterback changes
             len(getattr(league, "contract_log", None) or ()))                  # contracts (news_contracts.py)
 
 
@@ -3026,6 +3027,7 @@ def _season_news(ctx, season, past_games):
     from .news_history import hall_of_fame_news   # the Hall of Fame (Oct 25)
     from .news_comp import comp_news       # compensatory draft picks (Dec 16)
     from .news_finances import finance_news   # ticket prices, empty seats, team values (Oct 26)
+    from .news_benching import benching_news   # quarterbacks benched for bad play (Dec 16)
     sections = [lambda: [_game_story(ctx, season, phase, g, box, recs, track)
                          for phase, g, box in games if g.get("played") and box],
                 lambda: _performances_and_milestones(ctx, season, games, recs, track),
@@ -3035,6 +3037,7 @@ def _season_news(ctx, season, past_games):
                 lambda: _captains(ctx, season), lambda: awards_news(ctx, season), lambda: money_news(ctx, season),
                 lambda: front_office_news(ctx, season), lambda: trade_news(ctx, season),
                 lambda: hall_of_fame_news(ctx, season), lambda: finance_news(ctx, season),
+                lambda: benching_news(ctx, season),
                 lambda: news_contracts.contract_news(ctx, season),   # signings, tags, extensions, options (Dec 16)
                 lambda: comp_news(ctx, season),
                 lambda: ctx.finish_posts(start)]   # Bitter's bits, worded in calendar order (Oct 24)

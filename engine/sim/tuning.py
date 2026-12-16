@@ -330,6 +330,20 @@ THIRD_DOWN_BACK_2ND_TOGO = 8 # 2nd down counts as a passing situation from this 
 # lead back and gives the backup the clock-killing carries.
 # (from this quarter on, lead of at least, share of RB snaps the backup takes)
 RB_BLOWOUT_REST = ((4, 24, 0.85), (4, 17, 0.60), (3, 28, 0.50))
+# Garbage time for everyone else (Dec 16, gameteam.coach_rest; tools/garbage_check.py): at the start of
+# each drive with a lead of REST_MIN_LEAD or more either way, how likely a regular is to be done for the
+# day: logistic of (base, per touchdown of lead past 21, per 4 minutes left past 4). Fitted to who was on
+# the field in the NFL 2021-25 (play-by-play + participation, 2,718 team games): starting quarterbacks are
+# out on ~75% of drives up 24+ with under 8 minutes left, ~35% down 24+, ~0 under 14.
+REST_MIN_LEAD = 14
+REST_QB = {"lead": (-0.39, 1.95, -1.10), "trail": (-1.16, 0.63, -0.53)}
+REST_FRONT = {"lead": (-0.20, 1.20, -0.90), "trail": (-1.30, 0.70, -0.55)}    # defensive line, linebackers
+REST_DB = {"lead": (-1.10, 1.50, -1.00), "trail": (-1.45, 0.70, -0.55)}
+REST_RB_TRAIL = (-0.60, 0.80, -0.80)   # the lead back of a team that is far behind (ahead: RB_BLOWOUT_REST)
+REST_TOGETHER = 0.75         # defense: how much the staff's one decision (the same one that pulls the
+                             # quarterback) moves all his teammates together (0 = each man alone, 1 = all at once)
+REST_WITH_QB = {"lead": {"OL": 0.50, "WR": 0.80, "TE": 0.65, "RB": 0.85},     # offense: once the quarterback is
+                "trail": {"OL": 0.15, "WR": 0.22, "TE": 0.35, "RB": 0.70}}    # out, the share of regulars who sit too
     # workhorse back vs committee
 STYLE_ROLE_SD = {"WR": 0.10, "TE": 0.32, "RB": 0.16, "FB": 0.2}  # who the passing game features
 Z_CAP_GENERATIONAL = 2.7     # Generational players get a little more headroom at the top (Blake)
