@@ -553,11 +553,12 @@ def job_security(league):
         tenure = _your_tenure(league, True)
         basis = f"this season {r['w']}-{r['l']}" + (f"-{r['t']}" if r["t"] else "")
     money, money_word = _money(league, tid)
-    p = min(0.95, fire_chance(w17, tenure, playoffs) * FIRE_LIFT * money)
+    goals, goals_word = _goals(league)
+    p = min(0.95, fire_chance(w17, tenure, playoffs) * FIRE_LIFT * money * goals)
     word = next(wd for lim, wd in SECURITY_WORDS if p < lim)
     return {"chance": p, "word": word, "on": can_be_fired(league), "tenure": tenure,
             "basis": f"{basis}, your {_ordinal(tenure)} season in charge" + (", playoffs" if playoffs else "")
-                     + (f"; {money_word}" if money_word else "")}
+                     + (f"; {money_word}" if money_word else "") + (f"; {goals_word}" if goals_word else "")}
 
 
 def _money(league, tid):
@@ -567,6 +568,13 @@ def _money(league, tid):
         return 1.0, None
     from . import finances
     return finances.owner_money_factor(league, tid)
+
+
+def _goals(league):
+    """How his season goals have gone with you and his patience (owner_goals.py, Dec 16):
+    (factor on the chance, centered on 1; words or None). Yours only, never an AI GM's."""
+    from . import owner_goals
+    return owner_goals.fire_factor(league)
 
 
 def _ordinal(n):
@@ -613,7 +621,10 @@ def owner_review(league):
     mine = next(r for r in lines if r["team"] == tid)
     tenure = _your_tenure(league, True)
     money, _w = _money(league, tid)
-    chance = min(0.95, fire_chance(_wins17(mine), tenure, bool(mine.get("seed"))) * FIRE_LIFT * money)
+    from . import owner_goals
+    owner_goals.season_ended(league)            # (the report card first: it has this season's goals)
+    goals, _w = _goals(league)
+    chance = min(0.95, fire_chance(_wins17(mine), tenure, bool(mine.get("seed"))) * FIRE_LIFT * money * goals)
     rng = random.Random(f"gm-you-{_salt(league)}-{S}")
     fired = rng.random() < chance
     rv = {"season": S, "fired": fired, "chance": round(chance, 3), "team": tid, "offers": [], "new_team": None,
@@ -635,6 +646,7 @@ def owner_review(league):
         w, l_, t_ = rv["record"]
         rv["note"] = f"after {tenure} season{'s' if tenure != 1 else ''} in charge"
     g["review"] = rv
+    owner_goals.note_review(league, rv)
     return rv
 
 

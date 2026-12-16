@@ -133,6 +133,8 @@ class League:
                                                      # offers to you (trades.py)
     history: dict = None                             # the record book's best single games (history.py);
                                                      # the Hall of Fame is kept with the awards
+    owner_goals: dict = None                         # every team's owner, your goals this season, your
+                                                     # report cards (owner_goals.py)
 
     def team_players(self, team_id):
         """The team's 53-man roster (the players who can play)."""

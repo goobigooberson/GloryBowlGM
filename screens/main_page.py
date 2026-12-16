@@ -18,6 +18,7 @@ from engine import season
 from engine.scale import shown, seen
 from . import error_log, nav, popups, theme
 from .home_page import build_home_tab, CSS as HOME_CSS
+from .report_card import CSS as REPORT_CSS
 from .state import (state, FREE_AGENTS, team_starter_ids, mark_changed, save_now, save_copy,
                     close_game, start_next_season, advance_offseason, finish_startup)
 from .contracts_page import build_contracts_tab
@@ -55,6 +56,7 @@ def build_page():
     ui.add_head_html(theme.HEAD_HTML)
     ui.add_head_html(nav.CSS)
     ui.add_head_html(HOME_CSS)
+    ui.add_head_html(REPORT_CSS)
     popups.install()            # player cards, game summaries, the offseason report open as pop-ups
     ui.query("body").style(f"background:{theme.CHALK}")
 
@@ -675,10 +677,15 @@ def build_page():
         rv = G.owner_review(league)
         if rv:
             mark_changed()
-        if rv and rv.get("fired") and rv.get("new_team") is None:
-            show_fired(rv)
-            return
-        go_next_season()
+        fired = bool(rv and rv.get("fired") and rv.get("new_team") is None)
+
+        def go_on():
+            show_fired(rv) if fired else go_next_season()
+        # The season's report card comes first, once (report_card.py, Dec 16).
+        from . import report_card
+        if not report_card.continue_to_offseason("See your job offers" if fired else
+                                                 f"Start the {league.season + 1} offseason", go_on):
+            go_on()
 
     def go_next_season():
         old = league.user_team_id
@@ -904,6 +911,8 @@ def build_page():
         league.user_team_id = team_id
         from engine import gm
         gm.ensure(league)                # you are your team's GM (its AI GM steps aside)
+        from engine import owner_goals
+        owner_goals.set_goals(league)    # your new owner's goals, if the season is young enough
         state.team_id = team_id
         mark_changed()
         ui.navigate.reload()

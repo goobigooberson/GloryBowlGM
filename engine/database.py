@@ -206,6 +206,8 @@ def save_league(league: League, path, created=None):
         "news_archive": json.dumps(getattr(league, "news_archive", None) or {}, separators=(",", ":")),
         # The record book's best single games (history.py, Oct 25).
         "history": json.dumps(getattr(league, "history", None) or {}, separators=(",", ":")),
+        # The owners, your season goals and report cards (owner_goals.py, Dec 16).
+        "owner_goals": json.dumps(getattr(league, "owner_goals", None) or {}, separators=(",", ":")),
         # Film of the plays you called in your last few games (sim/playcalling.py, Oct 25).
         "playcall_film": json.dumps(getattr(league, "playcall_film", None) or {}, separators=(",", ":")),
     }
@@ -548,6 +550,9 @@ def load_league(path):
         league.history = _int_keys(json.loads(info.get("history") or "{}")) or None
         # Film of the plays you called (saves from before Oct 25, or if you never called any: none).
         league.playcall_film = json.loads(info.get("playcall_film") or "{}") or None
+        # Owners, goals and report cards (saves from before Dec 16 have none: every team gets its
+        # owner once staffs and seasons are in, season.bring_up_to_date).
+        league.owner_goals = json.loads(info.get("owner_goals") or "{}") or None
         from . import staff
         if not league.staff:
             staff.ensure(league)

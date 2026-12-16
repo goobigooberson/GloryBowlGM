@@ -18,7 +18,7 @@ from engine import playoffs as po
 from engine import season
 from engine import stats
 from engine import transactions
-from . import popups, theme
+from . import popups, report_card, theme
 from .schedule_page import date_text, pre_date_text, result_text
 from .state import state, injury_code, injury_text, mark_changed
 
@@ -298,6 +298,11 @@ def build_home_tab(go, watch, open_summary, on_change):
             mark_changed()
             on_change()
 
+    # ---- Your owner and his goals (report_card.py, Dec 16) -----------------
+    @ui.refreshable
+    def owner_card():
+        report_card.home_card(card, body, main_button)
+
     # ---- Division ----------------------------------------------------------
     @ui.refreshable
     def division():
@@ -429,6 +434,7 @@ def build_home_tab(go, watch, open_summary, on_change):
         with ui.element("div").classes("home-col"):
             this_week()
             attention()
+            owner_card()
         with ui.element("div").classes("home-col"):
             division()
             leaders()
@@ -437,7 +443,7 @@ def build_home_tab(go, watch, open_summary, on_change):
             headlines()
 
     def refresh():
-        for part in (this_week, attention, division, leaders, injuries):
+        for part in (this_week, attention, owner_card, division, leaders, injuries):
             part.refresh()
         refresh_news()
 
