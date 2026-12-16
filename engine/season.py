@@ -95,6 +95,8 @@ def start_season(league, rng=None, carryover=None):
     finances.ensure(league)
     # Training camp opens: its first week of practices.
     practice_week(league, 0)
+    from . import owner_goals
+    owner_goals.season_starts(league)      # owners a year older, your owner's goals for the season (Dec 16)
 
 
 def practice_week(league, cal):
@@ -169,6 +171,13 @@ def bring_up_to_date(league):
     if not league.contracts:
         free_agency.initial_contracts(league)
         league.added_contracts = True
+    # Saves from before the owners had names and goals (Dec 16): the same people every time.
+    from . import owner_goals
+    if not getattr(league, "owner_goals", None):
+        owner_goals.ensure(league)
+        owner_goals.set_goals(league)
+        owner_goals.season_ended(league)           # (a save sitting at a finished season)
+        league.filled_on_load = True
 
 
 # ---------------------------------------------------------------------------
@@ -369,7 +378,7 @@ def new_game(league, g, norms=None):
             mine = tid == league.user_team_id
             routine = not mine or transactions.staff_runs_practice_squad(league)
             league.elevated[tid] = [p.id for p in transactions.elevations_for_game(league, league.injuries, tid,
-                                                                                    out[tid], routine)]
+                                                                                    out[tid], routine, when=cal)]
         extra[tid] = [league.player(pid) for pid in league.elevated.get(tid, [])]
     return Game(league, g["home"], g["away"], seed=seed, norms=norms or build_norms(league),
                 unavailable=out, hurt={tid: playing_hurt(league, tid, cal) for tid in (g["home"], g["away"])},
@@ -420,6 +429,9 @@ def record_game(league, g, game):
                    for d in box.drives],
         "weather": (site + ". " if site else "") + game.weather.text(),
     }
+    from . import postgame
+    if postgame.keeps_log(league, g, game):
+        league.boxes[g["id"]]["log"] = postgame.pack_log(game)     # your games' play-by-play, kept to read later
     if getattr(game, "books", None) or getattr(league, "playcall_film", None):
         # Plays you called go on film for your next opponents (engine/sim/playcalling.py).
         from .sim import playcalling
@@ -892,6 +904,8 @@ def end_week(league):
         r = league.playoff_round
         if r == 5:
             league.stage = SEASON_COMPLETE
+            from . import owner_goals
+            owner_goals.season_ended(league)       # your report card, kept for good (Dec 16)
             return
         league.playoff_round = r + 1
         if league.playoff_round in (2, 3, 5):

@@ -56,6 +56,7 @@ def sim(args):
     print(f"\nSimmed in {time.time() - t0:.0f}s. Now: {league.season} {S.week_label(league)}")
     if args.cache:
         with open(args.cache, "wb") as f:
+            league.__dict__.pop("_trade_ctx", None)     # (a speed-up cache that can't be pickled)
             pickle.dump((league, past), f)
     return league, past
 

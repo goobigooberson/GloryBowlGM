@@ -23,7 +23,7 @@ from engine import league_money as LM
 from engine import season
 from engine.scale import shown, seen   # seen: your staff's evaluation (Oct 24)
 from engine.teams import ROSTER_TEMPLATE
-from . import popups, theme
+from . import fa_results, popups, theme
 from .state import state, mark_changed
 
 POSITION_ORDER = list(ROSTER_TEMPLATE)
@@ -255,6 +255,11 @@ def build_contracts_tab(on_change=None):
                 pos_select = ui.select(["All positions"] + POSITION_ORDER, value="All positions",
                                        on_change=lambda e: set_pos(e.value)) \
                     .props("dense outlined options-dense").classes("w-44")
+                # Who signed where in each wave so far, and what became of your offers (fa_results.py).
+                results_btn = ui.button("Wave results", icon="how_to_reg", on_click=lambda: fa_results.open_results()) \
+                    .props("no-caps outline dense color=green-10")
+                with results_btn:
+                    ui.tooltip("Who signed where in each free agency wave, and who beat your offers and why")
             ui.label("Click a player for his details and your options.").classes("legend")
 
     with ui.row().classes("w-full px-8 pb-4 pt-1 gap-5 no-wrap items-start"):
@@ -737,6 +742,7 @@ def build_contracts_tab(on_change=None):
         table.rows = rows
         if view["pid"] is not None and view["pid"] not in {r["id"] for r in rows}:
             view["pid"] = None
+        results_btn.set_visibility(season.in_offseason(league) and fa_results.available(league))
         header.refresh()
         panel.refresh()
 

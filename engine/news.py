@@ -32,6 +32,7 @@ from collections import defaultdict
 from . import depth
 from . import injuries as I
 from . import names
+from . import news_contracts
 from . import playoffs as po
 from . import season as S
 from . import storylines as SL
@@ -56,6 +57,7 @@ TYPES = {
     "business": "League business",
     "front_office": "Coaches and front offices",
     "trades": "Trades",
+    "contracts": "Contracts and free agency",
 }
 LEAGUE_VIEW_MIN = 25       # the league-wide view shows stories at least this important (0-100)
 POST_LEAGUE_VIEW_MIN = 30  # ...and social posts at least this important
@@ -544,8 +546,9 @@ class _Ctx:
         self.posts = []
         self._used = defaultdict(set)
         from .bitter_words import BITTER_BANK
+        from .news_contract_words import CONTRACT_BANK
         from .news_words import BANK
-        self.writer = Writer({**BANK, **BITTER_BANK})
+        self.writer = Writer({**BANK, **BITTER_BANK, **CONTRACT_BANK})
         self.starters = {t.id: depth.starter_ids(league.depth_charts.get(t.id, {})) for t in league.teams}
 
     # ---- dice and wording ----
@@ -608,7 +611,7 @@ class _Ctx:
     # ---- calendar ----
     def when(self, season, cal):
         if cal < 0:
-            return "Draft" if cal == -2 else "Offseason"
+            return "Draft" if cal == -2 else news_contracts.when_words(cal) or "Offseason"
         if cal < 1:
             return "Training camp"
         if cal < 2:
@@ -1850,9 +1853,10 @@ def _moves(ctx, season):
     # hundreds of moves at once: those get one league-wide roll-up story each, and only
     # a star's release gets a story of its own.
     rollup = defaultdict(lambda: {"cut": [], "signed": []})
+    tracked = news_contracts.has_signings(league, season)   # free agency's signings get their own lists (with the money)
     for (when, tid), moves in groups.items():
         cal = ctx.label_cal(when)
-        cal = cal + 0.3 if cal >= 0 else -1
+        cal = cal + 0.3 if cal >= 0 else news_contracts.offseason_cal(when) or -1
         bulk = cal < 6 or when in ("Final cuts", "Training camp")
         lines = []
         players = []
@@ -1878,7 +1882,8 @@ def _moves(ctx, season):
                     _notable_move(ctx, season, cal, n, t, p, last_release)
                 elif vet and (c >= NOTABLE - 4 or (p.experience >= 7 and c >= 50)):
                     rollup[(when, cal)]["cut"].append((weight, p, tid))
-            elif t["move"] == "Signed" and p.experience >= 5 and (c >= 50 or p.experience >= 8):
+            elif t["move"] == "Signed" and p.experience >= 5 and (c >= 50 or p.experience >= 8) \
+                    and not (tracked and cal < 0):
                 rollup[(when, cal)]["signed"].append((weight, p, tid))
         if not lines:
             continue
@@ -2884,7 +2889,8 @@ def _cache_key(league, past_games):
             len(league.injury_history), len(league.draft_history), len(league.career),
             len(past_games or ()), tuple(sorted({r["season"] for r in past_games or ()})), len(league.boxes),
             league.user_team_id, tuple(len(v) for v in aw.values()), frozen,
-            len((getattr(league, "trades", None) or {}).get("shopped", {})))   # rumors (news_trades.py)
+            len((getattr(league, "trades", None) or {}).get("shopped", {})),   # rumors (news_trades.py)
+            len(getattr(league, "contract_log", None) or ()))                  # contracts (news_contracts.py)
 
 
 # ---------------------------------------------------------------------------
@@ -3028,6 +3034,7 @@ def _season_news(ctx, season, past_games):
                 lambda: _captains(ctx, season), lambda: awards_news(ctx, season), lambda: money_news(ctx, season),
                 lambda: front_office_news(ctx, season), lambda: trade_news(ctx, season),
                 lambda: hall_of_fame_news(ctx, season), lambda: finance_news(ctx, season),
+                lambda: news_contracts.contract_news(ctx, season),   # signings, tags, extensions, options (Dec 16)
                 lambda: ctx.finish_posts(start)]   # Bitter's bits, worded in calendar order (Oct 24)
     for section in sections:
         # Each kind of news keeps its own memory of recent wording, so a story

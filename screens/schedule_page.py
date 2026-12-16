@@ -23,14 +23,13 @@ from engine import schedule as sched
 from . import popups
 from .popups import team_link
 from .state import state, FREE_AGENTS
-from . import game_page as G
 
 P = S.PRESEASON_WEEKS
 
 
 # ---------------------------------------------------------------------------
 # A played game, rebuilt from its saved box score so the Game tab's box score
-# pieces can draw it (they expect a live game).
+# pieces can draw it (they expect a live game). postgame.py draws the whole summary.
 # ---------------------------------------------------------------------------
 
 class _TeamView:
@@ -118,47 +117,6 @@ def cal_games(league, cal):
     return [g for g in league.playoffs if g["week"] == cal - P - n]
 
 
-def game_box(league, g):
-    """One played game's summary: line score, team stats, both box scores,
-    scoring and drives. Drawn in the Schedule tab's right-hand panel and in
-    the Game summary pop-up (popups.py)."""
-    game = StoredGame(league, g)
-    home, away = game.teams
-    ui.label(f"{away.name} {g['away_score']}, {home.name} {g['home_score']}"
-             + ("  (OT)" if g["overtime"] else "")).classes("condensed text-2xl")
-    if S.is_preseason_game(g):
-        name, when = cal_name(league, g["week"])
-        where = sched.HOF_SITE if g.get("neutral") else f"at {home.name}"
-        weather = game.weather_text.replace(sched.HOF_SITE + ". ", "")
-        ui.label(f"{name} (preseason)  ·  {when}  ·  {where}  ·  {weather}").classes("legend")
-    elif S.is_playoff_game(g):
-        name, when = cal_name(league, S.game_calendar(league, g))
-        site = S.site_text(league, g)
-        where = site if g.get("neutral") else f"at {home.name}"
-        weather = game.weather_text.replace(site + ". ", "") if site else game.weather_text
-        ui.label(f"{name}  ·  {when}  ·  {where}  ·  {weather}").classes("legend")
-    else:
-        ui.label(f"Week {g['week']}  ·  {date_text(league.season, g['week'])}  ·  at {home.name}  ·  "
-                 f"{game.weather_text}").classes("legend")
-    with ui.tabs().props("no-caps dense align=left active-color=green-10 indicator-color=green-10") as tabs:
-        t_team = ui.tab("Team stats")
-        t_away = ui.tab(f"{away.abbrev} box")
-        t_home = ui.tab(f"{home.abbrev} box")
-        t_score = ui.tab("Scoring")
-        t_drives = ui.tab("Drives")
-    with ui.tab_panels(tabs, value=t_team).classes("w-full").style("background:transparent"):
-        with ui.tab_panel(t_team).classes("p-0"):
-            ui.html(G.line_score_html(game) + G.team_stats_html(game), sanitize=False)
-        with ui.tab_panel(t_away).classes("p-0"):
-            ui.html(G.box_score_html(game, 1), sanitize=False)
-        with ui.tab_panel(t_home).classes("p-0"):
-            ui.html(G.box_score_html(game, 0), sanitize=False)
-        with ui.tab_panel(t_score).classes("p-0"):
-            ui.html(G.scoring_html(game), sanitize=False)
-        with ui.tab_panel(t_drives).classes("p-0"):
-            ui.html(G.drives_html(game), sanitize=False)
-
-
 # ---------------------------------------------------------------------------
 # The tab
 # ---------------------------------------------------------------------------
@@ -215,6 +173,10 @@ def build_schedule_tab():
             if view["mode"] != "League week":
                 ui.label("Showing the team picked in the Team list at the top. Click a played game "
                          "for its summary, a team for its window.").classes("legend")
+                if league.team_history and state.team_id != FREE_AGENTS:
+                    from . import postgame
+                    ui.button("Past seasons' games", on_click=lambda: postgame.open_past_games(state.team_id)) \
+                        .props("no-caps flat dense color=green-10")
                 return
             weeks = {}
             for cal in range(first_cal, last_cal() + 1):
