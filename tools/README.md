@@ -67,6 +67,23 @@
   python tools/medical_check.py --games real --leagues 12 --seasons 2   # real games, ~10 min
   python tools/medical_check.py --games fast --leagues 24 --seasons 4   # made-up games
 
+## Long careers: the career check (Dec 16)
+
+- `career_check.py`: how a league holds up over many seasons. Startup-draft leagues through the
+  lab: team spread and how much of it carries over to next year, playoff turnover, league averages
+  and leaders (real games), stars, ages, cap room and dead money, unsigned players, fame, how big
+  every list in the save grows, and time, by season of the league next to the real NFL
+  (`real_career.json`: nflverse games 2006-2025, snap counts 2013-2025). Keeps each league's save in
+  week 10 of seasons 1, 10, 20 and 30; `time` opens them and times loading, saving, simming a week
+  and the slow pages' data. Judge the team spread on real games only (fast games make their own).
+
+  ```
+  python tools/career_check.py run --real-long 301 --real 302,303,304 --fast 401,402,403 --workers 7   # ~45 min
+  python tools/career_check.py report      # re-read the last run
+  python tools/career_check.py time        # the kept saves (~2 min)
+  ```
+  Writes `data/career/` (git-ignored, about 1.2 GB for the run above: delete it when done).
+
 ## Team finances: the check (Oct 26)
 
 - `finance_check.py`: lab leagues' closed books (engine/finances.py) vs the real NFL

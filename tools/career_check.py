@@ -554,6 +554,9 @@ def time_saves(pattern):
         t("home: standings", lambda: S.division_standings(lg))
         t("Bitter, this season", lambda: bitter.timeline(lg, None, season=lg.season))
         t("Bitter, all seasons", lambda: bitter.timeline(lg, None, season=None))
+        S.play_week(lg)                     # (above: the first time after loading; here: every week after)
+        t("next week, home: news", lambda: (news.stories(lg, team_id=7), news.stories(lg)))
+        t("next week, Bitter", lambda: bitter.timeline(lg, None, season=lg.season))
         if past and hist.exists():
             games = t("Bitter, last season: read its games", lambda: read_history(hist, last))
             t("Bitter, last season: build", lambda: bitter.timeline(lg, games, season=last))
