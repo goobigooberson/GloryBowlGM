@@ -248,7 +248,7 @@ def flow(g, box):
 
 
 def flow_text(g, box, name):
-    """The flow in plain words. name(team id) gives what to call a team."""
+    """The flow in plain words. name(team id) gives what to call a team ("the Ironmen")."""
     f = flow(g, box)
     out = []
     if f["tie"]:
@@ -264,7 +264,7 @@ def flow_text(g, box, name):
         out.append(first + ".")
     if f["lead_changes"] >= 2:
         out.append(f"The lead changed hands {f['lead_changes']} times.")
-    return " ".join(out)
+    return " ".join(s[0].upper() + s[1:] for s in out)
 
 
 def clock_words(qtr, clock):

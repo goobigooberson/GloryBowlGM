@@ -61,17 +61,29 @@ requestAnimationFrame(() => {
 """
 
 
-# Keys work on the page, not on whatever button was clicked last: a clicked control lets
-# go of the keyboard, and Space doesn't scroll the page while a game is on.
+# The keys work whatever control you clicked last: after a mouse click, Space and Enter go to
+# the game instead of pressing that control again. (After Tab they press the control you
+# tabbed to, as usual.) Space doesn't scroll the page while a game is on.
 KEYS_JS = """
 <script>
-document.addEventListener('keydown', e => {
-  const c = document.querySelector('.game-controls');
-  if (e.code === 'Space' && c && c.offsetParent && document.activeElement === document.body) e.preventDefault();
-});
+(() => {
+  let mouse = true;
+  document.addEventListener('pointerdown', () => { mouse = true; }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Tab') mouse = false;
+    const c = document.querySelector('.game-controls');
+    if (!['Space', 'Enter'].includes(e.code) || !c || !c.offsetParent) return;
+    const at = document.activeElement;
+    if (at === document.body) { if (e.code === 'Space') e.preventDefault(); return; }
+    if (!mouse || !c.contains(at) || e.repeat) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    at.blur();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', {key: e.key, code: e.code, bubbles: true}));
+  }, true);
+})();
 </script>
 """
-LET_GO_JS = "() => setTimeout(() => document.activeElement && document.activeElement.blur(), 0)"
 
 
 class Viewer:
@@ -643,7 +655,7 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
         board = ui.html("").classes("w-full")
         field = ui.html("").classes("w-full")
 
-        with ui.row().classes("items-center gap-3 game-controls").on("click", js_handler=LET_GO_JS) as controls:
+        with ui.row().classes("items-center gap-3 game-controls") as controls:
             play_btn = ui.button("Pause", on_click=lambda: toggle()).props("no-caps unelevated color=green-10")
             step_btn = ui.button("Next play", on_click=lambda: step(force=True)).props("no-caps outline color=green-10")
             ui.label("Speed").classes("condensed text-lg ml-4")

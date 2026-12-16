@@ -283,12 +283,11 @@ def standings_html(league, g, effect, past=False):
     if S.is_playoff_game(g):
         w, lo = league.team(po.winner(g)), league.team(po.loser(g))
         if g["week"] == 5:
-            txt = f"{w.name} are {po.championship_name(league)} champions."
+            txt = f"The {w.nickname} are {po.championship_name(league)} champions."
         else:
             nxt = {1: "the Divisional round", 2: f"the {w.conference} Conference championship",
                    3: po.championship_name(league)}[g["week"]]
-            txt = f"{w.name} move on to {nxt}. {lo.name}&#39; season is over." if lo.name.endswith("s") else \
-                f"{w.name} move on to {nxt}. The season is over for {lo.name}."
+            txt = f"The {w.nickname} move on to {nxt}. The season is over for the {lo.nickname}."
         return '<div class="pg-h">What it means</div>' + f'<div class="pg-note">{txt}</div>'
     for tid, e in effect["teams"].items():
         t = league.team(tid)
@@ -394,7 +393,7 @@ def draw(league, g, past=False):
             t_drives = ui.tab("Drives")
         with ui.tab_panels(tabs, value=t_post, animated=False).classes("w-full").style("background:transparent"):
             with ui.tab_panel(t_post).classes("p-0"):
-                ui.html(f'<div class="pg-flow">{escape(PG.flow_text(g, box, lambda tid: league.team(tid).name))}</div>'
+                ui.html(f'<div class="pg-flow">{escape(PG.flow_text(g, box, lambda tid: f"the {league.team(tid).nickname}"))}</div>'
                         + stars_html(league, g, box)
                         + f'<div class="pg-cols"><div>{plays_html(league, g, box, game, link)}</div>'
                           f'<div>{numbers_html(game)}</div></div>'
