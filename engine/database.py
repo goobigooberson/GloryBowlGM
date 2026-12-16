@@ -8,10 +8,12 @@
 # player's skill ratings, combine results) are stored together as text in a
 # format called JSON.
 
+import itertools
 import json
 import os
 import random
 import sqlite3
+import zlib
 from datetime import date, datetime
 from pathlib import Path
 
@@ -112,7 +114,7 @@ CREATE TABLE transactions (         -- every roster move, kept for good (transac
 CREATE TABLE contracts (            -- every current contract (contracts.py)
     player_id INTEGER PRIMARY KEY, team_id INTEGER, data TEXT   -- data: the whole contract as JSON
 );
-CREATE TABLE contract_log (         -- every signing, kept for good
+CREATE TABLE contract_log (         -- every signing, kept for good (a finished season: one packed row)
     season INTEGER, data TEXT
 );
 """
@@ -284,13 +286,21 @@ def save_league(league: League, path, created=None):
                 "INSERT INTO contracts VALUES (?, ?, ?)",
                 [(pid, c.get("team"), json.dumps(c, separators=(",", ":")))
                  for pid, c in (getattr(league, "contracts", None) or {}).items()])
-            db.executemany(
-                "INSERT INTO contract_log VALUES (?, ?)",
-                [(r.get("season"), json.dumps(r, separators=(",", ":")))
-                 for r in (getattr(league, "contract_log", None) or [])])
+            db.executemany("INSERT INTO contract_log VALUES (?, ?)",
+                           _contract_log_rows(getattr(league, "contract_log", None) or [], league.season))
     finally:
         db.close()
     os.replace(tmp, path)
+
+
+def _contract_log_rows(log, season):
+    """The signings as rows: this season's one by one, each finished season's together as one
+    packed row (Dec 16: about 4,000 signings a year had become a fifth of a 30-season save)."""
+    for s, group in itertools.groupby(log, key=lambda r: r.get("season")):
+        if s is not None and s < season:
+            yield s, zlib.compress(json.dumps(list(group), separators=(",", ":")).encode("utf-8"))
+        else:
+            yield from ((s, json.dumps(r, separators=(",", ":"))) for r in group)
 
 
 def _write_depth_charts(db, league):
@@ -540,7 +550,11 @@ def load_league(path):
             for c in league.contracts.values():
                 c.setdefault("void", [])      # void years (Oct 26): deals in older saves have none
         if "contract_log" in tables:
-            league.contract_log = [json.loads(r["data"]) for r in db.execute("SELECT * FROM contract_log ORDER BY rowid")]
+            for r in db.execute("SELECT * FROM contract_log ORDER BY rowid"):
+                if isinstance(r["data"], bytes):
+                    league.contract_log.extend(json.loads(zlib.decompress(r["data"])))      # a finished season's
+                else:
+                    league.contract_log.append(json.loads(r["data"]))
         # Awards (saves from before Oct 23 have none: they start empty).
         league.awards = json.loads(info.get("awards") or "{}")
         from . import awards
