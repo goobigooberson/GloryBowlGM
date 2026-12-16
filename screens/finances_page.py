@@ -14,7 +14,7 @@ from nicegui import ui
 from engine import finances as F
 from engine import formatting as fmt
 from engine import season
-from . import popups
+from . import popups, report_card
 from .state import state, FREE_AGENTS, mark_changed
 
 CSS = """
@@ -301,11 +301,18 @@ def build_finances_tab(on_change=None):
                     if tid == league.user_team_id:
                         f, word = F.owner_money_factor(league, tid)
                         ui.label("Your owner").classes("panel-heading")
+                        ui.html(report_card.owner_html(league, tid), sanitize=False)
+                        goals = report_card.goals_html(league, money=True)
+                        if goals:
+                            ui.html(goals, sanitize=False)
                         ui.label(word.capitalize() + "." if word else
                                  "Winning comes first; the money is where he expects it.").classes("legend") \
                             .tooltip("With 'Owner can fire you' on (Staff page), losing money or making much less "
                                      "than your market should raises the odds a little; strong profits lower them "
                                      "a little. Profits also slowly move his staff budget.")
+                    else:
+                        ui.label("Owner").classes("panel-heading")
+                        ui.html(report_card.owner_html(league, tid), sanitize=False)
                     hist = F.history(league, tid)
                     ui.label("Past seasons").classes("panel-heading")
                     if not hist:
