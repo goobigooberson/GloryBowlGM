@@ -104,7 +104,8 @@ def value(p, league=None, tid=None):
 def ensure(league):
     """Leagues and saves from before roster moves: add the new lists."""
     for key, default in (("practice", dict), ("reserve", dict), ("waivers", list), ("transactions", list),
-                         ("ir_returns", dict), ("elevations", dict), ("elevated", dict), ("staff_requests", list)):
+                         ("ir_returns", dict), ("elevations", dict), ("elevated", dict), ("staff_requests", list),
+                         ("cutdown", dict), ("claims", dict)):      # (cut-down day and your claims: cutdown.py)
         if getattr(league, key, None) is None:
             setattr(league, key, default())
 
@@ -414,9 +415,21 @@ def fill_practice_squad(league, injuries, recovering, tid, label, prefer=(), log
             money.invalidate(tid)
 
 
-def form_practice_squads(league, injuries, recovering, released=(), rng=None, log_it=False):
+def sign_listed(league, injuries, recovering, tid, pids, label):
+    """Sign these players to a practice squad, in this order, while it has room and they're
+    still free (your list on cut-down day)."""
+    for pid in pids:
+        p, squad = league.player(pid), practice_players(league, tid)
+        if (len(squad) < PRACTICE_SQUAD_SIZE and team_of(league, pid)[0] is None and p.retired is None
+                and ps_eligible(p, squad)):
+            sign(league, injuries, recovering, pid, tid, label, to="practice")
+
+
+def form_practice_squads(league, injuries, recovering, released=(), rng=None, log_it=False, listed=()):
     """Every team builds its practice squad (a new league, after final cuts).
-    released: {team: [players it just cut]} - teams keep their own first."""
+    released: {team: [players it just cut]} - teams keep their own first. listed: the
+    players you want, best first (cut-down day): your team takes those still free when its
+    turn comes, and your staff fills the rest."""
     order = list(league.teams)
     (rng or random).shuffle(order)
     released = dict(released or {})
@@ -426,8 +439,14 @@ def form_practice_squads(league, injuries, recovering, released=(), rng=None, lo
         from .free_agency import AffordCheck
         money = AffordCheck(league)
     for t in order:
+        mine = t.id == league.user_team_id
+        if mine:
+            sign_listed(league, injuries, recovering, t.id, listed, "Final cuts")
+        mark = len(league.transactions)
         fill_practice_squad(league, injuries, recovering, t.id, "Final cuts",
                             prefer=released.get(t.id, ()), log_it=log_it, rng=rng, fas=fas, money=money)
+        if mine:
+            _staff_made(league, mark)
 
 
 # ---------------------------------------------------------------------------
@@ -457,8 +476,16 @@ CAMP_BODY_SHIFT = 20        # a made-up camp body (when no real free agent is le
 def in_camp(league):
     """Training camp and the preseason, before final cuts (no practice
     squads yet; a save from before Oct 23 in its preseason has practice squads
-    and plays the old way, with 53-man rosters)."""
-    return getattr(league, "stage", "") in ("offseason", "preseason") and not getattr(league, "practice", None)
+    and plays the old way, with 53-man rosters). On cut-down day (cutdown.py)
+    camp is over once your cuts are in."""
+    return (getattr(league, "stage", "") in ("offseason", "preseason") and not getattr(league, "practice", None)
+            and not cuts_made(league))
+
+
+def cuts_made(league):
+    """Cut-down day, after the cuts and before week 1: rosters are at 53 and practice squads
+    aren't signed yet (cutdown.py's steps for your team; never true in a league without one)."""
+    return (getattr(league, "cutdown", None) or {}).get("step") in ("claims", "squad")
 
 
 def roster_limit(league):
@@ -614,24 +641,26 @@ def camp_week(league, injuries, recovering, tid, cal, label, rng, pool, fill=Tru
     return changed
 
 
-def staff_cut_list(league, injuries, tid):
+def staff_cut_list(league, injuries, tid, going=(), staying=()):
     """Who your staff would cut to get your camp roster to 53 (the Roster
     screen shows it during the preseason; at final cuts the staff makes
     whatever cuts you haven't): the AI's rule, each position down to its
     roster count, the players it least wants to keep first, except that your
     important players stay while anyone else can go (Blake: no FOF8-style
     bold cuts). Players out 4+ weeks go on injured reserve instead (back
-    after 4 games) and don't need a spot. Returns players, first to go first."""
+    after 4 games) and don't need a spot. going / staying: ids of players you've
+    already marked to leave the roster or to keep on it (cut-down day): the staff
+    finds the rest. Returns players, first to go first."""
     from . import offseason as OS
-    roster = _on_53(league, tid)
-    pool = [p for p in roster if injured_weeks(league, injuries, p.id) < IR_AT_WEEKS]
+    roster = [p for p in _on_53(league, tid) if p.id not in going]
+    pool = [p for p in roster if injured_weeks(league, injuries, p.id) < IR_AT_WEEKS or p.id in staying]
     n_cut = len(pool) - ROSTER_SIZE
     if n_cut <= 0:
         return []
     kv = {p.id: OS.keep_value(league, p, tid) for p in pool}
     important = {p.id for p in pool if important_reason(league, tid, p)}
     if tid == league.user_team_id:
-        important |= camp_keeps(league)          # players you marked "Keep at final cuts"
+        important |= camp_keeps(league) | set(staying)     # players you marked "Keep at final cuts"
     template = OS.template_cuts(league, tid, pool)
     picked = sorted((p for p in template if p.id not in important), key=lambda p: kv[p.id])[:n_cut]
     if len(picked) < n_cut:
@@ -662,20 +691,29 @@ def camp_keeps(league):
     return set(league.settings.get("camp_keep", []))
 
 
+# The cut from 90 to 53 has three parts, in the real NFL's order: every team's cuts, waiver
+# claims the next day, then practice squads (and week-1 rosters under the cap). final_cuts runs
+# them straight through; with a team of yours the calendar stops between them (cutdown.py).
+
 def final_cuts(league, injuries, recovering, cal, rng, label="Final cuts"):
-    """After the last preseason game: every team gets to 53 (long injuries
-    to injured reserve or PUP, then the cuts; your team: whatever you
-    haven't cut, by your staff), AI teams claim the cut players who'd
-    clearly help, then every practice squad is signed (each team's own cuts
-    first; yours by your staff unless you've already signed some), short
-    positions are filled, and everyone gets under the cap with every
-    contract counting. Returns {'cuts': n, 'claims': n}."""
-    from . import offseason as OS
+    """After the last preseason game, all three parts at once (leagues without a
+    team of yours, the tools, and your staff doing it for you). Returns {'cuts': n,
+    'claims': n, 'moves': n}."""
     ensure(league)
+    start = len(league.transactions)
+    released = make_final_cuts(league, injuries, cal, label)
+    claims = final_cut_claims(league, injuries, recovering, cal, rng, label)
+    settle_week1_rosters(league, injuries, recovering, released, rng, label)
+    return {"cuts": sum(len(v) for v in released.values()), "claims": claims,
+            "moves": len(league.transactions) - start}
+
+
+def make_final_cuts(league, injuries, cal, label="Final cuts"):
+    """Every team gets to 53: long injuries to injured reserve or PUP, then the cuts
+    (your team: whatever you haven't cut, by your staff). Returns {team: [players cut]}."""
+    from . import offseason as OS
     released = defaultdict(list)
     user = league.user_team_id
-    start = len(league.transactions)
-    n_cuts = 0
     for t in league.teams:
         tid = t.id
         mark = len(league.transactions)
@@ -692,20 +730,29 @@ def final_cuts(league, injuries, recovering, cal, rng, label="Final cuts"):
         for p in cuts:
             release(league, p.id, cal, label, "final cuts")
             released[tid].append(p)
-            n_cuts += 1
         if tid == user:
-            for tx in league.transactions[mark:]:
-                tx["note"] = (tx["note"] + "; " if tx["note"] else "") + "staff move"
+            _staff_made(league, mark)
     league.settings.pop("camp_keep", None)
-    # Waiver claims come the day after the cuts.
-    n_tx = len(league.transactions)
-    process_waivers(league, injuries, recovering, cal + 0.25, label, rng=rng, camp=False, same_spot=True)
-    claims = sum(1 for tx in league.transactions[n_tx:] if tx["move"] == "Claimed off waivers")
+    return released
+
+
+def final_cut_claims(league, injuries, recovering, cal, rng, label="Final cuts"):
+    """The day after the cuts: waiver claims, in the waiver order (yours too, if you put any
+    in: cutdown.py). AI teams claim the cut players who'd clearly help them. Returns how many
+    were claimed. (Real cut-down days: 44 in 2017, 24 in 2023, 27 in 2025, about 30 a year.)"""
     mark = len(league.transactions)
-    form_practice_squads(league, injuries, recovering, released, rng=rng, log_it=True)
-    for tx in league.transactions[mark:]:
-        if tx["team"] == user:
-            tx["note"] = (tx["note"] + "; " if tx["note"] else "") + "staff move"
+    process_waivers(league, injuries, recovering, cal + 0.25, label, rng=rng, camp=False, same_spot=True)
+    return sum(1 for tx in league.transactions[mark:] if tx["move"] == "Claimed off waivers")
+
+
+def settle_week1_rosters(league, injuries, recovering, released, rng, label="Final cuts", listed=()):
+    """After the claims: every practice squad is signed (each team's own cuts first; yours by
+    your staff where you left spots open), short positions are filled, and everyone gets under
+    the cap with every contract counting. released: {team: [its own cuts]}; listed: the
+    practice squad players you want (form_practice_squads)."""
+    from . import offseason as OS
+    user = league.user_team_id
+    form_practice_squads(league, injuries, recovering, released, rng=rng, log_it=True, listed=listed)
     ai = [t for t in league.teams if t.id != user]
     # From here every contract counts: an AI team fills short positions only with what fits
     # under the cap (after making room), and else starts the season with an open spot or more
@@ -743,7 +790,12 @@ def final_cuts(league, injuries, recovering, cal, rng, label="Final cuts"):
     for t in ai:
         n = len([1 for x in league.rosters.values() if x == t.id])
         assert n <= ROSTER_SIZE and (n == ROSTER_SIZE or getattr(league, "contracts", None)), (t.abbrev, n)
-    return {"cuts": n_cuts, "claims": claims, "moves": len(league.transactions) - start}
+
+
+def _staff_made(league, mark):
+    """Note "staff move" on the moves logged since mark (your team's, made by your staff)."""
+    for tx in league.transactions[mark:]:
+        tx["note"] = (tx["note"] + "; " if tx["note"] else "") + "staff move"
 
 
 # ---------------------------------------------------------------------------
@@ -751,22 +803,26 @@ def final_cuts(league, injuries, recovering, cal, rng, label="Final cuts"):
 # ---------------------------------------------------------------------------
 
 def waiver_order(league, records=None):
-    """Real rule: from week 4 on, worst current record first (records); until
-    then, the draft order: last season's worst team first (a new league's
-    first weeks: the team list's order)."""
+    """Real rule: from week 4 on, worst current record first (records); from
+    final cuts until then, this year's draft order as it was before trades. A
+    new league's first season has no draft order: the teams draw lots."""
     if records is not None:
         return sorted(league.teams, key=lambda t: (records[t.id]["w"] + 0.5 * records[t.id]["t"]
                                                    - records[t.id]["l"], t.id))
-    last = {r["team"]: r for r in league.team_history if r["season"] == league.season - 1}
-    if not last:
-        return list(league.teams)
-    return sorted(league.teams, key=lambda t: (last[t.id]["w"] + 0.5 * last[t.id]["t"] - last[t.id]["l"]
-                                               if t.id in last else 0, t.id))
+    last = [r for r in league.team_history if r["season"] == league.season - 1]
+    order = list(league.teams)
+    if len(last) < len(order):
+        random.Random(f"waiver-order-{league.settings.get('salt', '')}-{league.season}").shuffle(order)
+        return order
+    from .offseason import draft_order
+    spot = {tid: n for n, tid in enumerate(draft_order(league, last))}
+    return sorted(order, key=lambda t: spot[t.id])
 
 
 def process_waivers(league, injuries, recovering, cal, label, records=None, rng=None, camp=None, same_spot=False):
-    """Last week's waived players: AI teams in waiver order claim the ones who'd
-    clearly help them; the rest become free agents (and the team that cut
+    """Last week's waived players: teams in waiver order claim the ones who'd
+    clearly help them (AI teams at most one each; you, whoever you put a claim in
+    for: cutdown.put_in_claim); the rest become free agents (and the team that cut
     him may sign him to its practice squad). In camp a claim is judged
     against the team's 53-man level at the position (not its 90th man), and
     a team under 90 needn't cut anyone. same_spot (final cuts): the claiming
@@ -796,14 +852,17 @@ def process_waivers(league, injuries, recovering, cal, label, records=None, rng=
     build()
     money = None
     if getattr(league, "contracts", None):
-        from .free_agency import AffordCheck
-        money = AffordCheck(league)
-    for w in pending:
-        p = league.player(w["pid"])
-        if p.retired is not None or team_of(league, p.id)[0] is not None:
-            continue
-        for t in order:
-            if t.id == w["team"] or t.id == league.user_team_id or t.id in claimed_by:
+        from . import free_agency as FA
+        money = FA.AffordCheck(league)
+
+    def ai_claims(p, w, teams):
+        """The first of these AI teams that wants him gets him. True if one did."""
+        if money is not None:
+            inherited = FA.claim_hit(league, p.id, w["team"])     # he comes with his contract
+            if inherited is not None:
+                money.hits[p.id] = inherited
+        for t in teams:
+            if t.id == w["team"] or t.id == you or t.id in claimed_by:
                 continue
             vp = value(p, league, t.id)
             same = list(groups.get((t.id, p.position), ()))
@@ -812,37 +871,68 @@ def process_waivers(league, injuries, recovering, cal, label, records=None, rng=
                 same = sorted(same, key=lambda q, t=t: value(q, league, t.id), reverse=True)[:ROSTER_TEMPLATE.get(p.position, 1)]
                 margin = CAMP_CLAIM_MARGIN
             worst = min(same, key=lambda q, t=t: value(q, league, t.id)) if same else None
-            if worst is not None and vp > value(worst, league, t.id) + margin and (money is None or money.ok(t.id, p.id)):
-                if camp and len([1 for x in league.rosters.values() if x == t.id]) < roster_rules.CAMP_LIMIT:
-                    out = None
+            if worst is None or vp <= value(worst, league, t.id) + margin or not (money is None or money.ok(t.id, p.id)):
+                continue
+            out = None
+            if not (camp and len([1 for x in league.rosters.values() if x == t.id]) < roster_rules.CAMP_LIMIT):
+                if same_spot:
+                    spare = [x for x in _healthy(league, injuries, same) if x.id not in _just_added(league, t.id)]
+                    out = min(spare, key=lambda q, t=t: value(q, league, t.id)) if spare else None
                 else:
-                    if same_spot:
-                        spare = [x for x in _healthy(league, injuries, same) if x.id not in _just_added(league, t.id)]
-                        out = min(spare, key=lambda q, t=t: value(q, league, t.id)) if spare else None
-                    else:
-                        out = release_candidate(league, injuries, t.id)
-                    if out is None:
-                        continue
-                if out is not None:
-                    release(league, out.id, cal, label, "to make room")
-                sign(league, injuries, recovering, p.id, t.id, label, note=f"from {league.team(w['team']).abbrev}")
-                league.transactions[-1]["move"] = "Claimed off waivers"
-                claimed_by.add(t.id)
-                build(t.id)
-                if money is not None:
-                    money.invalidate(t.id)
-                break
-        else:
-            # Cleared waivers: his old team may bring him back on the practice squad.
-            if w["team"] != league.user_team_id and (not _in_season(league) or _room_for_ps(league, w["team"])):
-                squad = practice_players(league, w["team"])
-                if ps_eligible(p, squad) and squad:
-                    worst = min(squad, key=lambda q: value(q, league, w["team"]))
-                    if len(squad) < PRACTICE_SQUAD_SIZE or (value(p, league, w["team"]) >
-                                                            value(worst, league, w["team"]) + PS_UPGRADE_MARGIN):
-                        if len(squad) >= PRACTICE_SQUAD_SIZE:
-                            release(league, worst.id, cal, label)
-                        sign(league, injuries, recovering, p.id, w["team"], label, to="practice")
+                    out = release_candidate(league, injuries, t.id)
+                if out is None:
+                    continue
+                release(league, out.id, cal, label, "to make room")
+            award_claim(league, injuries, recovering, p.id, t.id, w["team"], label)
+            claimed_by.add(t.id)
+            build(t.id)
+            if money is not None:
+                money.invalidate(t.id)
+            return True
+        return False
+
+    def clears(p, w):
+        # Cleared waivers: his old team may bring him back on the practice squad.
+        if w["team"] != you and (not _in_season(league) or _room_for_ps(league, w["team"])):
+            squad = practice_players(league, w["team"])
+            if ps_eligible(p, squad) and squad:
+                worst = min(squad, key=lambda q: value(q, league, w["team"]))
+                if len(squad) < PRACTICE_SQUAD_SIZE or (value(p, league, w["team"]) >
+                                                        value(worst, league, w["team"]) + PS_UPGRADE_MARGIN):
+                    if len(squad) >= PRACTICE_SQUAD_SIZE:
+                        release(league, worst.id, cal, label)
+                    sign(league, injuries, recovering, p.id, w["team"], label, to="practice")
+
+    wanted = {c["pid"] for c in (getattr(league, "claims", None) or {}).get("list", ())} if you is not None else ()
+    ahead = order[:next(n for n, t in enumerate(order) if t.id == you)] if wanted else order
+    yours = {}          # players you claimed whom no team ahead of you took: {pid: his waiver record}
+    for w in pending:
+        p = league.player(w["pid"])
+        if p.retired is not None or team_of(league, p.id)[0] is not None:
+            continue
+        if p.id in wanted and w["team"] != you:
+            if not ai_claims(p, w, ahead):
+                yours[p.id] = w
+        elif not ai_claims(p, w, order):
+            clears(p, w)
+    if wanted:
+        # Your claims, in the order you ranked them (one can use up the roster spot or the cap
+        # room another needed). A claim that can't go through passes him to the teams behind you.
+        from . import cutdown
+        for pid, w in cutdown.settle_claims(league, injuries, recovering, {w["pid"] for w in pending}, yours, cal, label):
+            p = league.player(pid)
+            if not ai_claims(p, w, order[len(ahead):]):
+                clears(p, w)
+
+
+def award_claim(league, injuries, recovering, pid, tid, old, label):
+    """He's claimed: onto the team's roster, with the contract he was waived on (his old
+    team keeps only the bonus money; free_agency.take_over)."""
+    sign(league, injuries, recovering, pid, tid, label, note=f"from {league.team(old).abbrev}")
+    league.transactions[-1]["move"] = "Claimed off waivers"
+    if getattr(league, "contracts", None):
+        from . import free_agency as FA
+        FA.take_over(league, pid, tid, old)
 
 
 GAME_DAY_MIN = {"QB": 2, "RB": 2, "TE": 2, "WR": 4, "C": 1, "G": 2, "T": 2, "DE": 3, "DT": 2, "OLB": 2,
@@ -1423,12 +1513,18 @@ def roster_warnings(league, injuries, tid):
     notes = []
     n = len(roster)
     if in_camp(league):
+        from . import cutdown
+        if cutdown.step(league):
+            return notes            # (cut-down day has its own page and its own note on Home)
         cuts = len(staff_cut_list(league, injuries, tid))
         notes.append(f"Training camp: {n} of {roster_rules.CAMP_LIMIT} on your camp roster. Final cuts come after "
                      f"the last preseason game: {ROSTER_SIZE} make the team. "
-                     + (f"{cuts} more cut{'s' if cuts != 1 else ''} to make; whatever you haven't cut by then, "
-                        f"your staff cuts (the players marked CUT; mark anyone you want to keep)." if cuts else
-                        "You're down to 53 (players out 4+ weeks go on injured reserve at final cuts)."))
+                     + (("You're down to 53 (players out 4+ weeks go on injured reserve at final cuts)." if not cuts else
+                         f"{cuts} more cut{'s' if cuts != 1 else ''} to make. " +
+                         ("The calendar stops then so you can make them (the players marked CUT are your staff's "
+                          "picks)." if cutdown.stops_for_you(league) else
+                          "Whatever you haven't cut by then, your staff cuts (the players marked CUT; mark anyone "
+                          "you want to keep)."))))
         long_out = [p for p in roster if injured_weeks(league, injuries, p.id) >= IR_AT_WEEKS]
         for p in long_out:
             if injuries[p.id].get("initial", 0) >= I.SEASON_ENDING_WEEKS and not injuries[p.id].get("carryover"):
@@ -1514,9 +1610,17 @@ def _roster_count(league, tid):
 
 def user_options(league, injuries, pid, tid, has_game):
     """The moves you can make with this player right now: [(action, label, tooltip)]."""
+    from . import cutdown
     team, where = team_of(league, pid)
     p = league.player(pid)
     out = []
+    if team is None and p.retired is None and cutdown.can_claim(league, pid):
+        if cutdown.claimed_by_you(league, pid):
+            return [("unclaim", "Withdraw your claim", "You won't be in line for him any more.")]
+        n, of = cutdown.place_in_line(league)
+        return [("claim", "Claim off waivers",
+                 f"Claims are settled when the week is played, the team first in line winning (you're number {n} of "
+                 f"{of}). You need a roster spot for him, or someone to let go, and the cap room.")]
     hurt = injured_weeks(league, injuries, pid) > 0
     if in_camp(league):
         # Training camp: a 90-man roster, no practice squad until final cuts.
@@ -1569,6 +1673,8 @@ def user_options(league, injuries, pid, tid, has_game):
                          f"({league.ir_returns.get(tid, 0)} used)."))
     elif team is None and p.retired is None and not any(w["pid"] == pid for w in league.waivers):
         out.append(("sign", "Sign to the 53", "Needs an open spot on your 53-man roster."))
+        if cuts_made(league):
+            return out              # (practice squads are signed at the end of cut-down day: your list there)
         out.append(("sign_ps", "Sign to practice squad",
                     f"{PRACTICE_SQUAD_SIZE} spots; players with {PRACTICE_SQUAD_MAX_EXPERIENCE} or fewer seasons, "
                     f"plus up to {PRACTICE_SQUAD_VETERANS} veterans."))
@@ -1591,6 +1697,14 @@ def user_move(league, injuries, recovering, action, pid, tid, cal, label, has_ga
         league.settings["camp_keep"] = sorted(keeps)
         return True, (f"{name} stays at final cuts." if action == "keep"
                       else f"{name} can be cut at final cuts again.")
+    if action in ("claim", "unclaim"):
+        from . import cutdown
+        if action == "claim":
+            return cutdown.put_in_claim(league, pid)
+        cutdown.withdraw_claim(league, pid)
+        return True, f"Your claim on {name} is withdrawn."
+    if cuts_made(league) and action == "sign_ps":
+        return False, "Practice squads are signed at the end of cut-down day: put him on your list there."
     if camp and action not in ("ir", "release", "sign"):
         return False, "Practice squads are signed at final cuts, after the last preseason game."
     if action in ("sign", "sign_ps") and getattr(league, "stage", "") == "offseason":
