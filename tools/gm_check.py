@@ -66,9 +66,9 @@ def _worker(args):
         rooms.append({"season": room.season, "trades": list(room.trades)})
         return room
 
-    def restructure(lg, pid, amount=None):
+    def restructure(lg, pid, amount=None, void=0):
         c = lg.contracts.get(pid)
-        saved = plain_restr(lg, pid, amount)
+        saved = plain_restr(lg, pid, amount, void)
         if c is not None and saved:
             restr[(c["team"], lg.season)] += saved / C.cap_for(lg, lg.season)
         return saved
