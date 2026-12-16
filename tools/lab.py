@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from engine import depth, injuries                   # noqa: E402
+from engine import depth, injuries, medical          # noqa: E402
 from engine import season as SEASON                  # noqa: E402
 from engine.league import create_league              # noqa: E402
 
@@ -163,8 +163,9 @@ class FakeGame:
                 self.box.owner[p.id] = idx
                 weights.append(STARTER_INJURY_WEIGHT if role == "starter" else 1.0 if role == "backup" else 0.3)
             side = self.teams[idx]
-            n_costly = _poisson(rng, GAME_COSTING_PER_TEAM_GAME)
-            n_knock = _poisson(rng, KNOCKS_PER_TEAM_GAME)
+            muscle = medical.care(lg).muscle(tid)           # strength coach (as the real sim does it)
+            n_costly = _poisson(rng, GAME_COSTING_PER_TEAM_GAME * max(1.0, muscle))
+            n_knock = _poisson(rng, KNOCKS_PER_TEAM_GAME * max(1.0, muscle))
             hurt = set()
             for k in range(n_costly + n_knock):
                 if not players:
@@ -173,12 +174,14 @@ class FakeGame:
                 if p.id in hurt:
                     continue
                 hurt.add(p.id)
+                weeks, grp = 0, "shaken"
                 if k < n_costly:
                     grp, lo, hi = injuries.length_group(rng.random())
                     weeks = lo + int(rng.random() * (hi - lo + 1))
-                    side.injuries.append((p.id, weeks, injuries.pick_kind(grp, rng.random())))
-                else:
-                    side.injuries.append((p.id, 0, injuries.pick_kind("shaken", rng.random())))
+                kind = injuries.pick_kind(grp, rng.random())
+                if injuries.spared(kind, muscle, rng):
+                    continue
+                side.injuries.append((p.id, weeks, kind))
         return self
 
     def injuries(self):
