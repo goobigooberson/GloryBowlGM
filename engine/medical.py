@@ -22,7 +22,9 @@
 #   comebacks gone wrong   0-28%, a very noisy number (under 1 a team a season)
 # That is everything that stays with a team (staff, turf, roster age, how it
 # fills in the report), so one person gets about half to two-thirds of the
-# middle of it. Soccer studies (Ekstrand, 14-36 elite clubs) also tie medical
+# middle of it. Over 2008-2020 single NFL teams had 0.6% to 5.7% of the league's 2,101 hamstring
+# injuries (an even share is 3.1%; Orthop J Sports Med 2024), far wider than luck, so lasting
+# differences are real. Soccer studies (Ekstrand, 14-36 elite clubs) also tie medical
 # staff stability and communication to fewer days lost, with no clean figure for
 # one trainer.
 

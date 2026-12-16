@@ -26,6 +26,8 @@
 #     player's position group". Measured against the league's average staff
 #     each season, so a league of average staffs develops exactly as before.
 #   - what each team sees of players (evaluation.py): eval_z() below.
+#   - injuries (medical.py): the trainer's time missed and setbacks, the strength
+#     coach's muscle injuries, both measured against the league's average.
 #   - the game sim's coordinator styles (sim/gameteam.py): style() below.
 #
 # Money (Blake: an owner's staff budget): coaches' pay is outside the player
