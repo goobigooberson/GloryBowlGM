@@ -2040,7 +2040,6 @@ def sync(league, label=""):
     """Bring money in line with where players are (call after any roster step
     that doesn't handle contracts itself):
       - a player who left a team (released, waived, retired): his cut is charged
-      - a waiver claim takes over the rest of the contract (bonus money stays behind)
       - a practice squad player promoted to the 53: a minimum deal through next season
       - a player moved to the practice squad: a practice squad deal
       - anyone else on a team without a contract: a 1-year deal (the minimum,
@@ -2050,9 +2049,13 @@ def sync(league, label=""):
     out = defaultdict(int)
     week = C.pay_week(league)
     practice = getattr(league, "practice", {})
+    # Cut-down day (cutdown.py): a waived player keeps his contract until the claims are in
+    # (the team that claims him takes it over).
+    waived = ({w["pid"] for w in league.waivers}
+              if (getattr(league, "cutdown", None) or {}).get("step") in ("cuts", "claims") else ())
     # Contracts whose player is no longer with that team.
     for pid, c in list(league.contracts.items()):
-        if C.last_season(c) < league.season:
+        if C.last_season(c) < league.season or pid in waived:
             continue              # ran out: start_league_year deals with it
         p = league.player(pid)
         tid = on_team(league, pid)
@@ -2072,10 +2075,6 @@ def sync(league, label=""):
         if p.retired is not None:
             C.retire(league, pid)
             out["retired"] += 1
-            continue
-        if tid is not None and _claimed(league, pid, tid):
-            _take_over(league, c, tid, week)
-            out["claimed"] += 1
             continue
         C.release(league, pid)
         out["released"] += 1
@@ -2104,33 +2103,49 @@ def sync(league, label=""):
     return out
 
 
-def _claimed(league, pid, tid):
-    for t in reversed(league.transactions[-200:]):
-        if t["pid"] == pid:
-            return t["team"] == tid and t["move"] == "Claimed off waivers"
-    return False
+def _claimable(league, pid, old):
+    """The contract a claiming team would take over: the one he was waived on, if it's still
+    on the books (cut-down day's is; during the season the cut is charged right away and the
+    claiming team signs him to a new deal). None if it isn't."""
+    c = league.contracts.get(pid)
+    return c if c is not None and c["team"] == old and C.last_season(c) >= league.season else None
 
 
-def _take_over(league, c, tid, week):
-    """Waiver claim: the new team takes over the base salaries from now on;
-    the bonus money stays on the old team's cap."""
+def _inherited(league, c, tid):
+    """That contract on the claiming team's books: the salaries from now on, no bonus money."""
     S = league.season
-    old_team = c["team"]
-    rest_bonus = sum(y["bonus"] for y in c["years"] if y["season"] >= S) + C.void_bonus(c)
-    earned = 0
+    return dict(c, years=[dict(y, bonus=0) for y in c["years"] if y["season"] >= S], void=[], team=tid,
+                signed=S, week=C.pay_week(league), kind=c["kind"] if c["kind"] != "practice" else "minimum")
+
+
+def claim_hit(league, pid, old):
+    """This season's cap hit ($K) if a team claims him on the contract he was waived on by
+    team old; None if that contract is already off the books (asking_hit is his price then)."""
+    c = _claimable(league, pid, old)
+    return None if c is None else C.cap_hit(league, _inherited(league, c, None))
+
+
+def take_over(league, pid, tid, old):
+    """Waiver claim: the new team takes over the salaries from now on; the bonus money
+    stays on the old team's cap (this season's share now; the rest too, or next season
+    after June 1, as with any cut). (Until Dec 16 the claims made at final cuts were missed,
+    so those teams were charged the guarantees as well.)"""
+    c = _claimable(league, pid, old)
+    if c is None:
+        return
+    S, week = league.season, C.pay_week(league)
     cur = C._year(c, S)
+    now = cur["bonus"] if cur else 0
+    later = sum(y["bonus"] for y in c["years"] if y["season"] > S) + C.void_bonus(c)
     if cur and week:
         start = c["week"] if c["signed"] == S else 0
-        earned = cur["base"] * max(0, week - start) / C.PAY_WEEKS
-    C.add_charge(league, old_team, S, rest_bonus + earned)
-    new = dict(c)
-    new["years"] = [dict(y, bonus=0) for y in c["years"] if y["season"] >= S]
-    new["void"] = []
-    new["team"] = tid
-    new["signed"] = S
-    new["week"] = week
-    new["kind"] = c["kind"] if c["kind"] != "practice" else "minimum"
-    league.contracts[c["pid"]] = new
+        now += cur["base"] * max(0, week - start) / C.PAY_WEEKS
+    if week or C.after_june1(league):
+        C.add_charge(league, old, S + 1, later)
+    else:
+        now += later
+    C.add_charge(league, old, S, now)
+    league.contracts[pid] = _inherited(league, c, tid)
 
 
 def elevation_pay(league, tid, pids):
