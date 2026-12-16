@@ -827,14 +827,30 @@ def _move_rank(sentence):
     return 9 if sentence.startswith("Elevated") else 8
 
 
-def _article_bits(items, league):
+def _all_article_bits(data, league):
+    """_article_bits of every story. Finished seasons' stories never change (news.freeze_season), so
+    their bits are written once and only the seasons after them are redone each week (Dec 16)."""
+    last = data.get("kept")
+    if last is None:
+        return _article_bits(data["items"], league)
+    memo = league.__dict__.get("_bitter_kept")
+    if memo is None or memo[0] is not league.news_archive:
+        seen, shapes = set(), set()
+        old = _article_bits([x for x in data["items"] if x["season"] <= last], league, seen, shapes)
+        memo = league.__dict__["_bitter_kept"] = (league.news_archive, old, seen, shapes)
+    return memo[1] + _article_bits([x for x in data["items"] if x["season"] > last], league,
+                                   set(memo[2]), set(memo[3]))
+
+
+def _article_bits(items, league, seen=None, shapes=None):
     """Every story as an outlet's bit, in calendar order. A written story leads with
     its first sentence (the headline goes on the article card); a list (rankings,
     an injury report, a team's moves) leads with its headline and its first line.
     No two article bits say the same thing, and the same shape of words isn't
-    used twice in a week."""
+    used twice in a week. seen, shapes: what earlier stories already used (added to)."""
     out = []
-    seen, shapes = set(), set()
+    seen = set() if seen is None else seen
+    shapes = set() if shapes is None else shapes
     teams_re = _teams_re(league)
     for item in sorted(items, key=lambda x: (x["season"], x["cal"], -x["importance"], x["id"])):
         rng = random.Random(f"article-{item['id']}")
@@ -937,8 +953,9 @@ def timeline(league, past_games=None, team_id=None, player_id=None, season=None,
     data = news.build(league, past_games)
     articles = data.get("_articles")
     if articles is None:
-        articles = data["_articles"] = _article_bits(data["items"], league)   # cached with the build
-    bits = [dict(a) for a in articles] + [dict(p) for p in data["posts"]]
+        articles = data["_articles"] = _all_article_bits(data, league)   # cached with the build
+    # (Replies are always from their bit's own season, so one season's bits stand on their own.)
+    bits = [dict(b) for part in (articles, data["posts"]) for b in part if season is None or b["season"] == season]
     by_id = {}
     for b in bits:
         b["cat"] = category(b["role"])
