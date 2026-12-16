@@ -2,8 +2,7 @@
 # "My board": your own ranked list of draft prospects (Dec 16), in a window opened from the
 # Draft page. The rules are in engine/draft_day.py (my_board, board_add, board_move...):
 # whenever your staff picks for you it takes the first player on this list who's still
-# there, and only then goes by its own board. Also used by the startup draft and by the
-# undrafted signings after the draft.
+# there, and only then goes by its own board. The startup draft uses it too.
 
 from html import escape
 

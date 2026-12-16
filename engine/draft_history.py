@@ -28,6 +28,7 @@ BUST_AFTER = 3               # ...and nobody is called a bust before this many
 STEAL_BY = 2.0               # a steal did this much more than expected there (seasons as a starter)...
 STEAL_RATIO = 2.0            # ...and at least this many times as much (or STEAL_STAR more)
 STEAL_STAR = 5.0
+STEAL_FROM = 11              # nobody picked before this is a steal, however good he is (a good pick)
 GOOD_BY = 0.9                # a good pick did this much more
 DOWN_FROM = 1.2              # (a pick expected to do less than this can't disappoint)
 DOWN_SHARE = 0.50            # disappointing: at most this share of what's expected there
@@ -141,12 +142,12 @@ def score(career):
     return career["starts"] + PRO_BOWL * career["pb"] + ALL_PRO * career["ap1"]
 
 
-def verdict(done, should, n):
+def verdict(done, should, n, pick=STEAL_FROM):
     """Steal ... bust: what he's done, what real players picked there had done by now,
     and how many seasons it has been."""
     if n < EARLY:
         return WAIT
-    if done - should >= STEAL_BY and (done >= STEAL_RATIO * should or done - should >= STEAL_STAR):
+    if pick >= STEAL_FROM and done - should >= STEAL_BY and (done >= STEAL_RATIO * should or done - should >= STEAL_STAR):
         return STEAL
     if done - should >= GOOD_BY:
         return GOOD
@@ -198,7 +199,7 @@ def draft_class(league, season):
                     "comp": d["pick"] in comp,
                     "media": d.get("board_rank") or (ex.get("media") or {}).get(str(d["pick"])),
                     "career": c, "score": done, "expected": should, "over": done - should,
-                    "verdict": verdict(done, should, n), "now": words, "now_team": tid})
+                    "verdict": verdict(done, should, n, d["pick"]), "now": words, "now_team": tid})
     out.sort(key=lambda r: r["pick"])
     return out
 

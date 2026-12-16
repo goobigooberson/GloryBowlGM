@@ -9,12 +9,13 @@ from html import escape
 from nicegui import ui
 
 from engine import draft_history as DH
-from engine.positions import POSITION_ORDER
+from engine.teams import ROSTER_TEMPLATE
 from . import popups, theme
 from .state import state
 
 CHIP = {DH.STEAL: ("#1E7A3C", "white"), DH.GOOD: ("#CFE8D3", "#14532D"), DH.FAIR: ("#E7EBE6", "#4F5A63"),
         DH.DOWN: ("#F6D9B8", "#7A4A10"), DH.BUST: ("#A3321F", "white"), DH.WAIT: ("transparent", "#6B747B")}
+POSITION_ORDER = list(ROSTER_TEMPLATE)
 VERDICT_ORDER = [DH.STEAL, DH.GOOD, DH.FAIR, DH.DOWN, DH.BUST, DH.WAIT, ""]
 STARTUP = "startup"
 

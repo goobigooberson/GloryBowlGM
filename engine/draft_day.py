@@ -79,11 +79,6 @@ def drafting(league):
     return has_class(league) and _d(league).get("status") == "drafting"
 
 
-def undrafted_open(league):
-    """The draft is over and you're choosing which undrafted rookies to go after?"""
-    return has_class(league) and _d(league).get("status") == "undrafted"
-
-
 def in_startup(league):
     return _d(league).get("kind") == STARTUP
 
@@ -144,8 +139,6 @@ def still_there(league):
         return lambda pid: pid not in r.taken
     r = room(league)
     left = set(r.available) if r else set(_d(league).get("pool") or ())
-    if undrafted_open(league):
-        left -= set(league.rosters)
     return lambda pid: pid in left
 
 
