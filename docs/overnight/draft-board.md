@@ -42,12 +42,13 @@
   seasons after | real: picks 1-5 96 | 93%, 33-48 64 | 67%, 101-140 21 | 24% (before: 94, 62, 25). Late-round players
   who never start were already too common and 101-140 went from 58 to 63% (real 50); one run each, so it could be
   luck. Draft-day trades 22.9 a draft | 21.1 (before: 22.0). It now scales real numbers to the sim's picks per draft.
-- Verdicts on real draft classes: about 10% steals and 10% busts after 5 seasons. In the sim after 5: 9-11% and
-  9-12%; after 6 (one class): 11% and 15%.
+- Verdicts on real draft classes: about 10% steals and 10% busts after 5 seasons. In the sim after 5: 9-10% and
+  9-13%; after 6 (one class): 11% and 15%.
 - My board: engine test on two fast saves (staff follows it in both drafts, save and reload keep it), run before
   compensatory picks went in. Board, confirm boxes, staff finishing the draft, Draft history, draft order and
   offseason report clicked through in the real game by script: no page or server errors.
 - A save stripped of all the new records played its offseason through (224 picks, no illegal teams).
+- After the last merge: 19 test saves built and the screen script rerun, both clean; `comp_check` ran one merge earlier.
 - NOT run: `screens_check.py`, `trade_check.py`, `news_check.py`, the scoreboard, a real older save.
 
 ## Not done
