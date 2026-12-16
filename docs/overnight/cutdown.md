@@ -34,7 +34,9 @@ teams, most 5), 24 (2023), 27 (2025, 14 teams, most 4).
   player on two lists, every contract matches. AI teams 51-53 (as before).
 - All three steps, the results page, the staff switch and an in-season claim clicked through in the real
   screens: no errors. A preseason save from the old code loads, stops and reaches week 1.
-@MORE@
+- `make_test_saves.py --games fast`: a user team runs straight through a season and offseason (19 saves).
+- After merging `overnight-dec16`: the user paths and click-through again, same results; `screens_check.py` on
+  7 saves (4 at cut-down day), 676 steps, 0 problems.
 
 **PROVISIONAL (Blake's calls).** Claims show your place in line, not odds. Staff finishing adds no claims of its
 own. Staff suggests at most 3 (`STAFF_CLAIMS`). Your own cuts come back to your practice squad first; other
