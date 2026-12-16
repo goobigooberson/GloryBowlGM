@@ -16,7 +16,7 @@ from engine import saves
 from engine import playoffs as po
 from engine import season
 from engine.scale import shown, seen
-from . import error_log, nav, popups, theme
+from . import draft_board, error_log, nav, popups, theme
 from .home_page import build_home_tab, CSS as HOME_CSS
 from .state import (state, FREE_AGENTS, team_starter_ids, mark_changed, save_now, save_copy,
                     close_game, start_next_season, advance_offseason, finish_startup)
@@ -739,10 +739,25 @@ def build_page():
         unsigned_dialog.close()
         await next_phase(True)
 
+    def sure_before_draft(key):
+        """Ask before scouting ends, or before your staff takes over your draft (Dec 16).
+        True if it asked (the box's button carries on)."""
+        if key == "draft" and league.user_team_id is not None:
+            draft_board.confirm("Start the draft?", draft_board.scouting_ends_text(league), "Start the draft",
+                                lambda: next_phase(True), no="Keep scouting")
+            return True
+        if key == "drafting" and draft_day.your_slots(league):
+            draft_board.confirm("Let your staff finish the draft?", draft_board.staff_finishes_text(league),
+                                "Staff finishes the draft", lambda: next_phase(True), no="Back to the draft")
+            return True
+        return False
+
     async def next_phase(confirmed=False):
         from engine import free_agency as FA
         key = season.offseason_phase(league)[0] if season.in_offseason(league) else None
         if sim["busy"] or show_cap_hold():
+            return
+        if not confirmed and sure_before_draft(key):
             return
         if key == "resign" and not confirmed:
             lost = [r for r in FA.expiring_for_you(league) if r["why"]]

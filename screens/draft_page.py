@@ -40,7 +40,7 @@ from engine import season as SEASON
 from engine.draft import ROSTER_SIZE, STARTUP_SNAKE
 from engine.scale import seen     # your staff's evaluation (Oct 24; engine/evaluation.py)
 from engine.teams import ROSTER_TEMPLATE
-from . import popups, theme
+from . import draft_board, popups, theme
 from .state import state, mark_changed
 
 POSITION_ORDER = list(ROSTER_TEMPLATE)
@@ -219,6 +219,9 @@ HEIGHT_FMT = {":format": 'v => Math.floor(v / 12) + "-" + (v % 12)'}
 PROSPECT_COLS = [
     _col("mark", "Mark", "marked", "Your marks. Right-click a row (or click the star) to mark a player for "
                                    "later.", align="center"),
+    _col("mine", "Mine", "mine_rank", "His place on your own board (My board, on the right). Your staff picks from "
+                                      "it first when it picks for you", align="right",
+         **{":format": 'v => v === 999 ? "" : v'}),
     _col("board", "Board", "board", "Your staff's board: where he ranks among the prospects left (talent, "
                                     "position value and age; red flags it knows about)", align="right"),
     _col("media", "Media", "media", "The media's big board (it doesn't know about red flags)", align="right"),
@@ -246,6 +249,9 @@ PROSPECT_COLS = [
 STARTUP_COLS = [
     _col("mark", "Mark", "marked", "Your marks. Right-click a row (or click the star) to mark a player for "
                                    "later.", align="center"),
+    _col("mine", "Mine", "mine_rank", "His place on your own board (My board, on the right). Your staff picks from "
+                                      "it first when it picks for you", align="right",
+         **{":format": 'v => v === 999 ? "" : v'}),
     _col("board", "Board", "board", "Your staff's board for your next pick (talent, position value and "
                                     "your roster's open spots)", align="right"),
     _col("name", "Name", "name", "Click his name (or double-click the row) for his player card"),
@@ -313,6 +319,7 @@ def prospect_rows(league, players, marks=frozenset()):
     board_rank = board_ranks(league)
     media = DD.media_ranks(league)
     cr = DD.combine_ranks(league)
+    mine = {pid: i + 1 for i, pid in enumerate(DD.my_board(league))}
     rows = []
     for p in players:
         now, ceil = S.grade_ranges(league, uid, p, st)
@@ -320,7 +327,8 @@ def prospect_rows(league, players, marks=frozenset()):
         rep_flag = (S.known_flag(league, uid, p) or "").title()
         imp = S.impression(league, uid, p, st)
         row = {
-            "id": p.id, "marked": p.id in marks, "board": board_rank.get(p.id, 999), "media": media.get(p.id, 999),
+            "id": p.id, "marked": p.id in marks, "mine_rank": mine.get(p.id, 999),
+            "board": board_rank.get(p.id, 999), "media": media.get(p.id, 999),
             "pos": p.position, "pos_style": theme.position_style(p.position),
             "pos_sort": POSITION_ORDER.index(p.position) * 1000 + board_rank.get(p.id, 999),
             "name": p.name, "age": round(_draft_age(league, p), 1),
@@ -976,6 +984,42 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
             on_change()
         rail.refresh()
 
+    def board_button(pid):
+        """"Add to my board" / "On my board: 3" on the selected player's card."""
+        mine = DD.my_board(league)
+        on = pid in mine
+
+        def flip():
+            (DD.board_remove if on else DD.board_add)(league, pid)
+            mark_changed()
+            board_changed()
+        ui.button(f"On my board: {mine.index(pid) + 1} (remove)" if on else "Add to my board", on_click=flip) \
+            .props("no-caps dense " + ("unelevated" if on else "outline") + " color=green-10") \
+            .classes("sb w-full mt-1") \
+            .tooltip("Take him off your board" if on else
+                     "Put him at the bottom of your own board. Your staff drafts from it first when it picks for you.")
+
+    def board_changed():
+        """Your own board changed: its column, the right-hand column and the staff's next pick."""
+        t = ctx.get("table")
+        if t is not None:
+            mine = {pid: i + 1 for i, pid in enumerate(DD.my_board(league))}
+            for r in t.rows:
+                r["mine_rank"] = mine.get(r["id"], 999)
+            t.update()
+        rail.refresh()
+        if view["v"] == "Draft room":
+            clock_bar.refresh()
+        elif view["v"] == "Startup draft":
+            startup_bar.refresh()
+
+    def my_board_button():
+        n = len(DD.my_board(league))
+        rb(f"My board ({n})", lambda: draft_board.open_board(
+            lambda: sorted(_marks(league)), board_changed,
+            popups.show_player if DD.in_startup(league) else open_report), "quiet",
+           "Your own ranked list. Your staff picks from it first when it picks for you.")
+
     def drop_rows(pids):
         """Players just drafted: off the board."""
         gone = set(pids)
@@ -1055,6 +1099,8 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
                 ui.button("Unmark" if marked else "Mark ☆", on_click=lambda: toggle_mark(pid)) \
                     .props("no-caps dense outline color=green-10").classes("sb").style("flex:1") \
                     .tooltip("Mark him for later (also: right-click his row)")
+            if pid in {q.id for q in DD.available(league)}:
+                board_button(pid)
 
     def scout(pid, what):
         ok, msg = S.do(league, pid, what, DD.scouting_open(league))
@@ -1140,6 +1186,7 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
                 rb("Begin draft", None, "go", enabled=False)
                 ui.label("The draft starts after free agency wave 4: keep scouting until then (Next in the bar "
                          "plays each wave).").classes("legend")
+            my_board_button()
         ui.html('<div class="rail-card legend" style="font-size:12.5px"><b>How scouting works</b><br>'
                 + "<br>".join(f'<b>{S.STEP_NAMES[k]}</b> ({STEP_COST[k]}): {escape(STEP_HELP[k])}' for k in S.STEPS)
                 + '</div>', sanitize=False)
@@ -1244,7 +1291,8 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
                f"Draft {league.player(pid).name}" if pid in avail else "Click a prospect in the list first",
                enabled=pid in avail)
             rb("Let my staff pick", lambda: staff_picks(), "main",
-               "Your staff takes the best player on your board, with your needs in mind")
+               "Your staff takes the first player left on your own board (My board); if nobody on it is left, the "
+               "best on its own board, with your needs in mind")
             n = len(DD.offers(league))
             rb(f"Trade offers ({n})", lambda: open_trades(), "alt",
                "Teams behind you that want to move up into this pick" if n else
@@ -1261,6 +1309,7 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
             rb("Have staff finish draft", lambda: finish_it(), "quiet",
                "Your staff makes the rest of your picks (no trades) and the draft finishes. Same as Next in the "
                "bar above.", enabled=not busy_now)
+        my_board_button()
         rb("View draft order", lambda: open_order(), "quiet", "Every pick of this draft: who picks, who was taken")
         if slot is not None and not yours:
             rb("Offer trade", lambda: open_trades(), "quiet", "Offer picks for another team's picks",
@@ -1796,10 +1845,12 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
         if room is not None and ctx.get("cr_of") is not room:
             ctx["cr_of"], ctx["cr"] = room, S.combine_ranks(room.pool)
         cr = ctx.get("cr") or {}
+        mine = {pid: i + 1 for i, pid in enumerate(DD.my_board(league))}
         rows = []
         for i, p in enumerate(avail[:300]):
             ovr, pot = seen(league, p), seen(league, p, "potential")
-            row = {"id": p.id, "marked": p.id in marks, "board": i + 1, "pos": p.position,
+            row = {"id": p.id, "marked": p.id in marks, "mine_rank": mine.get(p.id, 999), "board": i + 1,
+                   "pos": p.position,
                    "pos_style": theme.position_style(p.position),
                    "pos_sort": POSITION_ORDER.index(p.position) * 1000 + i, "name": p.name,
                    "age": p.age(_sept1(league)), "exp": p.experience, "height": p.height, "weight": p.weight,
@@ -1855,7 +1906,8 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
             rb("Draft selected player", lambda: startup_draft_him(view["pid"]), "go",
                f"Draft {league.player(pid).name}" if ok else "Click a player in the list first", enabled=ok)
             rb("Let my staff pick", lambda: startup_staff(), "main",
-               "Your staff takes the best player for your roster")
+               "Your staff takes the first player on your own board (My board) you have room for, else the best "
+               "player for your roster")
             speed_control(yours)
         else:
             go_button()
@@ -1863,8 +1915,14 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
             rb("Next pick", lambda: startup_next(), "main", "The team on the clock makes its pick",
                enabled=not running())
         ui.element("div").classes("rsep")
-        rb("Have staff finish draft", lambda: startup_finish(), "quiet",
+        rb("Have staff finish draft", lambda: draft_board.confirm(
+            "Let your staff finish the draft?",
+            "Your staff makes every pick you have left"
+            + (" (your own board first)" if DD.my_board(league) else "")
+            + ", then training camp opens. You can't go back into the draft after that.",
+            "Staff finishes the draft", startup_finish), "quiet",
            "Your staff makes the rest of your picks, then training camp opens", enabled=not running())
+        my_board_button()
         rb("My roster", lambda: open_startup_roster(), "quiet", "Who you've drafted so far, by position")
 
     def startup_selected():
@@ -1894,6 +1952,7 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
                     .props("no-caps dense outline color=green-10").classes("sb").style("flex:1")
                 ui.button("Unmark" if marked else "Mark ☆", on_click=lambda: toggle_mark(pid)) \
                     .props("no-caps dense outline color=green-10").classes("sb").style("flex:1")
+            board_button(pid)
 
     def open_startup_roster():
         def draw():

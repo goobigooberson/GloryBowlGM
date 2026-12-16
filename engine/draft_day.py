@@ -20,6 +20,7 @@
 #
 # Saved in league.draft (plain JSON, a league_info key in the save):
 #   {"kind": "yearly", "season", "status": "scouting" | "drafting", "pool": [pids],
+#    "queue": [pids] your own board, first choice first (below), "marks": [pids] starred,
 #    "notes": the class's hidden draft notes (draft.save_notes), "room": the draft
 #    in progress (draft.DraftRoom.to_dict, without the boards: they're rebuilt the
 #    same way from the league's dice), "stats": the yardsticks the draft started with}
@@ -78,6 +79,11 @@ def drafting(league):
     return has_class(league) and _d(league).get("status") == "drafting"
 
 
+def undrafted_open(league):
+    """The draft is over and you're choosing which undrafted rookies to go after?"""
+    return has_class(league) and _d(league).get("status") == "undrafted"
+
+
 def in_startup(league):
     return _d(league).get("kind") == STARTUP
 
@@ -119,6 +125,106 @@ def stats(league):
         saved = (_d(league).get("stats") or {})
         c["stats"] = {k: tuple(v) for k, v in saved.items()} if saved else D.starter_stats(league)
     return c["stats"]
+
+
+# ---------------------------------------------------------------------------
+# Your own board (Dec 16): the players you want, in your order
+# ---------------------------------------------------------------------------
+# Whenever your staff picks for you (Let my staff pick, staff finishes the draft, Next),
+# it takes the first player on your board who's still there, no questions asked; only when
+# nobody on it is left does it go by its own board. Works in the startup draft too (there
+# a player whose position is already full on your roster is passed over).
+
+def still_there(league):
+    """Is this player still to be had? (a function of his id)"""
+    if in_startup(league):
+        r = startup_room(league)
+        if r is None:
+            return lambda pid: True
+        return lambda pid: pid not in r.taken
+    r = room(league)
+    left = set(r.available) if r else set(_d(league).get("pool") or ())
+    if undrafted_open(league):
+        left -= set(league.rosters)
+    return lambda pid: pid in left
+
+
+def my_board(league):
+    """Your own board: the pids still available, first choice first."""
+    q = _d(league).get("queue") or []
+    if not q:
+        return []
+    there = still_there(league)
+    return [pid for pid in q if there(pid)]
+
+
+def board_add(league, pid, top=False):
+    """Put him on your board (at the bottom, or first)."""
+    d = getattr(league, "draft", None)
+    if not d:
+        return False
+    q = d.setdefault("queue", [])
+    if pid in q:
+        if not top:
+            return False
+        q.remove(pid)
+    q.insert(0 if top else len(q), pid)
+    return True
+
+
+def board_remove(league, pid):
+    q = _d(league).get("queue") or []
+    if pid not in q:
+        return False
+    q.remove(pid)
+    return True
+
+
+def board_move(league, pid, place):
+    """Move him to this place on your board (1 = first), counting only the
+    players still available."""
+    d = getattr(league, "draft", None) or {}
+    left = my_board(league)
+    if pid not in left:
+        return False
+    left.remove(pid)
+    left.insert(max(0, min(len(left), place - 1)), pid)
+    d["queue"] = left
+    return True
+
+
+def board_fill(league, n=10):
+    """Add your staff's top n not on your board yet, in their order (a start to rearrange).
+    Returns how many were added."""
+    have = set(my_board(league))
+    places = staff_places(league)
+    new = [pid for pid in sorted(places, key=places.get) if pid not in have][:n]
+    for pid in new:
+        board_add(league, pid)
+    return len(new)
+
+
+def staff_places(league):
+    """{pid: his place on your staff's board among the players still available}."""
+    if in_startup(league):
+        r = startup_room(league)
+        score = r.scores(_user(league), r.available()) if r else {}
+    else:
+        b = board(league)
+        there = still_there(league)
+        score = {p.id: b.get(p.id, -99) for p in prospects(league) if there(p.id)}
+    return {pid: i + 1 for i, pid in enumerate(sorted(score, key=score.get, reverse=True))}
+
+
+def _from_board(league):
+    """Your first choice who's still there for this pick, or None."""
+    left = my_board(league)
+    if in_startup(league):
+        r = startup_room(league)
+        have = r.have[_user(league)]
+        left = [pid for pid in left if have[league.player(pid).position]
+                < ROSTER_TEMPLATE[league.player(pid).position]]
+    return left[0] if left else None
 
 
 # ---------------------------------------------------------------------------
@@ -280,23 +386,32 @@ def pick(league, pid):
     return True, f"With pick {slot['pick']} (round {slot['round']}), you take {p.position} {p.name}."
 
 
+def _your_pick(league, r):
+    """The pick your staff makes for you: the first player left on your own board, else
+    the best on theirs (with your needs)."""
+    pid = _from_board(league)
+    return r.make_pick(pid) if pid is not None else r.staff_pick()
+
+
 def staff_pick(league):
-    """Your staff makes this pick for you (the best on your board, with your needs)."""
+    """Your staff makes this pick for you: your own board first, then theirs."""
     r = room(league)
     slot = r.on_clock() if r else None
     if slot is None or slot["team"] != _user(league):
         return False, "You're not on the clock."
-    made = r.staff_pick()
+    yours = _from_board(league) is not None
+    made = _your_pick(league, r)
     p = r.prospects[made["pid"]]
     _save(league)
-    return True, f"Your staff takes {p.position} {p.name} with pick {slot['pick']}."
+    return True, (f"Your staff takes {p.position} {p.name} with pick {slot['pick']}"
+                  + (", next on your board." if yours else "."))
 
 
 def sim_rest(league):
     """The rest of the draft, your staff picking for you (no trades for you)."""
     r = room(league)
     while r.run() is not None:
-        r.staff_pick()
+        _your_pick(league, r)
     _save(league)
 
 
@@ -310,7 +425,8 @@ def staff_choice(league):
     slot = next((s for s in r.slots[r.next:] if s["team"] == uid), None)
     if slot is None or not r.available:
         return None, None
-    return r.scores(uid, slot["round"])[0][1], slot
+    mine = _from_board(league)
+    return (mine if mine is not None else r.scores(uid, slot["round"])[0][1]), slot
 
 
 def your_slots(league):
@@ -623,15 +739,23 @@ def startup_pick(league, pid):
     return True, f"Round {slot['round']}, pick {slot['pick']}: you take {p.position} {p.name}."
 
 
+def _startup_your_pick(league, r):
+    """Your staff's startup pick: the first on your own board you have room for, else theirs."""
+    pid = _from_board(league)
+    return r.make_pick(pid) if pid is not None else r.ai_pick()
+
+
 def startup_staff_pick(league):
     r = startup_room(league)
     slot = r.on_clock() if r else None
     if slot is None or slot["team"] != league.user_team_id:
         return False, "You're not on the clock."
-    made = r.ai_pick()
+    yours = _from_board(league) is not None
+    made = _startup_your_pick(league, r)
     p = league.player(made["pid"])
     _startup_save(league)
-    return True, f"Your staff takes {p.position} {p.name} (round {slot['round']})."
+    return True, (f"Your staff takes {p.position} {p.name} (round {slot['round']})"
+                  + (", next on your board." if yours else "."))
 
 
 def startup_step(league):
@@ -669,7 +793,7 @@ def startup_sim_until(league, stop=None, most=None):
 def startup_sim_rest(league):
     r = startup_room(league)
     while r.run() is not None:
-        r.ai_pick()
+        _startup_your_pick(league, r)
     _startup_save(league)
 
 
@@ -678,7 +802,8 @@ def startup_staff_choice(league):
     uid = league.user_team_id
     if r is None or uid is None or r.on_clock() is None:
         return None
-    return r.best(uid).id
+    mine = _from_board(league)
+    return mine if mine is not None else r.best(uid).id
 
 
 def startup_finish(league, rng=None):
