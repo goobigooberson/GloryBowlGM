@@ -24,7 +24,7 @@ crashed on a speed-up cache that can't be saved to a file; they now drop it firs
   `TRACKER_ROWS` 15, `BIG_SHARE` 10% of the cap (TV hosts weigh in), `LESS_MONEY` 3% ("turned down more money").
 
 **Tests.**
-- Same seed, same signings, with and without this change (latest overnight-dec16 vs this branch; fast games, 2 seasons
+- Same seed, same signings, with and without this change (overnight-dec16 vs this branch; fast games, 2 seasons
   and offseasons each): seed 101 with a user team making offers every wave, 30 checkpoints, and seed 202 without one,
   28 checkpoints. All 61 parts of the league identical at each (left out: the news archive and the new notes).
 - `news_check` (real games, 1 season plus its offseason and 6 weeks): all automatic checks passed, 345 contract stories.
@@ -38,6 +38,8 @@ crashed on a speed-up cache that can't be saved to a file; they now drop it firs
 - Save and reload: the notes and the rebuilt news are identical. Saves without the new notes load and play on.
 - `screens_check` on mid-season, wave 2 and after the draft: 276 steps, 0 problems. It doesn't open the results
   window itself. Not run: the scoreboard (no game sim change) and the other realism tools.
+- After the last merge (postgame, owner-goals): repeated the app play-through, save and reload, and the saves without
+  the new notes, all fine. The same-seed, news, Bitter and screens checks above ran before that merge.
 
 **Found, not changed (outside this job).**
 - Your offers never get the small "starting job" credit (`ROLE_K`, 4%) that AI teams' offers get, even when he'd
