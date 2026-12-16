@@ -187,6 +187,11 @@ SUMMER_WAVES = (6, 7)           # ...and in these waves an unsigned starter-cali
 # offer a team that would start him can actually fit (summer_asks; Blake chose both, Oct 23)
 # (Dec 15, tried and dropped: letting every AI team restructure up to 8% of the cap in these waves. It halved the
 # star-priced players left at camp, but teams then restructured far more than real ones and some ended up over the cap.)
+HOLD_OUT = 0.4                  # Dec 15 (Blake: "Yes, hold out"): a star left over in the summer doesn't go below this
+# share of his price; he waits for the season instead (IN_SEASON_ASK). 4 leagues x 3 offseasons, stars a year unsigned
+# at camp / week 1 / season's end, and their ask at camp: no floor 10.0 / 5.3 / 3.0 at 25%; 0.4: 14.2 / 6.6 / 3.2 at 40%;
+# 0.5: 15.8 / 8.3 / 5.2; 0.6: 14.7 / 7.7 / 4.0...
+HOLD_OUT_PRICE = (0.02, 0.05)   # ...fully from the second price (share of the cap), not at all below the first
 # ---- Knobs: players --------------------------------------------------------------------
 WINNER_K = 0.30                 # how much a winning team counts, for a player who most wants to win
 LOYALTY_K = 0.10                # how much a loyal player leans toward his old team (disloyal ones lean away)
@@ -742,13 +747,24 @@ def ask_share(info, wave):
     if wave in SUMMER_WAVES and info.get("summer_ask") is not None:
         # ...unless the summer shows him what's really out there (summer_asks)
         ask = max(info["minimum"], min(ask, info["summer_ask"]))
+    if wave in SUMMER_WAVES:
+        ask = max(ask, hold_out(info))
     return ask
+
+
+def hold_out(info):
+    """The least a star free agent takes in the summer (share of the cap); 0 for
+    everyone else. Below it he waits for the season (Blake, Dec 15)."""
+    if not starter_level(info):
+        return 0.0
+    lo, hi = HOLD_OUT_PRICE
+    return info["price"] * HOLD_OUT * max(0.0, min(1.0, (info["price"] - lo) / (hi - lo)))
 
 
 def summer_asks(league):
     """Oct 23 (Blake: leftover players' prices drop to fit): as the summer's waves
     open, each unsigned starter-caliber free agent lowers his ask to the best offer
-    a team that would start him could actually make: what it can fit under its cap
+    a team that would start him could actually make (a star never below hold_out): what it can fit under its cap
     (after its reserve, restructures, and releasing a worse veteran at his position:
     _room_cut), within its GM's budget for other teams' players. If no team could
     fit him at all he waits. Saved in league.fa['summer_ask'] {pid: share}; the

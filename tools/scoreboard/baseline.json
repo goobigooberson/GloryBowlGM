@@ -1,7 +1,7 @@
 {
  "fa.room_w1_most": {
-  "mean": 0.2736923888736465,
-  "se": 0.019469214309390213,
+  "mean": 0.2770408634993775,
+  "se": 0.01835744206892387,
   "n": 12,
   "real": 0.26405030714995453,
   "label": "cap room after FA's first wave: most",
@@ -10,8 +10,8 @@
   "real_hi": null
  },
  "fa.room_w1_5th": {
-  "mean": 0.15332010502220378,
-  "se": 0.013332267858855112,
+  "mean": 0.15973285152920697,
+  "se": 0.012824063751587511,
   "n": 12,
   "real": 0.16307555219785963,
   "label": "cap room after the first wave: 5th most",
@@ -20,8 +20,8 @@
   "real_hi": null
  },
  "fa.room_w1_median": {
-  "mean": 0.07482506139821396,
-  "se": 0.004455314588361342,
+  "mean": 0.07189725700163262,
+  "se": 0.004018013739926323,
   "n": 12,
   "real": 0.07968529107726594,
   "label": "cap room after the first wave: median team",
@@ -30,8 +30,8 @@
   "real_hi": null
  },
  "fa.room_w1_24th": {
-  "mean": 0.03853097938444873,
-  "se": 0.0038800287543580884,
+  "mean": 0.0375028760659571,
+  "se": 0.0022765370752314213,
   "n": 12,
   "real": 0.036565838140727835,
   "label": "cap room after the first wave: 24th",
@@ -40,8 +40,8 @@
   "real_hi": null
  },
  "fa.teams_under_2pct_w1": {
-  "mean": 6.166666666666667,
-  "se": 0.6134024993938534,
+  "mean": 5.833333333333333,
+  "se": 0.38599209705627263,
   "n": 12,
   "real": 5.75,
   "label": "teams under 2% of the cap after the first wave",
@@ -50,8 +50,8 @@
   "real_hi": null
  },
  "fa.room_open_median": {
-  "mean": 0.13053566937768027,
-  "se": 0.008528808510859706,
+  "mean": 0.13272308182862363,
+  "se": 0.005788434127916983,
   "n": 12,
   "real": null,
   "label": "cap room when FA opens: median team",
@@ -60,8 +60,8 @@
   "real_hi": null
  },
  "fa.room_open_24th": {
-  "mean": 0.06748235728839981,
-  "se": 0.007028818261915293,
+  "mean": 0.06966287151836222,
+  "se": 0.007597120833722829,
   "n": 12,
   "real": 0.02662490211433046,
   "label": "cap room when FA opens: 24th",
@@ -70,8 +70,8 @@
   "real_hi": null
  },
  "fa.teams_under_2pct_open": {
-  "mean": 4.333333333333333,
-  "se": 0.6071959063489055,
+  "mean": 3.6666666666666665,
+  "se": 0.3956837835515332,
   "n": 12,
   "real": 8,
   "label": "teams under 2% of the cap when FA opens",
@@ -80,8 +80,8 @@
   "real_hi": null
  },
  "fa.voided": {
-  "mean": 27.333333333333332,
-  "se": 4.394096130955809,
+  "mean": 26.833333333333332,
+  "se": 4.577337676206575,
   "n": 12,
   "real": 73,
   "label": "deals that void as the league year turns",
@@ -91,7 +91,7 @@
  },
  "fa.voided_teams": {
   "mean": 14.083333333333334,
-  "se": 2.016816924029176,
+  "se": 1.9206151687057524,
   "n": 12,
   "real": 23,
   "label": "teams with a deal voiding",
@@ -100,8 +100,8 @@
   "real_hi": null
  },
  "fa.void_dead_mean": {
-  "mean": 0.01614768545248052,
-  "se": 0.0036306747761898996,
+  "mean": 0.016437328587281932,
+  "se": 0.003290620465661864,
   "n": 12,
   "real": 0.04,
   "label": "void-year dead money (average team)",
@@ -110,8 +110,8 @@
   "real_hi": null
  },
  "fa.void_dead_max": {
-  "mean": 0.11242283559583281,
-  "se": 0.02259431281914252,
+  "mean": 0.12515246872389288,
+  "se": 0.022676643075733846,
   "n": 12,
   "real": 0.22,
   "label": "void-year dead money: the most of any team",
@@ -120,8 +120,8 @@
   "real_hi": null
  },
  "fa.void_dead_10": {
-  "mean": 1.1666666666666667,
-  "se": 0.4051436956703314,
+  "mean": 1.3333333333333333,
+  "se": 0.3553345272593508,
   "n": 12,
   "real": 3.5,
   "label": "teams with 10%+ of the cap in void-year dead money",
@@ -130,8 +130,8 @@
   "real_hi": null
  },
  "fa.open2_streak_max": {
-  "mean": 1.75,
-  "se": 0.2175970699446223,
+  "mean": 1.3333333333333333,
+  "se": 0.1421338109037403,
   "n": 12,
   "real": null,
   "label": "longest run of league years a team opens FA under 2% of the cap",
@@ -140,8 +140,8 @@
   "real_hi": null
  },
  "fa.same_all": {
-  "mean": 0.5042470795303812,
-  "se": 0.008605053977984695,
+  "mean": 0.4988318415153118,
+  "se": 0.008819090406520992,
   "n": 12,
   "real": 0.604,
   "label": "last season's players on the same team at week 1",
@@ -150,8 +150,8 @@
   "real_hi": null
  },
  "fa.new_all": {
-  "mean": 0.3053267682117396,
-  "se": 0.004077162931813229,
+  "mean": 0.30846178755583203,
+  "se": 0.004744022285138838,
   "n": 12,
   "real": 0.205,
   "label": "...on a new team",
@@ -160,8 +160,8 @@
   "real_hi": null
  },
  "fa.gone_all": {
-  "mean": 0.1904261522578792,
-  "se": 0.005886766329473286,
+  "mean": 0.19270637092885623,
+  "se": 0.005662724331181276,
   "n": 12,
   "real": 0.19,
   "label": "...out of the league",
@@ -170,8 +170,8 @@
   "real_hi": null
  },
  "fa.gone_0_2": {
-  "mean": 0.12205083308628954,
-  "se": 0.003798563883562062,
+  "mean": 0.12526436514544773,
+  "se": 0.0045216654004886095,
   "n": 12,
   "real": 0.135,
   "label": "out of the league: 0-2 seasons",
@@ -180,8 +180,8 @@
   "real_hi": null
  },
  "fa.gone_3_4": {
-  "mean": 0.21070863696749917,
-  "se": 0.012722555020477,
+  "mean": 0.20440280312133244,
+  "se": 0.009184778730115997,
   "n": 12,
   "real": 0.18,
   "label": "out of the league: 3-4 seasons",
@@ -190,8 +190,8 @@
   "real_hi": null
  },
  "fa.gone_5_7": {
-  "mean": 0.22327016531594773,
-  "se": 0.00806132214302544,
+  "mean": 0.23505445380843082,
+  "se": 0.010517101367262695,
   "n": 12,
   "real": 0.231,
   "label": "out of the league: 5-7 seasons",
@@ -200,8 +200,8 @@
   "real_hi": null
  },
  "fa.gone_8p": {
-  "mean": 0.32666070841349704,
-  "se": 0.006634382397370305,
+  "mean": 0.3321593213246033,
+  "se": 0.008660600719007185,
   "n": 12,
   "real": 0.365,
   "label": "out of the league: 8+ seasons",
@@ -220,8 +220,8 @@
   "real_hi": null
  },
  "fa.market_deals": {
-  "mean": 270.0833333333333,
-  "se": 10.800854577113777,
+  "mean": 262.25,
+  "se": 8.555633444483444,
   "n": 12,
   "real": 299.90000000000003,
   "label": "market deals (1%+ of the cap) a league year",
@@ -230,8 +230,8 @@
   "real_hi": null
  },
  "fa.market_new_team": {
-  "mean": 100.08333333333333,
-  "se": 4.530132002447165,
+  "mean": 92.33333333333333,
+  "se": 2.837341193882937,
   "n": 12,
   "real": 147.8,
   "label": "market deals with a new team",
@@ -240,8 +240,8 @@
   "real_hi": null
  },
  "fa.market_resigned": {
-  "mean": 125.33333333333333,
-  "se": 5.560048688108892,
+  "mean": 124.83333333333333,
+  "se": 3.7230513172814463,
   "n": 12,
   "real": 101.8,
   "label": "market re-signings",
@@ -250,8 +250,8 @@
   "real_hi": null
  },
  "fa.market_extensions": {
-  "mean": 44.666666666666664,
-  "se": 4.234299579540037,
+  "mean": 45.083333333333336,
+  "se": 4.7870695998215185,
   "n": 12,
   "real": 50.3,
   "label": "market extensions",
@@ -260,8 +260,8 @@
   "real_hi": null
  },
  "fa.fair_good_fa_signings": {
-  "mean": 83.5,
-  "se": 3.3495816111414527,
+  "mean": 80.58333333333333,
+  "se": 3.290155963267739,
   "n": 12,
   "real": 75.6,
   "label": "good free agents changing teams (fair-price check)",
@@ -270,8 +270,8 @@
   "real_hi": null
  },
  "fa.fair_under_60pct": {
-  "mean": 0.4701602723317455,
-  "se": 0.017286134426601183,
+  "mean": 0.47482494035123024,
+  "se": 0.0158843856080937,
   "n": 12,
   "real": 0.3456,
   "label": "...signing under 60% of market value",
@@ -280,8 +280,8 @@
   "real_hi": null
  },
  "fa.fair_under_40pct": {
-  "mean": 0.330750049426065,
-  "se": 0.01708336009996751,
+  "mean": 0.3299966573020943,
+  "se": 0.013918774713999526,
   "n": 12,
   "real": 0.2206,
   "label": "...under 40%",
@@ -290,8 +290,8 @@
   "real_hi": null
  },
  "fa.fair_minimum": {
-  "mean": 0.29678505382844184,
-  "se": 0.017826692198436245,
+  "mean": 0.2865444847476337,
+  "se": 0.017280028172070916,
   "n": 12,
   "real": 0.225,
   "label": "...at about the minimum",
@@ -300,8 +300,8 @@
   "real_hi": null
  },
  "fa.camp_unsigned_good": {
-  "mean": 56.333333333333336,
-  "se": 5.676017240739471,
+  "mean": 59.083333333333336,
+  "se": 3.4077859455231416,
   "n": 12,
   "real": null,
   "label": "good players 30 or younger unsigned at camp",
@@ -310,8 +310,8 @@
   "real_hi": null
  },
  "fa.camp_unsigned_stars": {
-  "mean": 10.416666666666666,
-  "se": 1.6987443372186186,
+  "mean": 13.416666666666666,
+  "se": 2.076047867337058,
   "n": 12,
   "real": 0.0,
   "label": "star-priced players unsigned at camp (your bargain window)",
@@ -320,8 +320,8 @@
   "real_hi": null
  },
  "fa.tags": {
-  "mean": 12.833333333333334,
-  "se": 0.9114867419815172,
+  "mean": 12.416666666666666,
+  "se": 0.980555913239984,
   "n": 12,
   "real": 10.0,
   "label": "franchise tags",
@@ -330,8 +330,8 @@
   "real_hi": null
  },
  "fa.cap_cuts": {
-  "mean": 37.416666666666664,
-  "se": 2.2342320670183144,
+  "mean": 39.083333333333336,
+  "se": 2.3272377088590144,
   "n": 12,
   "real": null,
   "label": "cap cuts",
@@ -340,8 +340,8 @@
   "real_hi": null
  },
  "fa.extensions": {
-  "mean": 44.666666666666664,
-  "se": 4.234299579540037,
+  "mean": 45.083333333333336,
+  "se": 4.7870695998215185,
   "n": 12,
   "real": null,
   "label": "extensions",
@@ -350,8 +350,8 @@
   "real_hi": null
  },
  "fa.wk1_cap_used": {
-  "mean": 0.9744963581698284,
-  "se": 0.0025950167197943174,
+  "mean": 0.9753163020978264,
+  "se": 0.0031767986943255977,
   "n": 12,
   "real": null,
   "label": "cap used at week 1 (average team)",
@@ -360,8 +360,8 @@
   "real_hi": null
  },
  "fa.wk1_dead": {
-  "mean": 0.11648114277249973,
-  "se": 0.008806990083531684,
+  "mean": 0.12042071889413469,
+  "se": 0.009571139998008116,
   "n": 12,
   "real": null,
   "label": "dead money at week 1",
@@ -370,8 +370,8 @@
   "real_hi": null
  },
  "fa.in_season_deals": {
-  "mean": 1376.4166666666667,
-  "se": 55.26005438932459,
+  "mean": 1370.6666666666667,
+  "se": 61.53421483987259,
   "n": 12,
   "real": null,
   "label": "deals signed during a season",
@@ -390,8 +390,8 @@
   "real_hi": null
  },
  "fa.short_53": {
-  "mean": 0.027922453703703703,
-  "se": 0.0038255275472868044,
+  "mean": 0.02806712962962963,
+  "se": 0.004137372765289432,
   "n": 12,
   "real": 0.046,
   "label": "AI team-weeks with fewer than 53 on the roster",
@@ -400,8 +400,8 @@
   "real_hi": null
  },
  "fa.short_51": {
-  "mean": 0.002170138888888889,
-  "se": 0.0006091401608222544,
+  "mean": 0.005353009259259259,
+  "se": 0.0023648288827481418,
   "n": 12,
   "real": 0.005,
   "label": "...51 or fewer",
@@ -410,8 +410,8 @@
   "real_hi": null
  },
  "fa.short_50": {
-  "mean": 0.00043402777777777775,
-  "se": 0.0003115193413911777,
+  "mean": 0.001736111111111111,
+  "se": 0.001736111111111111,
   "n": 12,
   "real": 0.0,
   "label": "...50 or fewer",
@@ -420,8 +420,8 @@
   "real_hi": null
  },
  "fa.ps_size": {
-  "mean": 15.97337962962963,
-  "se": 0.006053171332111346,
+  "mean": 15.942997685185185,
+  "se": 0.028360104858519104,
   "n": 12,
   "real": null,
   "label": "AI practice squad size, regular season (average)",
@@ -430,8 +430,8 @@
   "real_hi": null
  },
  "fa.dead_end_mean": {
-  "mean": 0.16065057864700283,
-  "se": 0.010588098581658588,
+  "mean": 0.15886535941773416,
+  "se": 0.010296579386601456,
   "n": 9,
   "real": 0.1757,
   "label": "dead money over the league year (average team, at season's end)",
@@ -440,8 +440,8 @@
   "real_hi": null
  },
  "fa.dead_end_p90": {
-  "mean": 0.24647690256493648,
-  "se": 0.016296268552723592,
+  "mean": 0.24372980684644738,
+  "se": 0.018670578044495803,
   "n": 9,
   "real": 0.2922,
   "label": "...the 90th percentile team",
@@ -450,8 +450,8 @@
   "real_hi": null
  },
  "fa.dead_end_20": {
-  "mean": 8,
-  "se": 1.4337208778404378,
+  "mean": 8.222222222222221,
+  "se": 1.5525765124980133,
   "n": 9,
   "real": 12.5,
   "label": "teams with 20%+ of the cap in dead money",
@@ -460,8 +460,8 @@
   "real_hi": null
  },
  "fa.dead20_streak_max": {
-  "mean": 1.6666666666666667,
-  "se": 0.23570226039551587,
+  "mean": 1.7777777777777777,
+  "se": 0.2222222222222222,
   "n": 9,
   "real": null,
   "label": "longest run of seasons a team ends with 20%+ dead money",
@@ -470,8 +470,8 @@
   "real_hi": null
  },
  "fa.restr_none": {
-  "mean": 0.2534722222222222,
-  "se": 0.044023341434395714,
+  "mean": 0.24305555555555555,
+  "se": 0.04443223573635322,
   "n": 9,
   "real": 0.45,
   "label": "team-years with no restructure",
@@ -480,8 +480,8 @@
   "real_hi": null
  },
  "fa.restr_mid": {
-  "mean": 0.11805555555555555,
-  "se": 0.020021810060192356,
+  "mean": 0.1111111111111111,
+  "se": 0.015721154753710793,
   "n": 9,
   "real": 0.17,
   "label": "team-years restructuring 3.6-8.2% of the cap",
@@ -491,7 +491,7 @@
  },
  "fa.restr_big": {
   "mean": 0.3645833333333333,
-  "se": 0.037917239006669365,
+  "se": 0.03415332564740625,
   "n": 9,
   "real": 0.2,
   "label": "team-years restructuring 8.2%+ of the cap",
@@ -500,8 +500,8 @@
   "real_hi": null
  },
  "fa.restr_mean": {
-  "mean": 0.07851367894276177,
-  "se": 0.009158007367081259,
+  "mean": 0.07807781661419874,
+  "se": 0.006605388288403159,
   "n": 9,
   "real": null,
   "label": "salary restructured a team-year (share of the cap)",
@@ -510,8 +510,8 @@
   "real_hi": null
  },
  "fa.restr_allin": {
-  "mean": 0.16634931023268257,
-  "se": 0.017957022334067277,
+  "mean": 0.1672520284908777,
+  "se": 0.01675026000426094,
   "n": 9,
   "real": null,
   "label": "...all-in teams",
@@ -520,8 +520,8 @@
   "real_hi": null
  },
  "fa.restr_rebuild": {
-  "mean": 0.020368150436343355,
-  "se": 0.008095049607577872,
+  "mean": 0.015558125400287953,
+  "se": 0.005305183475956867,
   "n": 9,
   "real": null,
   "label": "...rebuilding teams",
@@ -530,8 +530,8 @@
   "real_hi": null
  },
  "fa.restr_void_years": {
-  "mean": 62.888888888888886,
-  "se": 7.73061095121287,
+  "mean": 61.77777777777778,
+  "se": 7.689779974055352,
   "n": 9,
   "real": null,
   "label": "void years added by restructures a league year",
@@ -540,8 +540,8 @@
   "real_hi": null
  },
  "fa.void_deals_open": {
-  "mean": 135.55555555555554,
-  "se": 6.538584435468665,
+  "mean": 133,
+  "se": 7.457285773732365,
   "n": 9,
   "real": null,
   "label": "deals carrying void years at season's end",
@@ -3860,8 +3860,8 @@
   "real_hi": null
  },
  "rookies.r1.rookie_regular": {
-  "mean": 0.58203125,
-  "se": 0.023943569143889436,
+  "mean": 0.58984375,
+  "se": 0.01740677897375248,
   "n": 8,
   "real": 0.6097560975609756,
   "label": "round 1: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3870,8 +3870,8 @@
   "real_hi": null
  },
  "rookies.r1.started_as_rookie": {
-  "mean": 0.640053650184973,
-  "se": 0.022631264416016136,
+  "mean": 0.6471045197740113,
+  "se": 0.020265005939876988,
   "n": 8,
   "real": 0.6628787878787878,
   "label": "round 1: eventual regulars (years 1-5) who already were as rookies",
@@ -3880,8 +3880,8 @@
   "real_hi": null
  },
  "rookies.r1.ever": {
-  "mean": 0.908203125,
-  "se": 0.010824310681512735,
+  "mean": 0.912109375,
+  "se": 0.00831922517626985,
   "n": 8,
   "real": 0.9198606271777003,
   "label": "round 1: drafted players who are regulars in years 1-5",
@@ -3890,8 +3890,8 @@
   "real_hi": null
  },
  "rookies.r2.rookie_regular": {
-  "mean": 0.41015625,
-  "se": 0.024305001942391255,
+  "mean": 0.392578125,
+  "se": 0.02138267324547536,
   "n": 8,
   "real": 0.4245614035087719,
   "label": "round 2: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3900,8 +3900,8 @@
   "real_hi": null
  },
  "rookies.r2.started_as_rookie": {
-  "mean": 0.5370699596728323,
-  "se": 0.025739686801824247,
+  "mean": 0.5246964952970228,
+  "se": 0.02656347697155218,
   "n": 8,
   "real": 0.568075117370892,
   "label": "round 2: eventual regulars (years 1-5) who already were as rookies",
@@ -3910,8 +3910,8 @@
   "real_hi": null
  },
  "rookies.r2.ever": {
-  "mean": 0.76171875,
-  "se": 0.018616994774120845,
+  "mean": 0.748046875,
+  "se": 0.01398711814675701,
   "n": 8,
   "real": 0.7473684210526316,
   "label": "round 2: drafted players who are regulars in years 1-5",
@@ -3920,8 +3920,8 @@
   "real_hi": null
  },
  "rookies.r3.rookie_regular": {
-  "mean": 0.23046875,
-  "se": 0.020404581806676585,
+  "mean": 0.26171875,
+  "se": 0.01740677897375248,
   "n": 8,
   "real": 0.21407624633431085,
   "label": "round 3: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3930,8 +3930,8 @@
   "real_hi": null
  },
  "rookies.r3.started_as_rookie": {
-  "mean": 0.4147849957060483,
-  "se": 0.03915356355096344,
+  "mean": 0.42363763438458557,
+  "se": 0.02137015463509994,
   "n": 8,
   "real": 0.36683417085427134,
   "label": "round 3: eventual regulars (years 1-5) who already were as rookies",
@@ -3940,8 +3940,8 @@
   "real_hi": null
  },
  "rookies.r3.ever": {
-  "mean": 0.55859375,
-  "se": 0.02124203829316326,
+  "mean": 0.615234375,
+  "se": 0.01818759875862976,
   "n": 8,
   "real": 0.5835777126099707,
   "label": "round 3: drafted players who are regulars in years 1-5",
@@ -3950,8 +3950,8 @@
   "real_hi": null
  },
  "rookies.r4-5.rookie_regular": {
-  "mean": 0.106939025199975,
-  "se": 0.007474021361632453,
+  "mean": 0.09638297165979252,
+  "se": 0.007720984905620998,
   "n": 8,
   "real": 0.09559939301972686,
   "label": "round 4-5: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3960,8 +3960,8 @@
   "real_hi": null
  },
  "rookies.r4-5.started_as_rookie": {
-  "mean": 0.2958448208949072,
-  "se": 0.026213691816498495,
+  "mean": 0.27030521002867547,
+  "se": 0.019070306186342464,
   "n": 8,
   "real": 0.2423076923076923,
   "label": "round 4-5: eventual regulars (years 1-5) who already were as rookies",
@@ -3970,8 +3970,8 @@
   "real_hi": null
  },
  "rookies.r4-5.ever": {
-  "mean": 0.36901490829271344,
-  "se": 0.019590804234741372,
+  "mean": 0.35792620648981377,
+  "se": 0.020260825875770553,
   "n": 8,
   "real": 0.3945371775417299,
   "label": "round 4-5: drafted players who are regulars in years 1-5",
@@ -3980,8 +3980,8 @@
   "real_hi": null
  },
  "rookies.r6-7.rookie_regular": {
-  "mean": 0.03907224484566636,
-  "se": 0.006331207697897541,
+  "mean": 0.04305758041740184,
+  "se": 0.008498443016134541,
   "n": 8,
   "real": 0.03508771929824561,
   "label": "round 6-7: drafted rookies who are regulars (half the snaps) as rookies",
@@ -3990,8 +3990,8 @@
   "real_hi": null
  },
  "rookies.r6-7.started_as_rookie": {
-  "mean": 0.1710019841269841,
-  "se": 0.02001060921449036,
+  "mean": 0.18745940429842683,
+  "se": 0.03621372128369512,
   "n": 8,
   "real": 0.20512820512820512,
   "label": "round 6-7: eventual regulars (years 1-5) who already were as rookies",
@@ -4000,8 +4000,8 @@
   "real_hi": null
  },
  "rookies.r6-7.ever": {
-  "mean": 0.22406407647721016,
-  "se": 0.011608651424736764,
+  "mean": 0.22201171030956648,
+  "se": 0.01402121784748098,
   "n": 8,
   "real": 0.17105263157894737,
   "label": "round 6-7: drafted players who are regulars in years 1-5",
@@ -4010,8 +4010,8 @@
   "real_hi": null
  },
  "rookies.devl_70plus": {
-  "mean": 0.10035342261904762,
-  "se": 0.004888029434856984,
+  "mean": 0.10509672619047619,
+  "se": 0.0020071069941307064,
   "n": 8,
   "real": null,
   "label": "draft board: drafted players shown 70%+ developed",
@@ -4020,8 +4020,8 @@
   "real_hi": null
  },
  "rookies.devl_80plus": {
-  "mean": 0.05264136904761905,
-  "se": 0.0019266893130659242,
+  "mean": 0.057291666666666664,
+  "se": 0.0014814370604556068,
   "n": 8,
   "real": null,
   "label": "draft board: ...80%+ developed",
@@ -4050,8 +4050,8 @@
   "real_hi": null
  },
  "speed.sec_per_week_real_games": {
-  "mean": 1.1700367647058822,
-  "se": 0.057968204239449574,
+  "mean": 1.1691176470588236,
+  "se": 0.05954701424998405,
   "n": 17,
   "real": null,
   "label": "seconds per regular-season week (real games, one league)",
@@ -4060,8 +4060,8 @@
   "real_hi": null
  },
  "speed.sec_per_fa_wave": {
-  "mean": 0.8392857142857143,
-  "se": 0.11829655190315934,
+  "mean": 0.8348214285714286,
+  "se": 0.1179591234471576,
   "n": 7,
   "real": null,
   "label": "seconds per free agency Next click",
@@ -4070,7 +4070,7 @@
   "real_hi": null
  },
  "speed.sec_offseason_total": {
-  "mean": 13.125,
+  "mean": 13.078125,
   "se": 0.0,
   "n": 1,
   "real": null,
@@ -4090,7 +4090,7 @@
   "real_hi": null
  },
  "speed.sec_draft_phase": {
-  "mean": 1.109375,
+  "mean": 1.125,
   "se": 0.0,
   "n": 1,
   "real": null,
@@ -4100,7 +4100,7 @@
   "real_hi": null
  },
  "speed.sec_camp_phase": {
-  "mean": 2.5,
+  "mean": 2.46875,
   "se": 0.0,
   "n": 1,
   "real": null,
@@ -4110,7 +4110,7 @@
   "real_hi": null
  },
  "_meta": {
-  "when": "2026-12-15 19:38",
+  "when": "2026-12-15 20:51",
   "suites": [
    "fa",
    "sim",
@@ -4119,7 +4119,7 @@
    "integration",
    "speed"
   ],
-  "seconds": 399.96511244773865,
+  "seconds": 395.675918340683,
   "set": []
  }
 }

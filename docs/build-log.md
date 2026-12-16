@@ -1511,3 +1511,11 @@ Blake: "Yes, fix-up pass". Each reported problem was confirmed first (code, then
 **PROVISIONAL for Blake:** fame numbers (`FAME_*`), guarantee weights (`GTD_SHORT` 0.6, `OPTION_YEAR` 0.015), draft-room margins, new players waiting behind your starter, club-seat cap. **Question:** should a star free agent refuse to go below a set share of his price in summer and wait for the season instead? (His Oct 23 choice was that prices drop to fit.)
 
 **Not done:** franchise single-game records keep only 25 a stat; trainer and strength coach still have no effect.
+
+## Dec 15 - Star free agents hold out in the summer
+
+- **Decision (Blake, "Yes, hold out"):** a star left over in the summer has a minimum price. This narrows his Oct 23 choice (leftover prices drop to whatever a team can fit): it still holds for everyone else.
+- **Built:** `free_agency.hold_out`, `HOLD_OUT` 0.4 (share of his price), fading in between 2% and 5% of the cap (`HOLD_OUT_PRICE`). Applies to you and to AI teams.
+- **Why 0.4** (4 leagues x 3 offseasons; stars a year unsigned at camp / week 1 / season's end): no floor 10.0 / 5.3 / 3.0, asking 25% of their price at camp; 0.4: 14.2 / 6.6 / 3.2; 0.5: 15.8 / 8.3 / 5.2; 0.6: 14.7 / 7.7 / 4.0. 0.4 is the highest that doesn't leave more stars out of work all year.
+- **Checks:** scoreboard: 0 changes beyond noise, must-be-zero fine, new baseline; screens check on the 4 offseason and camp saves, 0 problems.
+- **Known gap:** more stars are still unsigned at camp than in the real NFL (real: about none), and 40% is still a discount. The root cause is AI teams having no cap room by summer.

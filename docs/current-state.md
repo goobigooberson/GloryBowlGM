@@ -52,6 +52,7 @@ Read this, then search `docs/build-log.md` for your topic (section 6). Where the
 - Owner can fire you: off by default; AI GMs hired and fired; GMs' "Known for" shown (Oct 23).
 - Pro Bowl is a tackle game, its injuries never carry over; official awards exist (Oct 23).
 - Bitter: ~80 bits a week, current snark, accounts remember (Oct 24); finished seasons' news frozen (Oct 22).
+- Star free agents hold out for a minimum price in summer (Dec 15); other leftovers' prices still drop to fit (Oct 23).
 - Cap: TV-deal eras, "mostly market, some buzz"; AI cap room matches the real NFL (Oct 24). Void-year rules approved (Oct 26).
 - Play calling: one "Take over play calling" box, toggle any time, coordinator picks personnel, no play clock, "They're keying on" kept (Oct 25-26).
 - Contracts and Roster keep side panels (Oct 22). Captains voted by players; leadership generated the same at every position (Oct 20). `league.ORG_STRENGTH` stays 0.0.
@@ -75,7 +76,7 @@ Read this, then search `docs/build-log.md` for your topic (section 6). Where the
 ## 5. Open threads, roughly by importance
 
 1. Blake's open questions: coordinators' pass lean following team quality (fixes the pass-happy end and tempo spread)? Tune punt returns? How Developed % feels?
-   Should star free agents hold a minimum price in summer? (~11 a year reach camp asking 1-3% of the cap, because teams that want them have no room; more AI restructuring was tried Dec 15 and broke cap legality.)
+   Stars unsigned at camp: they hold out for 40% of their price since Dec 15 (`HOLD_OUT`), but ~13 a year still reach camp (real: ~0) because AI teams have no cap room by summer.
 2. Free agency mid-market shortfall and near-broke teams not being winners.
 3. Contract money pacing (cash spread, rookie bonuses), which also skews finances.
 4. Sim: red-zone rebalance, 10+ TFL seasons, return tables, defensive blowout rest and DB rotation.
