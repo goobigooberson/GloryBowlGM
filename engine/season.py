@@ -19,6 +19,7 @@
 import random
 
 from . import injuries
+from . import medical
 from . import transactions
 from .injury_report import InjuryReport
 from . import playoffs as po
@@ -64,6 +65,7 @@ def start_season(league, rng=None, carryover=None):
     league.recovering = {}
     league.season_injuries = {}
     league.long_injuries = {}
+    league.games_missed = {}
     league.boxes = {}
     league.settings.setdefault("first_season", league.season)
     if "salt" not in league.settings:
@@ -435,6 +437,8 @@ def record_game(league, g, game):
         # Every injury, kept for good: the player's injury history (player report, player card).
         league.injury_history.append({"pid": pid, "season": league.season, "game": label, "team": team,
                                       "kind": kind, "weeks": weeks, "how": how})
+    if not is_preseason_game(g):
+        medical.note_game(league, ids, cal)          # games missed this season (Medical page)
     rep = report(league)
     rep.on_injury = log_injury
     for pid, kind, weeks_out in rep.after_game(ids, cal, played_ids, game.injuries()):
@@ -475,7 +479,8 @@ def report(league):
     replayed or reloaded)."""
     return InjuryReport(league.injuries, league.recovering,
                         lambda cal, pid, what: random.Random(
-                            f"{what}-{league.settings.get('salt', '')}-{league.season}-{cal}-{pid}"))
+                            f"{what}-{league.settings.get('salt', '')}-{league.season}-{cal}-{pid}"),
+                        care=medical.care(league))
 
 
 def injury_status(league, pid):

@@ -126,6 +126,8 @@ class League:
     offseason: dict = None                           # where the offseason is (offseason.py), None in-season
     long_injuries: dict = field(default_factory=dict)  # player id -> {kind, week, team}: season-ending
                                                        # injuries this season (next season's carryover)
+    games_missed: dict = None                          # team -> {player id: games missed hurt this season}
+                                                       # (medical.py; None = a save from before it was counted)
     draft: dict = None                               # this year's draft class and draft in progress, or a
                                                      # startup draft (draft_day.py); None when there's none
     news_archive: dict = None                        # finished seasons' news, kept as it was (news.py)

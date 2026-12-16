@@ -8,6 +8,7 @@ import random
 from collections import defaultdict
 
 from .. import depth
+from .. import medical
 from .. import positions as pos
 from .. import roster_rules
 from . import tuning as T
@@ -151,6 +152,7 @@ class GameTeam:
                             self._second_string.add(pid)
         self.injured = {}            # pid -> plays until he can return (None = done for the day)
         self.injuries = []           # (pid, weeks_out, description) for the season loop
+        self.muscle = medical.care(league).muscle(team_id)      # strength coach: muscle injuries (1.0 = average)
         self.fatigue = defaultdict(float)
         self.carries = defaultdict(int)   # this game, for the backfield workload
         self.form = {}

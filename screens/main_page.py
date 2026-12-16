@@ -36,6 +36,7 @@ from .news_page import build_news_tab
 from .awards_page import build_awards_tab
 from .history_page import build_history_tab, build_records_tab, build_hof_tab
 from .finances_page import build_finances_tab, build_league_finances_tab
+from .medical_page import build_medical_tab
 
 
 class _NoGame:
@@ -67,7 +68,7 @@ def build_page():
     # The pages that exist right now (during a new league's startup draft only the
     # Draft page: no rosters, games or contracts yet), and the one to open on.
     startup = draft_day.in_startup(league)
-    pages = ["Draft"] if startup else ["Home", "Roster", "Contracts", "Trades", "Staff", "Draft", "Depth chart", "Position counts",
+    pages = ["Draft"] if startup else ["Home", "Roster", "Contracts", "Trades", "Staff", "Medical", "Draft", "Depth chart", "Position counts",
                                         "Schedule", "Standings", "Stats", "Playoffs", "Bitter", "Awards", "History",
                                         "Records", "Hall of Fame", "Game", "Finances", "League finances"]
     if not startup and not season.in_offseason(league):
@@ -412,6 +413,7 @@ def build_page():
             contracts_tab = ui.tab("Contracts")
             trades_tab = ui.tab("Trades")    # player trades (trade_page.py, Oct 23)
             staff_tab = ui.tab("Staff")      # your coaching staff and the carousel (staff_page.py)
+            medical_tab = ui.tab("Medical")  # injuries, the trainer and strength coach (medical_page.py, Dec 16)
             finances_tab = ui.tab("Finances")    # tickets, attendance, the books (finances_page.py, Oct 26)
         draft_tab = ui.tab("Draft")          # scouting, the draft room, results (draft_page.py)
         if not startup:
@@ -439,7 +441,7 @@ def build_page():
         v = tabs.value
         return v is news_tab or v == "Bitter" or getattr(v, "props", {}).get("name") == "Bitter"
 
-    # History, Records and Hall of Fame are drawn only while you're looking at them (the record
+    # Stats, History, Records and Hall of Fame are drawn only while you're looking at them (the record
     # book adds up every career); otherwise they catch up when you open them.
     lazy_pages = {}           # page -> [draw it now, out of date?]
 
@@ -466,7 +468,7 @@ def build_page():
             news_stale["yes"] = False
             refresh_news_now()
         entry = lazy_pages.get(showing["page"])
-        if entry and entry[1]:
+        if entry and (entry[1] or showing["page"] == "Medical"):     # (roster moves elsewhere change it too)
             entry[1] = False
             entry[0]()
         if home_stale["yes"] and showing["page"] == "Home":
@@ -482,7 +484,7 @@ def build_page():
     refresh_trades = noop
     refresh_standings = refresh_stats = refresh_playoffs = refresh_news = refresh_awards = noop
     refresh_history = refresh_records = refresh_hof = noop
-    refresh_finances = refresh_league_finances = noop
+    refresh_finances = refresh_league_finances = refresh_medical = noop
     refresh_home = noop
 
     async def home_settle():
@@ -514,6 +516,8 @@ def build_page():
                                        page_row.refresh()))
             with ui.tab_panel(staff_tab).classes("p-0"):
                 refresh_staff = build_staff_tab(on_change=lambda: (season_bar.refresh(), refresh_roster()))
+            with ui.tab_panel(medical_tab).classes("p-0"):
+                refresh_medical = lazy("Medical", build_medical_tab(go=go))
             with ui.tab_panel(finances_tab).classes("p-0"):
                 refresh_finances = lazy("Finances", build_finances_tab(on_change=lambda: refresh_league_finances()))
         def draft_room():
@@ -539,7 +543,7 @@ def build_page():
             with ui.tab_panel(standings_tab).classes("p-0"):
                 refresh_standings = build_standings_tab()
             with ui.tab_panel(stats_tab).classes("p-0"):
-                refresh_stats = build_stats_tab()
+                refresh_stats = lazy("Stats", build_stats_tab())
             with ui.tab_panel(playoffs_tab).classes("p-0"):
                 refresh_playoffs = build_playoffs_tab(on_open_summary=lambda gid: open_summary(gid))
             with ui.tab_panel(news_tab).classes("p-0"):
@@ -815,6 +819,7 @@ def build_page():
         refresh_contracts()
         refresh_trades()
         refresh_staff()
+        refresh_medical()
         refresh_draft()
         refresh_depth()
         refresh_counts()
@@ -914,6 +919,7 @@ def build_page():
         team_banner.refresh()
         refresh_roster()
         refresh_staff()
+        refresh_medical()
         refresh_finances()
         refresh_depth()
         refresh_counts()
