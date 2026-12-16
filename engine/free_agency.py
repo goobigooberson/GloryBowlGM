@@ -502,25 +502,34 @@ def _make_room(league, tid, need_k, rng):
     return C.cap_room(league, tid) >= need_k
 
 
-def _restructure_left(league, tid):
+def _restructure_left(league, tid, need=None, leaving=()):
     """Cap room an all-in team (or a money-pushing GM's) could still open by restructuring
     this league year (with void years, if it leans on them: more from each one, and its
-    players in their last season can be restructured too)."""
+    players in their last season can be restructured too). need ($K; a trade): count only the
+    restructures _comply would really do for that much, from players who aren't `leaving` in
+    the trade (Dec 16: a trade was allowed on a pile of tiny ones it never makes, and the team
+    stayed $154K over the cap)."""
     budget = restructure_budget(league, tid)
     if budget <= 0:
         return 0
     cap = C.cap_for(league, league.season)
     left = budget * cap - league.fa.get("allin_used", {}).get(tid, 0)
     S = league.season
-    possible = 0
+    possible = biggest = 0
+    worth = 0 if need is None else 0.002 * cap      # (_comply's own floor)
     load = void_load(league, tid)
     for pid in C.players_with_team(league, tid):
         c = league.contracts.get(pid)
-        if c is not None:
+        if c is not None and pid not in leaving:
             void = C.MAX_PRORATION_YEARS if uses_void(league, tid, pid, load) else 0
             r = C.restructure_room(league, c, S, void)
             if r > 0:
-                possible += r - r // C.restructure_spread(c, S, void)
+                gain = r - r // C.restructure_spread(c, S, void)
+                biggest = max(biggest, gain)
+                if gain > worth:
+                    possible += gain
+    if need is not None and need < worth and biggest > need:
+        possible = max(possible, biggest)           # (a little short: any one that covers it)
     return max(0, min(left, possible))
 
 

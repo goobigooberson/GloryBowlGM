@@ -998,6 +998,16 @@ def roster_after(league, tid, n_in, n_out):
     return sum(1 for t in league.rosters.values() if t == tid) + n_in - n_out
 
 
+def _unbooked(league, tid):
+    """$K an AI team already owes this season that isn't on its books until the week ends: this
+    week's signings and cuts (free_agency.pending_hits; signings have counted it since Oct 23).
+    Dec 16: a trade right after cuts looked affordable and the team ended the week over the cap."""
+    if not _ai(league, tid):
+        return 0
+    from . import free_agency as FA
+    return FA.pending_hits(league, tid)
+
+
 def check_deal(league, a, b, deal, ai_fix=True, release=()):
     """(legal?, why not) for a trade between teams a and b. ai_fix: an AI team over the
     roster limit cuts its least valuable player (you must make room first)."""
@@ -1027,13 +1037,14 @@ def check_deal(league, a, b, deal, ai_fix=True, release=()):
     cap = cap_effect(league, a, b, deal)
     exact = _dry_run_room(league, a, b, deal)
     for tid in (a, b):
-        after = min(cap[tid]["room_after"], exact[tid])
+        owed = _unbooked(league, tid)
+        after = min(cap[tid]["room_after"], exact[tid]) - owed
         if after < 0 and _ai(league, tid):
             # An all-in AI team (or a money-pushing GM's) restructures to fit him, with void years
             # if it leans on them (Oct 26; real deadline deals: the Bills, the Dolphins).
             from . import free_agency as FA
-            after += FA._restructure_left(league, tid)
-        if after < 0 and after < cap[tid]["room_before"]:
+            after += FA._restructure_left(league, tid, need=-after, leaving=(ga if tid == a else gb)["players"])
+        if after < 0 and after < cap[tid]["room_before"] - owed:
             who = "You" if tid == league.user_team_id else league.team(tid).name
             return False, (f"{who} would be {C.fmt_money(-after)} over the salary cap "
                            f"after this trade.")
@@ -1099,12 +1110,13 @@ def execute(league, a, b, deal, user=False, note=""):
                        for k in deal["a"]["picks"] + deal["b"]["picks"]}}
     t["log"].append(entry)
     for tid in (a, b):
-        if _ai(league, tid) and C.cap_room(league, tid) < 0:
+        owed = _unbooked(league, tid)
+        if _ai(league, tid) and C.cap_room(league, tid) < owed:
             # (the restructure check_deal counted on: Oct 26)
             from . import free_agency as FA
             rng = random.Random(f"trade-room-{_salt(league)}-{S}-{t['step']}-{tid}")
-            if not FA._make_room(league, tid, 0, rng):
-                FA._comply(league, tid, rng, target=0.0, allow_cuts=False)    # (a little short: any restructure)
+            if not FA._make_room(league, tid, owed, rng):
+                FA._comply(league, tid, rng, target=owed / C.cap_for(league, S), allow_cuts=False)    # (a little short: any restructure)
     _after(league, a, b, deal)
     room = (league.__dict__.get("_draft_day") or {}).get("room")
     if room is not None:
