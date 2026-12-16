@@ -155,6 +155,8 @@ def key_plays_from_log(log, final, n=KEY_PLAYS):
     """The n plays that moved the chance to win most, in the order they happened.
     final: (home, away) score."""
     plays = [(i, ev) for i, ev in enumerate(log) if ev.kind in PLAYS]
+    while plays and " kneels to " in plays[-1][1].text:
+        plays.pop()             # the winner running out the clock: the play before it settled the game
     end = 1.0 if final[0] > final[1] else 0.0 if final[0] < final[1] else 0.5
     wp, score = [], (0, 0)
     for _i, ev in plays:
@@ -162,9 +164,13 @@ def key_plays_from_log(log, final, n=KEY_PLAYS):
         score = ev.score
     out = []
     for k, (i, ev) in enumerate(plays):
-        before, after = wp[k], wp[k + 1] if k + 1 < len(plays) else end
+        last = k + 1 == len(plays)
+        before, after = wp[k], end if last else wp[k + 1]
+        label = _play_label(ev, (after > before) == (ev.poss == 0))
+        if last and label in ("Big play", "Defensive stop", "Big third-down play", "Third-down stop"):
+            label = "The play that settled it"
         out.append({"line": i, "before": before, "after": after, "qtr": ev.qtr, "clock": ev.clock,
-                    "label": _play_label(ev, (after > before) == (ev.poss == 0)), "text": ev.text, "score": (ev.home, ev.away), "poss": ev.poss,
+                    "label": label, "text": ev.text, "score": (ev.home, ev.away), "poss": ev.poss,
                     "down": ev.down, "togo": ev.togo, "yl": ev.yl, "scoring": ev.scoring, "call": ev.call})
     return _biggest(out, n)
 
@@ -252,12 +258,10 @@ def flow_text(g, box, name):
     else:
         w = name(f["winner"])
         when = f["ahead_for_good"]
-        if f["deficit"] == 0:
-            out.append(f"{w} never trailed.")
-        else:
-            out.append(f"{w} trailed by as many as {f['deficit']}.")
+        first = f"{w} never trailed" if f["deficit"] == 0 else f"{w} trailed by as many as {f['deficit']}"
         if when is not None and (f["deficit"] or when["qtr"] > 2):
-            out.append(f"{w} went ahead for good {clock_words(when['qtr'], when['clock'])}.")
+            first += f" and went ahead for good {clock_words(when['qtr'], when['clock'])}"
+        out.append(first + ".")
     if f["lead_changes"] >= 2:
         out.append(f"The lead changed hands {f['lead_changes']} times.")
     return " ".join(out)
@@ -278,25 +282,19 @@ def clock_words(qtr, clock):
 
 STARS = 3
 WINNER_BONUS = 1.25        # most of a game's stars come from the team that won
-DEFENSE_WEIGHT = 1.25      # a big defensive game counts with a big offensive one
-KICK_WEIGHT = 1.2
-ROUTINE_PASSING = 7.0      # what an ordinary starting quarterback's day is worth, taken off every quarterback
-DECIDING_SCORE = 4.0       # scored the points that put his team ahead for good, 4th quarter or later
+DEFENSE_WEIGHT = 0.95      # one point of a defender's game (awards.def_value) against ten yards of offense
+KICK_WEIGHT = 0.6          # the same for kickers, punters and return men (awards.st_game_value)
+DECIDING_SCORE = 3.0       # scored the points that put his team ahead for good, 4th quarter or later
 
 
-def star_score(line, won, decided=False):
-    """How much one player's game stood out. news.impact is the same yardstick the news
-    uses; here a quarterback's routine day is taken off so he has to earn it."""
-    from .news import impact
-    parts = impact(line)
-    if "pass" in parts:
-        parts["pass"] -= ROUTINE_PASSING
-        parts["pass"] -= 2 * (line.get("fum_lost") or 0)
-    if "def" in parts:
-        parts["def"] *= DEFENSE_WEIGHT
-    if "kick" in parts:
-        parts["kick"] = KICK_WEIGHT * (parts["kick"] - 2 * ((line.get("fga") or 0) - (line.get("fgm") or 0)))
-    s = sum(parts.values()) + (DECIDING_SCORE if decided else 0)
+def star_score(line, position, won, decided=False):
+    """How much one player's game stood out, by the same yardsticks Players of the Week are
+    picked with (awards.py), so the two don't argue with each other."""
+    from . import awards as A
+    s = A.off_value(line) * A.GAME_OFF_WEIGHT.get(A.group_of(position), 1.0) / 10
+    s += DEFENSE_WEIGHT * A.def_value(line)
+    s += KICK_WEIGHT * A.st_game_value(line)
+    s += DECIDING_SCORE if decided else 0
     return s * (WINNER_BONUS if won and s > 0 else 1.0)
 
 
@@ -311,7 +309,7 @@ def stars(league, g, box, n=STARS):
         if p is None:
             continue
         decided = bool(late) and late["team"] == line["team"] and late["text"].startswith(T.short_name(p) + " ")
-        s = star_score(line, line["team"] == f["winner"], decided)
+        s = star_score(line, p.position, line["team"] == f["winner"], decided)
         if s > 0:
             out.append((s, -p.id, {"pid": p.id, "team": line["team"], "line": line}))
     out.sort(key=lambda x: x[:2], reverse=True)
