@@ -48,9 +48,11 @@ FAMILY_SHARE = 0.65                # he leaves it to his family; otherwise the t
 TYPE_CUT = 0.45                    # below this many spreads on both traits he's "Even-handed"
 SECOND_CUT = 0.8                   # a second trait this strong is named too
 # What he expects (wins in a 17-game season; fitted on real-sim leagues, tools/owner_goals_check.py)
-EXPECT_LAST = 0.20                 # share of last season's wins above 8.5 he expects to carry over
+EXPECT_BASE = 8.3                  # an average-looking team (staffs like their own players a little: not 8.5)
+EXPECT_LAST = 0.12                 # share of last season's wins above 8.5 he expects to carry over
 EXPECT_ROSTER = 1.15               # wins per spread of roster strength (as your staff sees the league)
-EXPECT_SD = 2.7                    # how far a season lands from that
+EXPECT_ROSTER_FIRST = 1.6          # in a new league's first season (startup drafts leave bigger gaps)
+EXPECT_SD = 2.5                    # how far a season lands from that
 WIN_NOW_PUSH = 0.6                 # a win-now owner asks for this many more wins per spread of impatience
 # How many goals
 THIRD_GOAL = 0.7                   # odds of a third goal (always at least two)
@@ -59,7 +61,7 @@ WEIGHTS = {"main": 1.0, "other": 0.5}    # how much each counts in his mood
 RESULT_K, RECORD_K, GOAL_K = 0.55, 0.30, 0.75
 PLAYOFF_LIFT, FINAL_LIFT, TITLE_LIFT = 0.25, 0.6, 1.6
 MOOD_CARRY = 0.25                  # share of last year's mood that lingers
-MOOD_WORDS = ((1.5, "Delighted"), (0.6, "Pleased"), (-0.3, "Content"), (-0.95, "Concerned"), (-1.7, "Unhappy"),
+MOOD_WORDS = ((1.6, "Delighted"), (0.6, "Pleased"), (-0.4, "Content"), (-1.1, "Concerned"), (-1.9, "Unhappy"),
               (-99, "Furious"))
 # "Owner can fire you" (gm.py): the real odds times this, centered on 1
 FIRE_GOAL_K = 0.25                 # a full goal's worth better or worse than expected moves the odds ~25%
@@ -143,7 +145,8 @@ def _new_owner(league, tid):
     m, sd, lo, hi = OWNER_AGE
     age = int(max(lo, min(hi, round(rng.gauss(m, sd)))))
     owned = int(max(0, min(age - 38, rng.expovariate(1 / 18))))
-    return {"name": f"{first} {last}", "born": league.season - age, "since": league.season - owned,
+    first_season = league.settings.get("first_season", league.season)      # (an older save: the same man, older)
+    return {"name": f"{first} {last}", "born": first_season - age, "since": first_season - owned,
             "patience": round(rng.gauss(0, 1), 3), "from": None}
 
 
@@ -263,7 +266,7 @@ def expected_wins(league, tid, strength=None):
     s = (strength or roster_strength(league, tid))[tid]
     last = _last(league, tid)
     carry = EXPECT_LAST * (_wins17(last) - 8.5) if last else 0.0
-    return max(2.5, min(14.0, 8.5 + carry + EXPECT_ROSTER * s))
+    return max(2.5, min(14.0, EXPECT_BASE + carry + (EXPECT_ROSTER if last else EXPECT_ROSTER_FIRST) * s))
 
 
 # ---------------------------------------------------------------------------
@@ -285,12 +288,12 @@ def _main_goal(league, tid, exp_, push, rng):
     def p_wins(n):
         return _phi((exp_ * G / 17 - n + 0.5) / EXPECT_SD)
     if ask >= 11.6 and deep:
-        return _goal("glory_bowl", "Reach the Glory Bowl", _phi((exp_ - 13.6) / 3.2), True)
+        return _goal("glory_bowl", "Reach the Glory Bowl", _phi((exp_ - 14.5) / 3.2), True)
     if ask >= 10.9:
-        return _goal("playoff_win", "Win a playoff game", _phi((exp_ - 10.7) / 3.2), True)
+        return _goal("playoff_win", "Win a playoff game", _phi((exp_ - 12.0) / 3.2), True)
     if ask >= 9.4:
         if last and last.get("div_rank", 4) <= 2 and not last.get("div_rank") == 1 and rng.random() < 0.5:
-            return _goal("division", "Win the division", _phi((exp_ - 10.2) / 3.0), True)
+            return _goal("division", "Win the division", _phi((exp_ - 10.7) / 3.0), True)
         return _goal("playoffs", "Make the playoffs", _phi((exp_ - 8.9) / EXPECT_SD), True)
     if ask >= 8.3:
         n = G // 2 + 1
@@ -372,7 +375,7 @@ def _other_goals(league, tid, exp_, pat, money, rng):
                 target = int(5 * round(target / 5))
             out.append((2.6 + 0.6 * max(0, pat), _goal(
                 "qb", f"Develop {_link(p)}: start him at least {starts} games, with a passer rating of {target} or "
-                      "better", 0.50, pid=p.id, starts=starts, rating=target)))
+                      "better", 0.57, pid=p.id, starts=starts, rating=target)))
         elif exp_ < 8.5 and gap <= 8:
             out.append((1.8 + 0.8 * max(0, pat), _goal(
                 "qb", f"Give {_link(p)} a real look: start him at least 6 games", 0.45, pid=p.id, starts=6,
@@ -387,14 +390,14 @@ def _other_goals(league, tid, exp_, pat, money, rng):
             continue
         out.append((1.0 + 0.5 * max(0, pat) + (0.6 if exp_ < 8 else 0), _goal(
             "rookie", f"Play your first-round pick: {_link(p)} on the field for at least half of his unit's snaps",
-            0.65, pid=p.id, share=0.5)))
+            0.68, pid=p.id, share=0.5)))
     # Last year's weak side of the ball.
     for kind, key, low, name in (("defense", "pa", True, "Fix the defense"), ("offense", "pf", False, "Fix the offense")):
         rank = _rank_last(league, key, tid, low)
         if rank and rank >= 23:
             words = "points allowed" if low else "scoring"
             out.append((1.3 + 0.1 * (rank - 23), _goal(
-                kind, f"{name}: finish in the top 20 in {words} (last year: {fmt_rank(rank)})", 0.50, rank=20)))
+                kind, f"{name}: finish in the top 20 in {words} (last year: {fmt_rank(rank)})", 0.46 if low else 0.38, rank=20)))
     # The division.
     if exp_ >= 7.3:
         n = 4 if exp_ >= 9 else 3
@@ -420,13 +423,26 @@ def _other_goals(league, tid, exp_, pat, money, rng):
             want = min(98, math.floor(100 * base) + 2)
             out.append((0.9 + 0.5 * max(0, money), _goal(
                 "fill", f"Fill the stadium: sell at least {want}% of the seats" + (
-                    f" (last year: {math.floor(100 * before)}%)" if before else ""), 0.45, share=want / 100)))
-        line = F.books(league, tid)["lines"]["profit"]
+                    f" (last year: {math.floor(100 * before)}%)" if before else ""), 0.40, share=want / 100)))
+        line = F.books(league, tid)["lines"]["profit"] + _camp_pay(league, tid)
         if line > 0.06 * F.cap_k(league):
             want = max(5000, 5000 * math.floor(line * 0.97 / 5000))
             out.append((0.6 + 1.0 * max(0, -money), _goal(
                 "profit", f"Turn a profit of at least {fmt.money(want)}", 0.50, profit=want)))
     return out
+
+
+def _camp_pay(league, tid):
+    """In camp the projected books still pay all 90 men: the salaries of those who won't make the
+    53 (the cheapest), less a practice squad's, so the profit goal isn't a gift ($K)."""
+    from . import contracts as C
+    from . import season as SE
+    if not SE.in_preseason(league):
+        return 0
+    pay = sorted((C.cap_hit(league, league.contracts[pid], league.season) - y["bonus"]
+                  for pid, t in league.rosters.items() if t == tid and pid in league.contracts
+                  for y in league.contracts[pid]["years"] if y["season"] == league.season), reverse=True)
+    return max(0, sum(pay[53:]) - 0.014 * C.cap_for(league, league.season))
 
 
 def make_goals(league, tid, strength=None):
@@ -1030,7 +1046,7 @@ def grade_trades(sn, tid):
                       "note": _trade_words(d, big), "z": round(d / big, 2)})
     if not items:
         return None
-    z = max(-2.2, min(2.2, 1.6 * total / (size + 120)))
+    z = max(-2.2, min(2.2, 2.4 * total / (size + 120)))
     return {"key": "trades", "label": "Trades", "grade": letter(z), "z": round(z, 2), "items": items[-8:],
             "more": max(0, len(items) - 8), "summary": _summary(z, "trades")}
 
@@ -1136,7 +1152,7 @@ def _my_games(league, tid, games):
 def _comeback(league, tid, x):
     """(biggest deficit in a game you won, when the winning points came): from the scoring plays."""
     box = league.boxes.get(x["g"]["id"]) or {}
-    side = 0 if x["home"] else 1
+    side = 1 if x["home"] else 0           # (a scoring play's score is away, home)
     worst, last = 0, None
     ahead = False
     for s in box.get("scoring") or ():
@@ -1459,7 +1475,7 @@ def build_card(league, tid, now, since=None, prev_mood=None):
         v += MOOD_CARRY * max(-2.0, min(2.0, prev_mood))
     o = owner(league, tid)
     card = {"season": league.season, "team": tid, "record": [line["w"], line["l"], line["t"]], "result": res,
-            "seed": line.get("seed"), "expected": exp_, "owner": {k: o[k] for k in ("name", "type")},
+            "seed": line.get("seed"), "expected": round(exp_, 1), "owner": {k: o[k] for k in ("name", "type")},
             "goals": goals, "goal_score": round(gs, 2), "mood": {"v": round(v, 2), "word": mood_word(v)},
             "grades": grades(league, tid, line, exp_, since), "recap": recap(league, tid, line),
             "moments": moments(league, tid, line), "fired": False}
