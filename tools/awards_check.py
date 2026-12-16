@@ -18,6 +18,7 @@
 # tools/awards_report.txt.
 
 import argparse
+import copy
 import os
 import pickle
 import random
@@ -56,7 +57,10 @@ def sim(leagues, seasons):
                 print(f"  league {name}, {league.season}: {S.week_label(league):<28}", end="\r")
             path = CACHE / f"{name}-{league.season}.pkl"
             with open(path, "wb") as f:
-                pickle.dump(league, f)
+                # (without its speed-up memory, the fields named _...: some of it can't be pickled)
+                kept = copy.copy(league)
+                kept.__dict__ = {k: v for k, v in league.__dict__.items() if not k.startswith("_")}
+                pickle.dump(kept, f)
             print(f"  league {name}, {league.season} done ({time.time() - t0:.0f}s so far)        ")
             if i + 1 < seasons:
                 S.start_next_season(league, rng=random.Random(f"{name}-{i}"))
