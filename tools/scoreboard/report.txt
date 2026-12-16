@@ -1,12 +1,23 @@
 ==============================================================================================================
-SCOREBOARD 2026-12-15 20:51  suites: fa, sim, determinism, rookies, integration, speed  (396 s)
-Compared with the baseline of 2026-12-15 19:38. A change counts if it's more than 3x the normal run-to-run swing.
+SCOREBOARD 2026-12-16 13:18  suites: fa, sim, determinism, rookies, integration, speed  (403 s)
+Compared with the baseline of 2026-12-15 20:51. A change counts if it's more than 3x the normal run-to-run swing.
 ==============================================================================================================
 MUST BE ZERO: all fine
 
-CHANGES BIGGER THAN THE NOISE (0):
+CHANGES BIGGER THAN THE NOISE (10):
+  verdict   measure                                        now   (noise)   baseline      real  why
+  REGRESSED rookies.r3.ever                              52.5%   +/-7.3%      61.5%     58.4%  -3.7 x noise  (round 3: drafted players who are regulars in years 1-5)
+  REGRESSED sim.common.db_tackles#20                      93.0    +/-2.7       95.9      95.6  -3.3 x noise
+  REGRESSED sim.common.lb_tackles#30                     103.9    +/-4.7      109.2     110.0  -3.3 x noise
+  REGRESSED sim.common.lb_tackles>=100                    32.8    +/-3.4       36.5      38.6  -3.3 x noise
+  REGRESSED sim.common.solo>=60                           34.4    +/-5.1       40.3      38.2  -3.5 x noise
+  REGRESSED sim.common.tackles#50                         97.1    +/-2.6      100.8     102.8  -4.2 x noise
+  REGRESSED sim.common.tackles#75                         87.6    +/-2.0       90.1      89.6  -3.7 x noise
+  REGRESSED sim.common.tackles>=100                       45.2    +/-4.7       51.8      54.4  -4.2 x noise
+  REGRESSED sim.qb.qb_att_pg_p50                          31.5    +/-1.0       32.5      32.5  -3.1 x noise  (...middle (median))
+  IMPROVED  sim.common.qb_hits>=15                        59.3    +/-4.9       65.1      53.8  -3.5 x noise
 
-OUTSIDE THE REAL RANGE NOW (sim measures with a real five-season range): 22
-  pass_int>=15 HIGH, rush_td>=8 HIGH, wr_rec_yds>=1300 HIGH, tackles>=80 HIGH, db_tackles#5 low, db_tackles>=80 HIGH, dl_tackles>=50 HIGH, solo>=100 HIGH, edge_sacks#10 HIGH, edge_sacks#20 HIGH, edge_sacks>=10 HIGH, edge_sacks>=12 HIGH, pd>=15 HIGH, tfl>=10 HIGH, fgm#10 HIGH, fgm>=30 HIGH, fgm>=35 HIGH, fga#10 HIGH, fga#20 HIGH, fga#32 HIGH, fga>=35 HIGH, punts#1 low
+OUTSIDE THE REAL RANGE NOW (sim measures with a real five-season range): 19
+  pass_yds>=4500 low, pass_int>=15 HIGH, targets>=100 low, te_rec_yds>=700 low, db_tackles#5 low, dl_tackles>=50 HIGH, edge_sacks>=10 HIGH, edge_sacks>=12 HIGH, pd>=15 HIGH, tfl#1 low, tfl#5 low, tfl>=10 HIGH, fgm#10 HIGH, fgm>=30 HIGH, fga#10 HIGH, fga#20 HIGH, fga#32 HIGH, fga>=35 HIGH, punts#1 low
 
-Everything else (411 measures) is within the noise of the baseline.
+Everything else (401 measures) is within the noise of the baseline.

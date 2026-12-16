@@ -643,7 +643,7 @@ def judge(league, tid, g):
             return ("met" if ok else "missed"), f"{'a profit of' if v >= 0 else 'a loss of'} {fmt.money(abs(v))}"
         cuts = _camp_pay(league, tid)
         v += cuts
-        return (("on" if v >= g["profit"] * 0.93 else "behind"),
+        return (("on" if v >= g["profit"] else "behind"),
                 f"heading for about {fmt.money(v)}" + (" after the final cuts" if cuts else ""))
     return "void", ""
 

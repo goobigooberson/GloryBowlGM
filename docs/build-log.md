@@ -1519,3 +1519,42 @@ Blake: "Yes, fix-up pass". Each reported problem was confirmed first (code, then
 - **Why 0.4** (4 leagues x 3 offseasons; stars a year unsigned at camp / week 1 / season's end): no floor 10.0 / 5.3 / 3.0, asking 25% of their price at camp; 0.4: 14.2 / 6.6 / 3.2; 0.5: 15.8 / 8.3 / 5.2; 0.6: 14.7 / 7.7 / 4.0. 0.4 is the highest that doesn't leave more stars out of work all year.
 - **Checks:** scoreboard: 0 changes beyond noise, must-be-zero fine, new baseline; screens check on the 4 offseason and camp saves, 0 problems.
 - **Known gap:** more stars are still unsigned at camp than in the real NFL (real: about none), and 40% is still a discount. The root cause is AI teams having no cap room by summer.
+
+## Dec 16 - Overnight batch: ten jobs built side by side
+
+Blake, going to bed: "utilize 20 agents to work on numerous aspects of the game while i go to sleep". The usage limit ran out after about 20 minutes with ten of the 20 jobs started; those ten were finished over the next two usage windows, the other ten never started (list below). Each job's own log, with its numbers, checks, provisional choices and gaps, is in `docs/overnight/<job>.md`.
+
+**Built**
+- **Medical** (`engine/medical.py`, Team > Medical): your head trainer changes games missed and setbacks, the strength coach pulled and torn muscles; league totals unchanged (759 vs 757 injuries a season).
+- **Stats** (`engine/stat_book.py`, `screens/game_log.py`): any season in every view, top-25 leaders, blocking, coverage and starts, ranked team stats, career and game logs on player cards. Starts, sacks allowed and coverage are recorded from now on.
+- **Cut-down day** (`engine/cutdown.py`, Team > Cut-down day): your cuts, waiver claims and practice squad in three steps. AI teams claim 21-40 players a year (real 24-44; was exactly 32). A claimed player's contract now moves with him.
+- **After the game** (`engine/postgame.py`): stars, deciding plays, chance to win, injuries, kept play-by-play of your games; skip-to and keys while watching.
+- **Owner goals and report cards** (`engine/owner_goals.py`, `screens/report_card.py`).
+- **Free agency results and contract news** (`screens/fa_results.py`, `engine/news_contracts.py`): why each player chose as he did; nothing about who signs where changed.
+- **Your draft board, Draft history, compensatory picks** (`screens/draft_board.py`, `engine/draft_history.py`, `engine/comp_picks.py`): 32 extra picks a year from a league's second draft on.
+- **Benching and garbage time** (`engine/benching.py`, `gameteam.coach_rest`, `tuning.REST_*`): 8.3 QBs benched a season (real 7.0); starting QBs pulled in 13.4% of games (real 13.4%). Your own coach only suggests.
+- **Playoff picture** (`engine/race.py`, `engine/odds.py`, `screens/race_view.py`): clinch and elimination tags (proved, never early), playoff chances from week 8, spreads, previews, power rankings, a drawn bracket. Favorites win 65% (real 66%).
+- **Long checks** (`tools/career_check.py`): 30-season leagues hold up; Bitter in season 30 takes 0.13 s a week instead of 3.8; saves about a fifth smaller. A save made from now on can't be opened by an older version of the game.
+
+**Fixed while combining**
+- Same save, same results again: made-up street free agents and call-ups used dice not tied to the league (`draft.street_free_agent`, `transactions._dice`). Watching and simming the same week could differ for the same reason.
+- AI trades now count what a team already owes that week, and only restructures it would really make (`trades._unbooked`, `free_agency._restructure_left(need=, leaving=)`): the scoreboard caught one team $154K over the cap after two deadline trades.
+- AI teams re-signed their own players without checking next season's cap (extensions have checked since Oct 24). One team re-signed 11 in a day, had 117% of next season's cap promised, and later played a whole season $36M over. `RESIGN_NEXT_MAX` 1.0: they stop at next season's cap. 12 leagues x 4 seasons: teams over the cap in-season 2 -> 0, averages unchanged (commitments 0.65 -> 0.65 of next year's cap as free agency opens).
+- `tools/screens_check.py` mistook the new Draft history page for the draft room (20 false alarms).
+
+**Checks on the ten together:** scoreboard: must-be-zero all fine; 10 of 411 measures moved past the noise against the Dec 15 baseline (new baseline saved). Seven are fewer tackles for busy defenders (100+ tackle players 51.8 -> 45.2, real 54.4; the test leagues' players also changed), one is QB attempts (middle QB 32.5 -> 31.5 a game, real 32.5), one improved (QB hits); one is third-round picks who become regulars (61.5 -> 52.5%, real 58.4). 19 sim measures outside the real range (was 22). Screens: 19 saves, 1,787 steps, 0 problems. Same save played twice: identical. 12 leagues x 4 seasons: no AI team over the cap in any week. Trades (1 league x 2 years): 57.5 a year (real 59.8), 0 illegal of 115. Copies of Blake's five saves loaded, finished their drafts and played to week 3; one was clicked through with real games (115 steps, 0 problems). NOT run on the final version: `realism_check`, `career_check`, `integration_check` beyond the scoreboard's, a full season clicked by hand.
+
+**PROVISIONAL for Blake** (each log has the rest): size of the trainer and strength coach edge (5 / 15 / 10% per spread of quality); blocking and coverage stats are exact; the calendar stops on cut-down day; staff suggests at most 3 claims; win percentages and three stars after games; goals exist with firing off, and move firing odds 0.75-1.30x with it on; grade weights; the results window opens by itself after each wave; staff follows your draft board strictly; steal and bust limits; blowout rest applies to your team automatically, benchings are only suggested; playoff chances start in week 8; tags read BYE / DIV / IN / OUT.
+
+**Found, not changed**
+- Teams' fortunes don't last: wins carry over 0.25 / 0.08 after one and two years (real 0.35 / 0.28), team spread 5.2 points (real 6.25). Likely cause: too many players change teams.
+- Teams with a lot of dead money (over 35% of the cap, about 1 team-season in 70) have no brake on pushing still more money forward; only void years do.
+- Tackles: resting regulars in decided games takes tackles from starters; the leaders were about right before. Needs a small rebalance.
+- Looking at a player's rating notes when your staff first saw him, so opening screens can slightly change later staff opinions. The new pages undo it; the older ones weren't checked.
+- Your free agency offers never get the 4% "starting job" credit AI teams' offers get (`ROLE_K`), so you can lose a player unfairly.
+- A former player of yours can say yes to an offer up to 3% under his price, which the wave then drops.
+- AI teams take two later firsts for a next-year first 4-7% of the time (Dec 15's "0 of 119" was too small a test; some may be fair, the check now prints the pick number).
+- Players outside your team look better than they turn out when you shop the top of a list (57 vs 46.5 in one test).
+- RB MVPs 29% (real 15%); sack leader 16.8 (20.1); 70+ players fall from 168 to about 105 after season 15; new leagues' head coaches start too ordinary; sixth-round compensatory picks too common (11.6 vs 7.9).
+
+**Never started (next round, Blake's call):** free agency market money, rookie contracts, practice squad poaching, news memory, Home to-do list, look-back pages, search and compare, return game, trading block, a fresh-eyes review; also the undrafted free agent step.
