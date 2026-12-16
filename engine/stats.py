@@ -71,6 +71,14 @@ def season_player_totals(league, season, phase=REGULAR):
     return player_totals(league, phase) if season == league.season else past_player_totals(league, season, phase)
 
 
+def season_full_totals(league, season, phase=REGULAR):
+    """season_player_totals with every derived number (derived) already in each line, for tables and
+    leader lists that read many of them."""
+    version = _now(league, phase) if season == league.season else _archive(league)
+    return _keep(league, ("full", season, phase), version, lambda: {
+        pid: {**derived(s), **s} for pid, s in season_player_totals(league, season, phase).items()})
+
+
 def season_team_games(league, season, phase=REGULAR):
     return team_games(league, phase) if season == league.season else past_team_games(league, season, phase)
 
