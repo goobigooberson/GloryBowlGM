@@ -17,7 +17,7 @@ SECTIONS = [
     ("Home", ["Home"]),
     ("Team", ["Roster", "Depth chart", "Position counts", "Contracts", "Trades", "Staff", "Finances"]),
     ("Schedule", ["Schedule", "Game", "Playoffs"]),
-    ("League", ["Standings", "Stats", "Awards", "History", "Records", "Hall of Fame", "League finances"]),
+    ("League", ["Standings", "Stats", "Awards", "History", "Draft history", "Records", "Hall of Fame", "League finances"]),
     ("Draft", ["Draft"]),
     ("Bitter", ["Bitter"]),
 ]

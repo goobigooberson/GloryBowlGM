@@ -648,6 +648,8 @@ def finish(league, rng):
     league.__dict__.pop("_last_draft", None)
     FA.sign_undrafted(league, udfa)
     league.draft_history.extend(picks)
+    from . import draft_history
+    draft_history.keep(league, r)                 # whose picks they were, the media's ranks, the trades
     D.finish(pros)                                # the hidden draft-day notes go
     if rep is not None:
         rep["draft"] = picks
