@@ -754,6 +754,8 @@ class DraftRoom:
         self.notes[pid] = {"grade": getattr(p, "_grade", None), "flag": getattr(p, "_flag", None),
                            "age": round(_age_at_draft(p, self.season), 2), "pos": p.position,
                            "qb": self.qb_before.get(slot["team"])}
+        if slot.get("comp"):
+            self.picks[-1]["comp"] = True       # a compensatory pick (comp_picks.py)
         self.next += 1
         return self.picks[-1]
 

@@ -45,7 +45,8 @@ def keep(league, room):
     T.ensure(league).setdefault("drafts", {})[str(room.season)] = {
         "trades": list(room.trades),
         "from": {str(pk["pick"]): pk["from"] for pk in room.picks if pk.get("from") not in (None, pk["team"])},
-        "media": {str(pk["pick"]): pk["board_rank"] for pk in room.picks if pk.get("board_rank")}}
+        "media": {str(pk["pick"]): pk["board_rank"] for pk in room.picks if pk.get("board_rank")},
+        "comp": [pk["pick"] for pk in room.picks if pk.get("comp")]}
 
 
 def extras(league, season):
@@ -178,11 +179,12 @@ def _team_of(v):
 
 
 def draft_class(league, season):
-    """One draft: [{"pick", "round", "team" (that drafted him), "from", "pid", "media", "career",
+    """One draft: [{"pick", "round", "team" (that drafted him), "from", "comp", "pid", "media", "career",
     "score", "expected", "over" (score minus expected), "verdict", "now", "now_team"}], in order."""
     car = careers(league)
     ex = extras(league, season)
     n = seasons_done(league, season)
+    comp = set(ex.get("comp") or ())
     out = []
     for d in league.draft_history:
         if d["season"] != season:
@@ -193,6 +195,7 @@ def draft_class(league, season):
         out.append({"pick": d["pick"], "round": d["round"], "team": d["team"], "pid": d["pid"],
                     "from": d.get("from") if d.get("from") is not None
                     else (ex.get("from") or {}).get(str(d["pick"]), d["team"]),
+                    "comp": d["pick"] in comp,
                     "media": d.get("board_rank") or (ex.get("media") or {}).get(str(d["pick"])),
                     "career": c, "score": done, "expected": should, "over": done - should,
                     "verdict": verdict(done, should, n), "now": words, "now_team": tid})

@@ -70,7 +70,8 @@ def build_draft_history_tab():
                                            (plural(c["pb"], "Pro Bowl") if c["pb"] else "")) if x)
             out.append({
                 "id": r["pid"], "pick": r["pick"], "round": r["round"],
-                "team": abbr(r["team"]) + (f" (from {abbr(r['from'])})" if r["from"] != r["team"] else ""),
+                "team": abbr(r["team"]) + (f" (from {abbr(r['from'])})" if r["from"] != r["team"] else "")
+                + (", comp." if r.get("comp") else ""),
                 "pos": p.position, "pos_style": theme.position_style(p.position),
                 "pos_sort": POSITION_ORDER.index(p.position) * 10000 + r["pick"], "name": p.name,
                 "college": p.college or "", "media": r["media"] or 999, "games": c["games"], "starts": c["starts"],
@@ -83,7 +84,8 @@ def build_draft_history_tab():
                 f"as a starter by now (a Pro Bowl counts as {DH.PRO_BOWL:g})."})
         cols = [_col("pick", "Pick", "pick", "Overall pick", align="right"),
                 _col("round", "Round", "round", "Round", align="right"),
-                _col("team", "Drafted by", "team", "The team that made the pick, and whose pick it was if it was traded"),
+                _col("team", "Drafted by", "team", "The team that made the pick, and whose pick it was if it was traded. "
+                                              "comp. = a compensatory pick, for free agents lost the year before"),
                 _col("name", "Name", "name", "Click a row for his player card"),
                 _col("pos", "Pos", "pos_sort", "Position")]
         if not startup:

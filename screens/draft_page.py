@@ -1542,6 +1542,8 @@ def build_draft_tab(on_change=None, on_next=None, on_startup_done=None):
             for s in DD.all_slots(league):
                 cls = "now" if s["pick"] == now_pick else ("me" if s["team"] == uid else "")
                 frm = f"from {_team_abbrev(league, s['from'])}" if s["from"] != s["team"] else ""
+                if s.get("comp"):
+                    frm = "compensatory" + (f", {frm}" if frm else "")
                 if s["pid"] is not None:
                     q = league.player(s["pid"])
                     who = f'{_pos_tag(q.position)} {escape(q.name)} <span class="legend">{escape(q.college)}</span>'

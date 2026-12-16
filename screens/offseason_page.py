@@ -72,6 +72,13 @@ def report_body(league):
             section("Left in free agency", [_player_line(league, s["pid"], f"to {league.team(s['team']).abbrev}  ·  "
                                                          f"{s['years']} yr, {C.fmt_money(s['apy'])} a year")
                                             for s in fa if s.get("former") == you and s["team"] != you])
+            from engine import comp_picks as CP
+            comps = CP.picks(league, rep["season"])
+            if comps:
+                from engine import trades as T
+                section("Compensatory picks awarded to you",
+                        [f"Round {rec['round']}, pick {T.pick_number(league, key) or '-'}: "
+                         + escape(CP.why(league, rec)) for key, rec in comps if rec["team"] == you])
             section("Draft picks", [_player_line(league, d["pid"], f"round {d['round']}, pick {d['pick']}  ·  "
                                                  f"{league.player(d['pid']).college}  ·  overall {seen(league, league.player(d['pid']))}, "
                                                  f"potential {seen(league, league.player(d['pid']), 'potential')}")
@@ -99,6 +106,16 @@ def report_body(league):
                         sanitize=False).classes("edit-row w-full")
             ui.label(f"{len(rep['retired'])} players retired in all; {len(rep['fa_left'])} unsigned free agents "
                      "left the league.").classes("legend mt-1")
+            from engine import comp_picks as CP
+            by = {}
+            for _key, rec in CP.picks(league, rep["season"]):
+                by.setdefault(rec["team"], []).append(rec["round"])
+            if by:
+                ui.label("Compensatory picks").classes("panel-heading")
+                ui.html(" · ".join(f"<b>{league.team(t).abbrev}</b> " + ", ".join(f"R{r}" for r in rs)
+                                   for t, rs in sorted(by.items(), key=lambda x: (-len(x[1]), x[1]))), sanitize=False)
+                ui.label("Extra picks at the ends of rounds 3-7, for free agents each team lost last spring and "
+                         "didn't replace (32 in all, 4 a team at most).").classes("legend")
             ui.label("The draft").classes("panel-heading")
             for rnd in range(1, 8):
                 picks = [d for d in rep["draft"] if d["round"] == rnd]
