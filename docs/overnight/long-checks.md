@@ -4,7 +4,8 @@
 crash. Scoring, leaders, money, ages and crowds are as steady in season 30 as in season 5. The one big miss is that teams don't stay good or bad long
 enough. Long saves got slow in the news; fixed.
 
-Measured on the code as of `729b2b4` (before tonight's merges), so benching, medical, rookie-contract etc. changes are NOT in these numbers. "Real" =
+Measured on the code as of `729b2b4` (before tonight's merges), so benching, medical, rookie-contract etc. changes are NOT in these numbers (awards_check ran later, with
+medical, stat pages and cut-down day in). "Real" =
 nflverse 2006-2025 unless noted. "Carry over" = correlation (0 = none, 1 = total).
 
 ## What drifts from the real NFL, most important first
@@ -54,7 +55,6 @@ nflverse 2006-2025 unless noted. "Carry over" = correlation (0 = none, 1 = total
     with no cap room. Other unsigned players rated 50+ are nearly all K, P and LS, which is right.
 
 ## Season by season (4 leagues, real games; after season 10 it's one league)
-
 | season | 1 | 2-4 | 5-7 | 8-10 | 11-15 | 16-20 | 21-25 | 26-30 | real |
 |---|---|---|---|---|---|---|---|---|---|
 | points a team a game | 22.9 | 22.9 | 23.0 | 23.3 | 23.3 | 22.8 | 23.3 | 22.8 | 22.6 |
@@ -75,7 +75,6 @@ nflverse 2006-2025 unless noted. "Carry over" = correlation (0 = none, 1 = total
 Team finances don't drift in 30 years: revenue 2.70-2.72x the cap, profit 0.5x, crowd 68,000-69,000.
 
 ## Speed and save size (30-season league, real games)
-
 | seconds | season 1 | 10 | 20 | 30 | season 30 after the fixes |
 |---|---|---|---|---|---|
 | sim a week | 1.3 | 1.2 | 1.3 | 1.2 | same |
@@ -88,10 +87,9 @@ Team finances don't drift in 30 years: revenue 2.70-2.72x the cap, profit 0.5x, 
 | save file, MB | 7 | 40 | 77 | 114 | 89 |
 
 Every other page's data takes under 0.7 s in season 30 (record book 0.6, all else under 0.2). The history file with old box scores is 132 MB by then.
-The offseason's steps don't slow down. Nothing else in the save grows in a way that matters.
+Next biggest in the save: the news archive (22 MB) and players, mostly retired (20 MB).
 
 ## Fixed (each its own commit)
-
 - **Bitter and Home's news** redid all finished seasons every week. Now worked out once; what they show is identical (compared word for word on saves
   from seasons 1, 10 and 30).
 - **Saves:** finished seasons' signings (4,000 a year) are packed. Old saves load; loading gives back the same league. A save made from now on can't
@@ -100,9 +98,8 @@ The offseason's steps don't slow down. Nothing else in the save grows in a way t
 - **New:** `tools/career_check.py` (run / report / time / real), `tools/real_career.json`, README section.
 
 ## The out-of-date checks, rerun (what moved from current-state.md)
-
 - **awards_check** (12 seasons): MVP QB 75%, RB 25%. Over the 144 seasons of all long leagues: **QB 71%, RB 29%** (real 85 / 15), so "RB MVPs rare"
-  (94% QB) is out of date and now reversed. Offensive Player of the Year RB 53 / WR 31 / QB 17 (real 50 / 15 / 35). Pro Bowl replacements 26 (was 28;
+  (94% QB) is out of date and now reversed (34% RB in this check's own leagues, 26% in hof_check's). Offensive Player of the Year RB 53 / WR 31 / QB 17 (real 50 / 15 / 35). Pro Bowl replacements 26 (was 28;
   real 40+).
 - **trade_check** (6 leagues x 3): 58.2 trades a league year (was 52.1; real 59.8). Star trades (10%+ of the cap) 1.0 (was 0.5; real 1.8). 1 illegal
   of 1,048 (was 0 of 937). Two later firsts for a team's next one: accepted 52 of 732 (want none).
@@ -112,7 +109,7 @@ The offseason's steps don't slow down. Nothing else in the save grows in a way t
   3.9). Nothing got worse.
 - **hof_check** (4 x 22): 4.3 inductees a year (was 3.9; real 4.5-5), first ballot 32% (32%), DBs 13% (11; real 19), RBs 18% (20; real 13).
 - **finance_check** (3 x 5): revenue 2.64x (2.63), profit **0.40x (was 0.48;** real 0.45-0.50), ticket $162, crowd 68,364, teams losing money **10%
-  (was 4.8%)**, all from the first two seasons' signing bonuses; 0.5x after that. Top team 1.45x (real 1.86).
+  (was 4.8%)**, mostly the first two seasons; about 0.5x after that. Top team 1.45x (real 1.86).
 - **team_sport_test** (league 101, 160 games): below-average QB with stacked / average / weak cast 11.6 / 8.0 / 4.6 wins, best QB 12.9 / 8.2 / 5.1,
   great QB on a bad roster 5.6, Generational 8.0. The two QBs look too close, but that's one pair of players and +/-0.7 wins of luck: over 1,662 QB
   seasons, QBs shown 80+ run +7.9 in passer rating and +3.6 points a game, those under 55 -7.3 and -3.5, and passer rating repeats year to year
@@ -120,8 +117,12 @@ The offseason's steps don't slow down. Nothing else in the save grows in a way t
 - **consistency_test**: matches as before; QB yards per attempt 0.47 / 0.63 and passer rating 6.4 / 8.1 still a bit too steady, WR yards 13% / 19%.
 
 ## How it was tested, and limits
-
-SCREENS_LINE
-- Not run: the full scoreboard, and any of this on tonight's combined code. Worth repeating once the night's jobs are in: `career_check.py run --real
-  302,303,304 --fast "" ` (about 15 minutes).
+After the last merge of `overnight-dec16` (a7aee0b), on the merged code:
+- `same_results.py --ref overnight-dec16`, 2 leagues x 2 seasons: identical at every checkpoint. An earlier run said "different", because
+  `overnight-dec16` had gained new jobs that weren't in this branch yet; this run compares only these changes.
+- Home and Bitter, old code against new: word for word the same in seasons 1, 10 and 30, three weeks each.
+- Old-format saves from seasons 1, 10 and 30 load; saved and loaded again (twice) the signings and contracts are the same.
+- `screens_check.py` on midseason, season complete and a season-30 save: 309 steps, 0 problems. Home and Bitter looked at in season 30.
+- **Not run:** full scoreboard, realism_check, integration_check, news_check, bitter_check. The long-career numbers were not repeated on tonight's
+  combined code. Worth doing once the jobs are in: `python tools/career_check.py run --real 302,303,304`.
 - After season 10 the real-game column is one league, so single numbers there are noisy. No team was run by a human.
