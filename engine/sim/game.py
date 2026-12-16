@@ -1030,6 +1030,7 @@ class Game:
             over = team_.fatigue[p.id] - team_.fatigue_limit(p)
             if over > 0:
                 rate *= 1 + T.FATIGUE_INJURY_K * over
+            rate *= max(1.0, team_.muscle)      # strength coach (injuries.spared below takes back the rest)
             if rng.random() < rate:
                 team = off if p.id in off.by_id else deff
                 if p.id in team.injured or p.id in team.out:
@@ -1052,6 +1053,9 @@ class Game:
             grp, lo, hi = injuries.length_group((r - T.INJURY_SHAKEN_SHARE) / (1 - T.INJURY_SHAKEN_SHARE))
             weeks = lo + int(rng.random() * (hi - lo + 1))
             kind = injuries.pick_kind(grp, u_kind)
+        if injuries.spared(kind, team.muscle, rng):
+            team.injured.pop(p.id, None)
+            return
         what = injuries.name(kind)
         if weeks == 0:
             msg = f"{team.abbrev}-{text.short_name(p)} was shaken up on the play ({what}) and will miss a few snaps."
