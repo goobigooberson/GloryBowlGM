@@ -38,6 +38,7 @@ from .awards_page import build_awards_tab
 from .history_page import build_history_tab, build_records_tab, build_hof_tab
 from .finances_page import build_finances_tab, build_league_finances_tab
 from .medical_page import build_medical_tab
+from . import cutdown_page
 
 
 class _NoGame:
@@ -75,6 +76,8 @@ def build_page():
                                         "Records", "Hall of Fame", "Game", "Finances", "League finances"]
     if not startup and not season.in_offseason(league):
         pages.remove("Draft")    # Blake: the Draft section shows only in the offseason (scouting is offseason-only)
+    if not startup and cutdown_page.showing(league):
+        pages.append(cutdown_page.PAGE)     # cut-down day (cutdown_page.py, Dec 16): only while it's on
     phase = season.offseason_phase(league)
     if startup:
         first_page = "Draft"
@@ -347,12 +350,19 @@ def build_page():
                         else:
                             opp_rec = f" ({season.record_text(rec[opp.id])})"
                         line = f"This week: {tag}{where} {opp.name}{opp_rec}"
+            if cutdown_page.cutdown.step(league):
+                top, line = f"{league.season} cut-down day", cutdown_page.step_line(league)
             two_lines(top, line)
             rep = league.offseason_report
             if pre and rep and rep.get("season") == league.season:
                 bar_btn("", lambda: popups.open_offseason(), "flat", "description") \
                     .props('aria-label="Offseason report"') \
                     .tooltip("Offseason report: retirements, the draft, undrafted signings and cuts this offseason")
+            if cutdown_page.cutdown.step(league):
+                bar_btn("Go to cut-down day", lambda: go(cutdown_page.PAGE), "go", "content_cut") \
+                    .tooltip("Make your cuts, claim players off waivers and build your practice squad. Your staff can "
+                             "finish any of it for you there; then week 1 is next.")
+                return
             here = season.calendar(league)
             bar_btn("Sim week", lambda: sim_through(here), "go", "play_arrow") \
                 .tooltip("Play every game this week" + (" (yours too)" if g is not None and not g["played"] else "")
@@ -412,6 +422,7 @@ def build_page():
         if not startup:
             home_tab = ui.tab("Home")        # the overview (home_page.py)
             roster_tab = ui.tab("Roster")
+            cutdown_tab = ui.tab(cutdown_page.PAGE)     # between the preseason and week 1
             contracts_tab = ui.tab("Contracts")
             trades_tab = ui.tab("Trades")    # player trades (trade_page.py, Oct 23)
             staff_tab = ui.tab("Staff")      # your coaching staff and the carousel (staff_page.py)
@@ -481,7 +492,7 @@ def build_page():
 
     def noop(*_a, **_k):
         return None
-    refresh_roster = refresh_contracts = refresh_depth = refresh_counts = refresh_schedule = noop
+    refresh_cutdown = refresh_roster = refresh_contracts = refresh_depth = refresh_counts = refresh_schedule = noop
     refresh_staff = noop
     refresh_trades = noop
     refresh_standings = refresh_stats = refresh_playoffs = refresh_news = refresh_awards = noop
@@ -507,6 +518,11 @@ def build_page():
                         home_stale["yes"] = True
             with ui.tab_panel(roster_tab).classes("p-0"):
                 refresh_roster = build_roster_tab()
+            with ui.tab_panel(cutdown_tab).classes("p-0"):
+                refresh_cutdown = lazy(cutdown_page.PAGE, cutdown_page.build_cutdown_tab(
+                    run_step=lambda text, fn: cutdown_step(text, fn),
+                    on_change=lambda: (season_bar.refresh(), refresh_roster(), refresh_depth(), refresh_counts(),
+                                       refresh_contracts(), refresh_home())))
             with ui.tab_panel(contracts_tab).classes("p-0"):
                 refresh_contracts = build_contracts_tab(
                     on_change=lambda: (season_bar.refresh(), team_banner.refresh(), refresh_roster(),
@@ -639,12 +655,32 @@ def build_page():
                 sim_label.text = f"Simming: {season.week_label(league)}..."
                 sim_bar.value = (season.calendar(league) - first) / max(1, target - first + 1)
                 await run.io_bound(season.play_week, league)
+                if cutdown_page.cutdown.step(league):
+                    break               # cut-down day: your cuts, claims and practice squad come first
             done = True
         if not done:
             return
         mark_changed()
         after_games(follow_week=True)
+        if cutdown_page.cutdown.step(league):
+            go(cutdown_page.PAGE)
+            ui.notify("The preseason is over: it's cut-down day. Make your cuts, or let your staff finish it.",
+                      type="positive", position="top")
         show_cap_hold()
+
+    async def cutdown_step(text, fn):
+        """One step of cut-down day (cutdown_page.py), with the progress window."""
+        if sim["busy"]:
+            return
+        done = False
+        async with one_at_a_time(text, 0.5):
+            await run.io_bound(fn, league)
+            done = True
+        if done:
+            mark_changed()
+            after_games(follow_week=True)
+            if cutdown_page.cutdown.results_showing(league):
+                ui.notify("Rosters are set. Week 1 is next.", type="positive", position="top")
 
     # ---- The salary cap deadlines (real NFL: under the cap when the league year and the
     # regular season start; season.cap_hold) -------------------------------------------
@@ -819,6 +855,12 @@ def build_page():
         game_ctrl.watch()
 
     def after_games(follow_week):
+        if cutdown_page.showing(league) != (cutdown_page.PAGE in pages):
+            (pages.remove if cutdown_page.PAGE in pages else pages.append)(cutdown_page.PAGE)
+            section_nav.refresh()
+            if showing["page"] not in pages:
+                go("Home")
+        refresh_cutdown()
         season_bar.refresh()
         page_row.refresh()              # the page badges (offers waiting, options due)
         team_banner.refresh()

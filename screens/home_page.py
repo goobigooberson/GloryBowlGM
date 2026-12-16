@@ -13,6 +13,7 @@ from html import escape
 
 from nicegui import background_tasks, run, ui
 
+from engine import cutdown
 from engine import news
 from engine import playoffs as po
 from engine import season
@@ -239,6 +240,11 @@ def build_home_tab(go, watch, open_summary, on_change):
         # kind: attn-urgent (game-day shortfalls), attn-trade (trade calls, staff requests),
         # attn-info (injured reserve, activations, roster notes)
         items = []
+        if cutdown.step(league):
+            from .cutdown_page import PAGE, step_line
+            items.append({"tag": PAGE, "kind": "attn-urgent", "html": escape(step_line(league)) + '.<div class="legend">'
+                          "Your cuts to 53, waiver claims and your practice squad, then week 1.</div>",
+                          "buttons": [("Go to cut-down day", lambda: go(PAGE), True)]})
         for i, r in enumerate(season.staff_requests(league)):
             items.append({"tag": "Staff asks", "kind": "attn-trade", "html": escape(r["why"]),
                           "buttons": [("Approve", lambda i=i: answer(i, True), True),
