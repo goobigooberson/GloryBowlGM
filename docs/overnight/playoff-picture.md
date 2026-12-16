@@ -34,7 +34,22 @@
 - What counts as a mismatch in a preview: 14 places between two units (`PREVIEW_GAP`).
 
 ## Test results
-RESULTS
+- Spreads, 12 leagues the knobs were not set on (seeds 700-711) x 3 seasons, real game sim, 9,792 games (real NFL
+  2015-25 in brackets): favorites win 65.0% (66.3%), margins scatter 12.6 points (12.7), average miss 10.0 (9.8),
+  average spread 4.8 (5.2), favorites beat the spread 50.5% (48.6%). Run before the last `odds.py` fix and the merge.
+- Rerun on the merged code, 10 leagues x 2 seasons: 64.5%, scatter 12.4, miss 9.9. Not an independent test: its seeds
+  (900-909) are among those the knobs were set on, though which teams were drafted differs.
+- Spreads are a little smaller than real ones, with more near-even games (32% under 3 points, real 23%).
+- Playoff odds (700-711): 40-60% chances came true 51% of the time, 75-90% chances 85%, 2-10% chances 5%; the weakest
+  spot was 60-75% chances, 71%. Division and title odds fit too. 0.17 s a week typically, 0.37 s at worst, with six
+  leagues running at once.
+- Marks: 0 wrong in those seasons; 0 wrong in 48 made-up seasons, each finished 640 ways from every week 10-17.
+- The picture's seeds and the settled odds matched the real playoff field in 18 of 18 finished seasons.
+- Looking at every page's numbers each week, or never: same league after the rest of a season and 8 offseason steps
+  (all 64 parts of the fingerprint; fast stand-in games). Save and reload gives the same odds, marks and previews.
+- `screens_check`: 7 saves (preseason, weeks 8, 12, 16, 18, playoffs, season over), 790 steps, 0 problems; after the
+  merge 3 of them again (preseason, week 18, playoffs), 339 steps, 0 problems.
+- NOT run: the scoreboard and `realism_check` (no game sim or roster rule was changed), and Blake's own saves.
 
 ## Known gaps
 - Each weekly preview is built from the same handful of sentence shapes; they will read alike over a season.
