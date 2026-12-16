@@ -13,6 +13,8 @@ class BoxScore:
         self.game = game
         self.players = defaultdict(_blank)     # player id -> stat -> value
         self.owner = {}                        # player id -> team index
+        self.film = {}                         # what only the coaches' film shows (benching.py; not saved, not a
+                                               # stat): player id -> [pass plays, how they went for him]
         self.team = [defaultdict(float), defaultdict(float)]
         self.quarter_points = [[0, 0, 0, 0], [0, 0, 0, 0]]
         self.drives = []
@@ -47,6 +49,20 @@ class BoxScore:
             self.owner.setdefault(pid, team_idx)
             self.players[pid][key] += 1
 
+    def _pass_film(self, res):
+        """A pass play for the coaches' film: linemen who were beaten, defensive backs
+        and what was caught on them (yards, 20 a touchdown, back 45 an interception)."""
+        by_id = [t.by_id for t in self.game.teams]
+        for pid in (*res.on_field_off, *res.on_field_def):
+            p = by_id[0].get(pid) or by_id[1].get(pid)
+            if p is not None and p.position in ("T", "G", "C", "CB", "S"):
+                self.film.setdefault(pid, [0, 0])[0] += 1
+        if res.beat is not None and res.beat.id in self.film:
+            self.film[res.beat.id][1] -= 1
+        d = res.cover_def
+        if res.kind == "pass" and d is not None and d.id in self.film:
+            self.film[d.id][1] -= (res.yards + 20 * res.td if res.complete else 0) - 45 * res.interception
+
     # ---- crediting a play ----
     def credit(self, res, off_idx, before):
         """Credit stats for a scrimmage play that counted (not erased by a penalty)."""
@@ -54,6 +70,8 @@ class BoxScore:
         t = self.team[off_idx]
         dt = self.team[d_idx]
         kind = res.kind
+        if kind in ("pass", "sack"):
+            self._pass_film(res)
         if kind in ("run", "sneak", "scramble"):
             r = res.rusher
             self.add(r, off_idx, "rush_att")
