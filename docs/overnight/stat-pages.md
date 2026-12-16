@@ -29,6 +29,7 @@
 - Speed, full season: every view and category opened in 0.5 s or less in the browser, including a 0.25 s wait. With 20 seasons of made-up archive (50,400 lines): a season's table 15 ms, all leaders 66 ms.
 - Old saves: the new fields stripped from a finished season and from weeks 1-4 of a season in progress; no errors, "-" and notes as intended.
 - Final code: a full season plus offseason built with fast games (`make_test_saves.py`, 19 saves), no errors; `screens_check.py` on 4 real-game saves (midseason, season complete, free agency, training camp): 364 steps, 0 problems. A finished season read back from a saved file gives the same log totals and team rankings as before the save.
+- After merging the medical job: real-game test saves rebuilt, `screens_check.py` on 2 saves (185 steps, 0 problems); starts 22 a team game, 532 coverage targets a team.
 
 **Known gaps**
 - The sim sends most beaten blocks to the tackles, so guards and centers are charged little. That is the sim's blocking model, not the recording.
