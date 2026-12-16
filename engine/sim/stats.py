@@ -126,8 +126,11 @@ class BoxScore:
             t["sacked"] += 1
             t["sacked_yds"] += -res.yards
             t["dropbacks"] += 1
-            if res.beat is not None:
-                self.add(res.beat, off_idx, "sk_alw")     # the blocker who was beaten on the play
+            if res.beat is not None and any(x is res.pressure_by for x in res.sackers):
+                # Sacks allowed: the man he was blocking got the sack. When somebody else cleans up it's
+                # charged to nobody (charging the first man beaten gave the average tackle 14 a
+                # season; the most any NFL tackle was charged with in 2024 was 12).
+                self.add(res.beat, off_idx, "sk_alw")
             share = 1.0 / len(res.sackers) if res.sackers else 0
             for s in res.sackers:
                 self.add(s, d_idx, "sacks", share)
