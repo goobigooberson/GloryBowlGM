@@ -79,9 +79,10 @@ def log_html(league, p, season):
     edge = {cs[0][0] for _cat, cs in cats}
 
     def numbers(s, deep=True):
-        return "".join(f"<td{line if key in edge else ''}>"
-                       f"{'-' if not deep and (key == 'sk_alw' or key.startswith('cov_')) else _fmt(_val(s, key), how)}</td>"
-                       for key, _h, how in cols)
+        def text(key, how):
+            blank = not deep and (key == "sk_alw" or key.startswith("cov_"))
+            return "-" if blank else _fmt(_val(s, key), how)
+        return "".join(f"<td{line if key in edge else ''}>{text(key, how)}</td>" for key, _h, how in cols)
 
     head1 = "<th colspan='6'></th>" + "".join(
         f"<th colspan='{len(cs)}' style='text-align:center;border-left:1px solid var(--line)'>{escape(cat)}</th>"

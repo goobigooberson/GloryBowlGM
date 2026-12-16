@@ -206,7 +206,8 @@ def team_summary_html(league, team_id, phase, season=None):
         rows.append(("Playoffs", s["playoff_result"]))
     if h["seasons"]:
         rows += [("Seasons before", str(h["seasons"])),
-                 ("Record through then" if past is not None else "All-time record", f"{h['w'] + rec['w']}-{h['l'] + rec['l']}"
+                 ("Record through then" if past is not None else "All-time record",
+                  f"{h['w'] + rec['w']}-{h['l'] + rec['l']}"
                                      + (f"-{h['t'] + rec['t']}" if h["t"] + rec["t"] else "")),
                  ("Earlier playoff trips", str(h["playoffs"])),
                  ("Earlier Glory Bowl titles", str(h["titles"]))]
