@@ -302,7 +302,7 @@ class Worker:
             btn = p.locator(".nav-hub-btn", has_text=re.compile(rf"^\s*{re.escape(section)}\s*$"))
             if not self._appears(btn, timeout=1500):
                 continue                            # not shown at this time of year (e.g. Draft in season)
-            if section == "Draft" and p.locator(".subnav-btn").filter(has_text="Draft").count() == 0 \
+            if section == "Draft" and p.locator(".subnav-btn", has_text=re.compile(r"^\s*Draft\s*\d*\s*$")).count() == 0 \
                     and p.locator(".dviews, .dtop").count() == 0:
                 self.draft_room(btn)
                 continue
