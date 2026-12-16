@@ -17,6 +17,7 @@ class BoxScore:
         self.quarter_points = [[0, 0, 0, 0], [0, 0, 0, 0]]
         self.drives = []
         self.scoring = []
+        self._first_snap = set()               # (team index, side): its starters are credited
 
     # ---- helpers ----
     def _p(self, player, team_idx):
@@ -43,9 +44,13 @@ class BoxScore:
         self.quarter_points[team_idx][q] += pts
 
     def snaps(self, ids, team_idx, key):
+        starting = (team_idx, key) not in self._first_snap
+        self._first_snap.add((team_idx, key))
         for pid in ids:
             self.owner.setdefault(pid, team_idx)
             self.players[pid][key] += 1
+            if starting:
+                self.players[pid]["gs"] = 1    # a start, the NFL's way: on the field for his unit's first play
 
     # ---- crediting a play ----
     def credit(self, res, off_idx, before):
@@ -106,6 +111,14 @@ class BoxScore:
                     self.add(res.interceptor, d_idx, "def_td")
             if res.pd_by is not None:
                 self.add(res.pd_by, d_idx, "pd")
+            if res.cover_def is not None and res.receiver is not None:
+                # Thrown at the man covering the target ("in coverage": who he had, not who tackled).
+                self.add(res.cover_def, d_idx, "cov_tgt")
+                if res.complete:
+                    self.add(res.cover_def, d_idx, "cov_cmp")
+                    self.add(res.cover_def, d_idx, "cov_yds", res.yards)
+                    if res.td:
+                        self.add(res.cover_def, d_idx, "cov_td")
         elif kind == "sack":
             qb = res.passer
             self.add(qb, off_idx, "sacked")
@@ -113,6 +126,8 @@ class BoxScore:
             t["sacked"] += 1
             t["sacked_yds"] += -res.yards
             t["dropbacks"] += 1
+            if res.beat is not None:
+                self.add(res.beat, off_idx, "sk_alw")     # the blocker who was beaten on the play
             share = 1.0 / len(res.sackers) if res.sackers else 0
             for s in res.sackers:
                 self.add(s, d_idx, "sacks", share)
