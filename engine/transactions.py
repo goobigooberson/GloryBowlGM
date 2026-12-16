@@ -846,6 +846,11 @@ def process_waivers(league, injuries, recovering, cal, label, records=None, rng=
     league.waivers = [w for w, r in zip(league.waivers, ready) if not r]
     if not pending:
         return
+    if same_spot:
+        # Best players first: AI teams have only so many claims, and in the order the cuts were
+        # made they spent them on the first teams' cuts (yours are always first).
+        from .league import roster_value
+        pending.sort(key=lambda w: (-roster_value(league.player(w["pid"])), w["pid"]))
     order = waiver_order(league, records)
     claims_left = {t.id: _cutdown_claims(league, t.id) if same_spot else 1 for t in order}
     # Each team's players by position, built once (rebuilt for a team after it claims):
