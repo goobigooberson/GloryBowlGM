@@ -281,6 +281,21 @@ PART = {
 }
 
 
+# Pulled, strained and torn muscles (the strength coach's department, medical.py): about 3 in
+# 10 injuries. Tendons (Achilles), ligaments, bones, bruises and heads aren't in it.
+MUSCLE = {"hamstring_tight", "groin_tight", "calf", "hamstring", "groin", "quad", "calf_strain", "back_strain",
+          "abdominal", "hamstring_bad", "core_surgery", "torn_quad", "torn_calf", "muscle_tear", "pectoral"}
+
+
+def spared(kind, muscle, rng):
+    """Does a team's strength coach keep this injury from happening? muscle: his multiplier
+    on muscle injuries (medical.py, 1.0 = average). The caller first rolls injuries at
+    max(1, muscle) times the usual rate; this takes back what shouldn't be there, so muscle
+    injuries end up at `muscle` times the usual and every other kind exactly at the usual."""
+    keep = (muscle if kind in MUSCLE else 1.0) / max(1.0, muscle)
+    return keep < 1.0 and rng.random() >= keep
+
+
 def recovery(kind):
     """(rating points off while playing listed, aggravation chance per game
     played listed, flare-up chance per game in his first games back)."""
