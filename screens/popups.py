@@ -105,7 +105,9 @@ class _Host:
 
 def install():
     """The game page calls this once: links open pop-ups from then on."""
+    from . import postgame
     ui.add_head_html(_CSS)
+    postgame.add_css()
     ui.add_body_html(_JS)
     host = _Host()
     context.client.fof_popups = host
@@ -130,6 +132,12 @@ def set_view_team(handler):
 
 def _host():
     return getattr(context.client, "fof_popups", None)
+
+
+def any_open():
+    """Is a pop-up open over the page? (Keyboard shortcuts wait until it's closed.)"""
+    host = _host()
+    return bool(host and host.open)
 
 
 def show_player(pid):
@@ -214,17 +222,17 @@ def open_game(gid):
     if windows.pop_out("game", gid):
         return
     from engine import season as S
-    from . import schedule_page as SP
+    from . import postgame
     league = state.league
     g = next((x for x in S.all_games(league) if x["id"] == gid), None)
     if g is None or not g["played"]:
         return
-    dialog, head, body = _popup(_px(900))
+    dialog, head, body = _popup(_px(1080))
     with head:
         _title_row(dialog, "Game summary")
     with body:
         with ui.element("div").classes("report px-6 py-5 m-4"):
-            SP.game_box(league, g)
+            postgame.draw(league, g)
 
 
 def open_team(tid):
