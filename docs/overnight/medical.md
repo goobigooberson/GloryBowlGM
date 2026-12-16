@@ -40,6 +40,9 @@ No study found that isolates one trainer or strength coach.
   trainer turns some two-game injuries into one, and a bad one never stretches a one-gamer.
 - Best vs worst eighth of trainers: 126 vs 140 player-games missed, 2.3 vs 3.8 setbacks (effects off:
   137 vs 136, 2.7 vs 3.0). Strength coaches: 6.4 vs 8.5 muscle injuries (off: 7.2 vs 7.6).
+- The larger run (96 made-up-game seasons each way) agrees on the totals: 799.0 vs 798.7 injuries, 5.70
+  vs 5.70 weeks. It puts the staff gaps lower, and is the better guide to them: trainers 133 vs 138 games
+  missed and 2.9 vs 3.4 setbacks; strength coaches 7.4 vs 8.6 muscle injuries.
 - Screens check on 4 saves: 353 steps, 0 problems. The page's last touch-up (ranks, offseason tags) was
   checked after it on 2 saves, Medical page only. Same seed gave the same league twice (fast games, one
   season and offseason). Save and reload keeps injuries and games missed.
