@@ -134,8 +134,7 @@ def _from_history(league):
         if g["played"]:
             for tid in (g["home"], g["away"]):
                 cals.setdefault(tid, set()).add(SE.game_calendar(league, g))
-    label_cal = {SE.game_label(league, g): SE.game_calendar(league, g) for g in SE.all_games(league)}
-    label_cal["Training camp"] = 1
+    label_cal = _label_weeks(league)
     missed = {}
     for r in league.injury_history:
         if r["season"] == league.season and r["weeks"] > 0 and r["team"]:
@@ -148,9 +147,38 @@ def _from_history(league):
     return out
 
 
+def _label_weeks(league):
+    """{the injury history's game label: calendar week} this season."""
+    from . import season as SE
+    out = {SE.game_label(league, g): SE.game_calendar(league, g) for g in SE.all_games(league)}
+    out["Training camp"] = 1
+    return out
+
+
 # ---------------------------------------------------------------------------
 # The Medical page
 # ---------------------------------------------------------------------------
+# A player listed Questionable or Doubtful, or in the concussion protocol, is shown without a
+# timetable (as everywhere in the game: state.injury_text): some Questionable players are
+# already known to the engine to be sitting out, and that's the coach's secret until game day.
+
+def injury_season(league):
+    """The season the page's totals are for: once the offseason has begun the league's
+    year is already the next one."""
+    from . import season as SE
+    return league.season - 1 if SE.in_offseason(league) else league.season
+
+
+def _listed(league, pid):
+    """'Questionable', 'Doubtful' or 'Concussion protocol' if that's all anyone outside knows
+    about his return, else None."""
+    from . import season as SE
+    if pid in league.reserve or _offseason(league):
+        return None
+    s = SE.injury_status(league, pid)
+    if s == "Concussion protocol" and league.injuries[pid].get("kind") != "concussion":
+        return None                          # a lingering one has a timetable
+    return s if s in ("Questionable", "Doubtful", "Concussion protocol") else None
 
 def _offseason(league):
     from . import season as SE
@@ -169,14 +197,20 @@ def hurt_players(league, tid):
         inj = league.injuries.get(pid)
         if _back_playing(league, pid) or (off and inj and inj["weeks"] <= 0):
             continue
-        out.append({"pid": pid, "injury": inj["part"] if inj else "Healthy again",
+        out.append({"pid": pid, "injury": inj["part"] if inj else _healed(league, pid),
                     "status": _status(league, pid),
                     "back": expected_return(league, pid), "reserve": reserve_text(league, pid),
-                    "risk": risk_word(inj), "risk_tip": risk_tip(inj),
+                    "risk": risk_word(inj, _listed(league, pid)), "risk_tip": risk_tip(inj, _listed(league, pid)),
                     "missed": games_missed(league).get(tid, {}).get(pid, 0),
                     "_weeks": _games_out(league, pid)})
     out.sort(key=lambda r: (-r["_weeks"], -r["missed"], r["pid"]))
     return out
+
+
+def _healed(league, pid):
+    """On a reserve list but healthy: what put him there."""
+    last = next((r for r in reversed(league.injury_history) if r["pid"] == pid and r["weeks"] > 0), None)
+    return f"{I.name(last['kind'])} (healed)" if last else "Healthy again"
 
 
 def _with_team(league, pid, tid):
@@ -245,7 +279,16 @@ def _games_out(league, pid):
     r = league.reserve.get(pid)
     if _season_done(league.injuries.get(pid)) or (r and r.get("season")):
         return 99
+    listed = _listed(league, pid)
+    if listed:
+        return {"Questionable": 0.2, "Doubtful": 1.2, "Concussion protocol": 1.1}[listed]
     return _return_cal(league, pid) - SE.calendar(league)
+
+
+def _done_this_season(league, pid):
+    """Can't play again this season, playoffs included."""
+    from . import season as SE
+    return _games_out(league, pid) >= SE.games_left(league)
 
 
 def expected_return(league, pid):
@@ -255,19 +298,18 @@ def expected_return(league, pid):
     r = league.reserve.get(pid)
     if _offseason(league):
         if _season_done(inj):
-            return f"Training camp, most likely ({_ready_share(league, pid, inj)} are ready for week 1)"
+            return f"Long rehab: {_ready_share(league, pid, inj)} are ready for week 1"
         return "Training camp"
-    if _season_done(inj) or (r and r.get("season")):
+    if _done_this_season(league, pid):
         return "Out for the season"
+    listed = _listed(league, pid)
+    if listed:
+        return {"Questionable": "Game-time decision", "Doubtful": "Unlikely for the next game; week to week",
+                "Concussion protocol": "When he's cleared (most miss 1 to 3 games)"}[listed]
     tid = r["team"] if r else inj["team"]
     cal = _return_cal(league, pid)
     if cal <= SE.calendar(league):
-        if r:
-            return "Ready now"
-        g = SE.team_current_game(league, tid)
-        if inj and inj["weeks"] <= 0 and inj["week"] < SE.calendar(league) and (g is None or not g["played"]):
-            return "Expected to play this week"
-        return "Expected to play next game"
+        return "Ready now"
     last = SE.PRESEASON_WEEKS + SE.n_weeks(league)
     if cal <= SE.PRESEASON_WEEKS:
         return "Before week 1"
@@ -280,8 +322,8 @@ def expected_return(league, pid):
         rnd = max(1, cal - last)
         rnd = 5 if rnd == 4 else rnd          # week 4 is the Pro Bowl's
         from . import playoffs as PO
-        where = "the " + (PO.championship_name(league) if rnd == 5 else PO.ROUND_NAMES[rnd])
-        return f"{where[0].upper()}{where[1:]}, if you're still playing"
+        where = PO.championship_name(league) if rnd == 5 else PO.ROUND_NAMES[rnd]
+        return f"{where}, if still playing"
     return "Out for the season"
 
 
@@ -306,6 +348,8 @@ def reserve_text(league, pid):
             return "Practice squad list: returns when healthy"
         if r.get("season"):
             return "Can't return this season (went on the list in camp)"
+        if _done_this_season(league, pid):
+            return "Stays on the list: no return this season"
         need = (TR.IR_MIN_GAMES if r["list"] == "IR" else TR.PUP_MIN_GAMES) - r["games"]
         if need > 0:
             return f"Must miss {need} more game{'s' if need != 1 else ''}"
@@ -315,8 +359,8 @@ def reserve_text(league, pid):
             return "Can be activated now" + (" (uses an IR return)" if r["list"] == "IR" else "")
         return "Can be activated once he's healthy"
     weeks = TR.injured_weeks(league, league.injuries, pid)
-    if weeks <= 0:
-        return "None needed"
+    if weeks <= 0 or _listed(league, pid):
+        return "None needed for now"
     if league.practice.get(pid) is not None:
         return "On the practice squad: no 53-man spot to free"
     inj = league.injuries[pid]
@@ -326,12 +370,12 @@ def reserve_text(league, pid):
         if weeks >= TR.IR_AT_WEEKS:
             return ("PUP" if inj.get("carryover") else "Injured reserve") + " at final cuts: misses at least 4 games"
         return "None needed: hold his spot"
-    if _season_done(inj):
-        return "Injured reserve: frees his spot, out for the season"
+    if _season_done(inj) or _done_this_season(league, pid):
+        return "Injured reserve frees his spot: he's done for the season"
     if weeks >= TR.IR_AT_WEEKS:
         return (f"Injured reserve fits: he'd miss 4 games anyway ({left} of {TR.IR_RETURNS} returns left)"
-                if left > 0 else "Injured reserve: frees his spot, but your returns are used up")
-    return f"Injured reserve would cost him {TR.IR_MIN_GAMES} games; hurt for {weeks}"
+                if left > 0 else "Injured reserve frees his spot, but no returns are left")
+    return f"Not worth it: injured reserve costs {TR.IR_MIN_GAMES} games, he needs about {weeks}"
 
 
 # Risk words: the real chances by body part (injuries.RECOVERY), before anything your staff
@@ -340,12 +384,12 @@ RISK_PLAYING = (0.035, 0.065)          # chance per game played through it: low 
 RISK_BACK = (0.055, 0.095)             # chance over his first 4 games back
 
 
-def _risk(inj):
+def _risk(inj, listed=None):
     """(chance, playing through it?) that it comes back, or (None, None)."""
     if not inj or not inj.get("kind"):
         return None, None
     _hurt, aggravate, flare = I.recovery(inj["kind"])
-    if "weeks" in inj and inj["weeks"] <= 0:
+    if listed == "Questionable":
         return aggravate, True
     return 1 - (1 - flare) ** I.COMEBACK_GAMES, False
 
@@ -355,13 +399,13 @@ def _word(chance, playing):
     return "Low" if chance < lo else "Moderate" if chance < hi else "High"
 
 
-def risk_word(inj):
-    c, playing = _risk(inj)
+def risk_word(inj, listed=None):
+    c, playing = _risk(inj, listed)
     return "-" if c is None else _word(c, playing)
 
 
-def risk_tip(inj):
-    c, playing = _risk(inj)
+def risk_tip(inj, listed=None):
+    c, playing = _risk(inj, listed)
     if c is None:
         return ""
     part = I.PART.get(inj["kind"], "this kind of")
@@ -378,6 +422,15 @@ def _an(part):
     return part if part.startswith("this") else ("an " if part[0] in "aeiou" else "a ") + part
 
 
+BACK_SHOWN_WEEKS = 6        # a backup who hasn't played since isn't "just back" forever
+
+
+def _healed_week(league, pid, labels):
+    r = next((r for r in reversed(league.injury_history)
+              if r["pid"] == pid and r["season"] == league.season and r["weeks"] > 0), None)
+    return labels.get(r["game"], 1) + r["weeks"] if r else 0
+
+
 def back_players(league, tid):
     """Players back from an injury within their last few games (it can still flare up), newest
     first: [{pid, injury, games_back, games_left, missed, risk, risk_tip, status}]."""
@@ -385,8 +438,11 @@ def back_players(league, tid):
         return []
     from . import season as SE
     out = []
+    labels, now = _label_weeks(league), SE.calendar(league)
     for pid, rec in league.recovering.items():
         if rec["team"] != tid or not _with_team(league, pid, tid) or not _back_playing(league, pid):
+            continue
+        if _healed_week(league, pid, labels) < now - BACK_SHOWN_WEEKS:
             continue
         back = I.COMEBACK_GAMES - rec["games"]
         _h, _a, flare = I.recovery(rec["kind"])
@@ -415,13 +471,12 @@ TOTALS = (("costly", "Injuries that cost games", "New injuries in games that kep
 def season_totals(league, tid):
     """This season's injuries against the league: [{key, label, tip, team, league, rank, ties,
     teams}] (rank 1 = fewest)."""
-    from . import season as SE
     n = {key: {t.id: 0 for t in league.teams} for key, _l, _t in TOTALS}
-    pre = {"Training camp"} | {SE.game_label(league, g) for g in league.preseason}
+    year = injury_season(league)
     for r in league.injury_history:
-        if r["season"] != league.season or r["weeks"] <= 0 or r["team"] not in n["costly"]:
+        if r["season"] != year or r["weeks"] <= 0 or r["team"] not in n["costly"]:
             continue
-        if r["game"] in pre:
+        if r["game"].startswith(("Training camp", "Preseason", "Hall of Fame")):
             n["camp"][r["team"]] += 1
         elif r["how"] in ("aggravated", "re-injured"):
             n["setbacks"][r["team"]] += 1
