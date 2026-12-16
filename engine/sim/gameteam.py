@@ -21,6 +21,9 @@ _DEFENSE_SLOTS = {"LE", "LDT", "RDT", "RE", "WLB", "MLB", "SLB", "CB1", "CB2", "
 _OFFENSE_POS = {"QB", "RB", "FB", "WR", "TE", "T", "G", "C"}
 _DEFENSE_POS = {"DE", "DT", "OLB", "ILB", "CB", "S"}
 _BACKS = {"RB", "FB"}
+# Who can be rested in garbage time (coach_rest): the regulars at these spots.
+_REGULARS = ("QB", "RB", "WR1", "WR2", "WR3", "TE1", "LT", "LG", "C", "RG", "RT",
+             "LE", "LDT", "RDT", "RE", "WLB", "MLB", "SLB", "CB1", "CB2", "NB", "FS", "SS")
 
 
 # Preseason playing time (Blake: the classic NFL pattern). Position families:
@@ -29,6 +32,11 @@ FAMILY = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE", "T": "OL",
           "DE": "DL", "DT": "DL", "OLB": "LB", "ILB": "LB", "CB": "DB", "S": "DB"}
 PRESEASON_STARTERS_SECS = {1: 450, 2: 900, 3: 1800, 4: 0}   # game number -> seconds starters play
 PRESEASON_SECOND_STRING_UNTIL = 2700                          # the 3rd string plays the 4th quarter
+
+
+def _PHI(z):
+    """Share of a normal draw that falls below z."""
+    return 0.5 * (1 + math.erf(z / math.sqrt(2)))
 
 
 class _StyleDice:
@@ -163,6 +171,9 @@ class GameTeam:
         for pid, pts in (hurt.items() if isinstance(hurt, dict) else ((p, T.PLAYING_HURT) for p in hurt)):
             if pid in self.form:
                 self.form[pid] -= pts
+        self._rest_dice = None       # set by the game (its own dice): see coach_rest
+        self._rest_coach = 0.0
+        self._rest_of = {}           # starter -> his own dice for garbage time
         self.edge = T.HOME_EDGE if is_home and not neutral else 0.0
         caps = league.captains.get(team_id, {})
         self.captain_z = {}
@@ -314,8 +325,47 @@ class GameTeam:
             resting |= self._second_string
         self.resting = resting
 
+    def coach_rest(self, lead, secs_left):
+        """Regular season and playoffs, at the start of every drive: who's done for the day
+        because the game is decided (either way). One number for the staff's caution this game
+        and one per regular, drawn once from the game's own dice, so a man who sits stays down
+        as the clock runs, and goes back in if the game gets close again. Rates by lead and
+        time: tuning.REST_* (real NFL). A regular with no healthy backup plays on."""
+        if abs(lead) < T.REST_MIN_LEAD or self._rest_dice is None:
+            self.resting = set()
+            return
+        if not self._rest_of:
+            d = self._rest_dice
+            self._rest_coach = d.gauss(0, 1)
+            for slot in _REGULARS:
+                p = self.starter(slot)
+                if p is not None and p.id not in self._rest_of:
+                    self._rest_of[p.id] = d.gauss(0, 1)
+        side = "lead" if lead > 0 else "trail"
+
+        def done(curve, z):
+            base, per_td, per_4min = curve[side]
+            x = base + per_td * (min(abs(lead), 42) - 21) / 7 + per_4min * (secs_left / 60 - 4) / 4
+            return _PHI(z) < 1 / (1 + math.exp(-x))
+        qb_out = done(T.REST_QB, self._rest_coach)
+        mine = math.sqrt(1 - T.REST_TOGETHER ** 2)
+        resting = set()
+        for pid, own in self._rest_of.items():
+            fam = FAMILY.get(self.by_id[pid].position)
+            if fam == "QB":
+                sits = qb_out
+            elif fam in ("DL", "LB", "DB"):
+                sits = done(T.REST_DB if fam == "DB" else T.REST_FRONT, T.REST_TOGETHER * self._rest_coach + mine * own)
+            else:
+                sits = qb_out and _PHI(own) < T.REST_WITH_QB[side].get(fam, 0.0)
+                if fam == "RB" and side == "trail" and not sits:
+                    sits = done({side: T.REST_RB_TRAIL}, T.REST_TOGETHER * self._rest_coach + mine * own)
+            if sits:
+                resting.add(pid)
+        self.resting = resting
+
     def _fresh_first(self, slot, ids, used):
-        """Preseason: put players who aren't resting first, from the same
+        """Preseason (and garbage time, coach_rest): put players who aren't resting first, from the same
         position family, including healthy players not listed at this spot."""
         natural = NATURAL.get(slot)
         fam = FAMILY.get(natural)
@@ -327,7 +377,8 @@ class GameTeam:
         fresh = [pid for pid in ids if pid not in self.resting and same(pid)]
         if not fresh:
             extra = [p for p in self.roster if self.available(p.id) and p.id not in used
-                     and p.id not in self.resting and p.id not in ids and FAMILY.get(p.position) == fam]
+                     and p.id not in self.resting and p.id not in ids and FAMILY.get(p.position) == fam
+                     and p.id not in self._rest_of]      # garbage time: no regular changes spots to fill in
             extra.sort(key=lambda p: self.rating_at(p, slot), reverse=True)
             fresh = [p.id for p in extra[:1]]
         # No fresh player left here: the second string comes back before the starters.
@@ -504,6 +555,8 @@ class GameTeam:
         cands = [p for p in self.roster if self.available(p.id) and p.id not in used]
         if not cands:
             return []
+        if self.resting and not self.preseason_game:
+            cands = [p for p in cands if p.id not in self.resting] or cands     # garbage time
         # Stay on the same side of the ball: a backup running back or tight end
         # fills in at receiver before a linebacker would.
         side = _OFFENSE_POS if slot in _OFFENSE_SLOTS else (_DEFENSE_POS if slot in _DEFENSE_SLOTS else None)

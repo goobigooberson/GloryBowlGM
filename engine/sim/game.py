@@ -97,6 +97,10 @@ class Game:
                       GameTeam(league, away_id, norms, rng, False, unavailable.get(away_id, ()),
                                neutral=neutral, preseason_game=pre.get(away_id), hurt=hurt.get(away_id, ()),
                                extra=extra.get(away_id, ()))]
+        for t in self.teams:
+            # Garbage time's own dice, so they don't move anyone else's (gameteam.coach_rest).
+            t._rest_dice = random.Random(f"rest-{seed}-{t.id}" if seed is not None else None)
+        self._rest_drive = None
         self.weather = weather or generate_weather(self.teams[0].abbrev, self.season, week, rng)
         self.state = GameState()
         self.box = BoxScore(self)
@@ -496,6 +500,12 @@ class Game:
         off_idx = st.poss
         def_idx = 1 - off_idx
         off, deff = self.teams[off_idx], self.teams[def_idx]
+        if not self.preseason and self._rest_drive != self.drive_no:
+            # A new drive: who's done for the day if the game is decided (starters' garbage time).
+            self._rest_drive = self.drive_no
+            left = max(0, 4 - st.qtr) * 900 + st.clock
+            for idx, t in enumerate(self.teams):
+                t.coach_rest(st.score[idx] - st.score[1 - idx] if 3 <= st.qtr <= 4 else 0, left)
         tempo = coach.tempo_for(st, off_idx)
 
         # Defense uses a timeout to save time when it's behind late.
