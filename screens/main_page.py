@@ -16,7 +16,7 @@ from engine import saves
 from engine import playoffs as po
 from engine import season
 from engine.scale import shown, seen
-from . import error_log, fa_results, nav, popups, theme
+from . import draft_board, error_log, fa_results, nav, popups, theme
 from .home_page import build_home_tab, CSS as HOME_CSS
 from .report_card import CSS as REPORT_CSS
 from .state import (state, FREE_AGENTS, team_starter_ids, mark_changed, save_now, save_copy,
@@ -24,6 +24,7 @@ from .state import (state, FREE_AGENTS, team_starter_ids, mark_changed, save_now
 from .contracts_page import build_contracts_tab
 from .trade_page import build_trade_tab
 from .staff_page import build_staff_tab
+from .draft_history_page import build_draft_history_tab
 from .draft_page import build_draft_tab
 from .roster_page import build_roster_tab
 from .depth_page import build_depth_tab
@@ -72,7 +73,7 @@ def build_page():
     # Draft page: no rosters, games or contracts yet), and the one to open on.
     startup = draft_day.in_startup(league)
     pages = ["Draft"] if startup else ["Home", "Roster", "Contracts", "Trades", "Staff", "Medical", "Draft", "Depth chart", "Position counts",
-                                        "Schedule", "Standings", "Stats", "Playoffs", "Bitter", "Awards", "History",
+                                        "Schedule", "Standings", "Stats", "Playoffs", "Bitter", "Awards", "History", "Draft history",
                                         "Records", "Hall of Fame", "Game", "Finances", "League finances"]
     if not startup and not season.in_offseason(league):
         pages.remove("Draft")    # Blake: the Draft section shows only in the offseason (scouting is offseason-only)
@@ -439,6 +440,7 @@ def build_page():
             news_tab = ui.tab("Bitter")      # the league's social media site (Blake's name, Oct 23)
             awards_tab = ui.tab("Awards")
             history_tab = ui.tab("History")          # league history, the record book, the Hall of Fame
+            drafts_tab = ui.tab("Draft history")     # every past class (draft_history_page.py, Dec 16)
             records_tab = ui.tab("Records")          # (history_page.py, Oct 25)
             hof_tab = ui.tab("Hall of Fame")
             league_fin_tab = ui.tab("League finances")   # every team's books (finances_page.py)
@@ -496,7 +498,7 @@ def build_page():
     refresh_staff = noop
     refresh_trades = noop
     refresh_standings = refresh_stats = refresh_playoffs = refresh_news = refresh_awards = noop
-    refresh_history = refresh_records = refresh_hof = noop
+    refresh_history = refresh_records = refresh_hof = refresh_drafts = noop
     refresh_finances = refresh_league_finances = refresh_medical = noop
     refresh_home = noop
 
@@ -577,6 +579,8 @@ def build_page():
                 refresh_awards = build_awards_tab()
             with ui.tab_panel(history_tab).classes("p-0"):
                 refresh_history = lazy("History", build_history_tab())
+            with ui.tab_panel(drafts_tab).classes("p-0"):
+                refresh_drafts = lazy("Draft history", build_draft_history_tab())
             with ui.tab_panel(records_tab).classes("p-0"):
                 refresh_records = lazy("Records", build_records_tab())
             with ui.tab_panel(hof_tab).classes("p-0"):
@@ -786,10 +790,25 @@ def build_page():
         unsigned_dialog.close()
         await next_phase(True)
 
+    def sure_before_draft(key):
+        """Ask before scouting ends, or before your staff takes over your draft (Dec 16).
+        True if it asked (the box's button carries on)."""
+        if key == "draft" and league.user_team_id is not None:
+            draft_board.confirm("Start the draft?", draft_board.scouting_ends_text(league), "Start the draft",
+                                lambda: next_phase(True), no="Keep scouting")
+            return True
+        if key == "drafting" and draft_day.your_slots(league):
+            draft_board.confirm("Let your staff finish the draft?", draft_board.staff_finishes_text(league),
+                                "Staff finishes the draft", lambda: next_phase(True), no="Back to the draft")
+            return True
+        return False
+
     async def next_phase(confirmed=False):
         from engine import free_agency as FA
         key = season.offseason_phase(league)[0] if season.in_offseason(league) else None
         if sim["busy"] or show_cap_hold():
+            return
+        if not confirmed and sure_before_draft(key):
             return
         if key == "resign" and not confirmed:
             lost = [r for r in FA.expiring_for_you(league) if r["why"]]
@@ -882,6 +901,7 @@ def build_page():
         refresh_news()
         refresh_awards()
         refresh_history()
+        refresh_drafts()
         refresh_records()
         refresh_hof()
         refresh_finances()

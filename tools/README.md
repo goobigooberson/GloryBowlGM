@@ -285,6 +285,7 @@ python tools/recenter.py --write      # then write the new centers into engine/s
 - `draft_check.py` - the draft vs the real NFL (`draft_report.txt`), incl. sections 14-15, the tight end checks
   against FOF8's "elite TEs fall past pick 8" exploit (rookie draft by true grade, public board and hindsight;
   startup draft vs real contract ranks; real data: `docs/research/te_draft.py`). ~10 min; `--startup-only` ~20 s
+- `comp_check.py` - compensatory draft picks: the real rules on made-up cases, picks a draft by round vs the real NFL, trading one, a save and reload mid-draft (~2 min)
 - `trade_check.py` - player trades vs the real NFL (`trade_report.txt`; real data: `docs/research/trade_research.py` -> `real_trades.json`): trades a league year and by phase, the deadline rush, deals per team, who's traded (position, age, contract size, stars), what comes back, how far out the picks are, legality; and the exploit checks (asks by position, quantity for quality, dumping bad contracts, buy low / sell high, lowballs). Made-up results, the game's own offseason. `--leagues 101,102,103,104,105,106 --seasons 3` (~4 min); `--calls 0` for a no-trades baseline
 - `career_mix_check.py` - aging and careers vs the real NFL (Oct 24): week-1 rosters by experience and age, the share
   of 9+ year veterans, starters' age and experience, leaving the league by experience and age, career length,
