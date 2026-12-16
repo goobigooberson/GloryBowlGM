@@ -1,0 +1,37 @@
+{
+ "about": "nflverse: games 2006-2025 (spread, carry-over, playoffs), snap counts 2013-2025 (regulars kept)",
+ "diff_sd": {
+  "mean": 6.247,
+  "min": 4.829,
+  "max": 7.339
+ },
+ "win_sd": {
+  "mean": 3.261,
+  "min": 2.704,
+  "max": 3.649
+ },
+ "r_win": {
+  "mean": 0.352,
+  "min": 0.178,
+  "max": 0.64
+ },
+ "r_diff": {
+  "mean": 0.419,
+  "min": 0.258,
+  "max": 0.695
+ },
+ "r_win2": {
+  "mean": 0.277,
+  "min": 0.055,
+  "max": 0.434
+ },
+ "playoff_back": {
+  "mean": 0.536,
+  "min": 0.333,
+  "max": 0.714
+ },
+ "regulars_kept": 0.717,
+ "champions_in_10": 7.5,
+ "champions_in_20": 13,
+ "miss_10_in_a_row": 1.7
+}
