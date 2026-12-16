@@ -417,6 +417,9 @@ def record_game(league, g, game):
                    for d in box.drives],
         "weather": (site + ". " if site else "") + game.weather.text(),
     }
+    from . import postgame
+    if postgame.keeps_log(league, g, game):
+        league.boxes[g["id"]]["log"] = postgame.pack_log(game)     # your games' play-by-play, kept to read later
     if getattr(game, "books", None) or getattr(league, "playcall_film", None):
         # Plays you called go on film for your next opponents (engine/sim/playcalling.py).
         from .sim import playcalling
