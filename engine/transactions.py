@@ -77,6 +77,10 @@ ELEVATE_ROUTINE = 0.3            # chance a team elevates one player for depth i
 CLAIM_MARGIN = 9.0               # claim a waived player only if this much better than your worst there
                                  # (at most one claim a team a week; real NFL: ~1.4 direct moves from one
                                  # team's 53 to another's per team-season, claims and trades together)
+# How many players an AI team claims at final cuts: teams out of 64 that claimed 0, 1, 2... in
+# the 2017 and 2025 cut-downs (44 players by 18 teams, 27 by 14). Before Dec 16 every team
+# claimed exactly one every year.
+CUTDOWN_CLAIMS = {0: 32, 1: 10, 2: 13, 3: 4, 4: 2, 5: 3}
 # Practice squads by position: real squads, 2018-25 (research session, docs/research/
 # real_movement_summary.md), per squad: WR 2.6, CB 1.5 (+0.3 DB), DT 1.35, T 1.35, TE 1.2,
 # RB 1.1, DE 1.0, G 0.95, S 0.9, ILB 0.9, OLB 0.7, QB 0.6, C 0.5, K 0.13 (avg 15.2 players).
@@ -819,10 +823,16 @@ def waiver_order(league, records=None):
     return sorted(order, key=lambda t: spot[t.id])
 
 
+def _cutdown_claims(league, tid):
+    """How many players this AI team claims at final cuts this year (real spread)."""
+    rng = random.Random(f"cutdown-claims-{league.settings.get('salt', '')}-{league.season}-{tid}")
+    return rng.choices(list(CUTDOWN_CLAIMS), weights=list(CUTDOWN_CLAIMS.values()))[0]
+
+
 def process_waivers(league, injuries, recovering, cal, label, records=None, rng=None, camp=None, same_spot=False):
     """Last week's waived players: teams in waiver order claim the ones who'd
-    clearly help them (AI teams at most one each; you, whoever you put a claim in
-    for: cutdown.put_in_claim); the rest become free agents (and the team that cut
+    clearly help them (AI teams one each at most, at final cuts CUTDOWN_CLAIMS; you,
+    whoever you put a claim in for: cutdown.put_in_claim); the rest become free agents (and the team that cut
     him may sign him to its practice squad). In camp a claim is judged
     against the team's 53-man level at the position (not its 90th man), and
     a team under 90 needn't cut anyone. same_spot (final cuts): the claiming
@@ -837,7 +847,7 @@ def process_waivers(league, injuries, recovering, cal, label, records=None, rng=
     if not pending:
         return
     order = waiver_order(league, records)
-    claimed_by = set()
+    claims_left = {t.id: _cutdown_claims(league, t.id) if same_spot else 1 for t in order}
     # Each team's players by position, built once (rebuilt for a team after it claims):
     # final cuts send ~1,100 players through waivers, and scanning the whole league for
     # every player-team pair took ~11 of final cuts' 15 seconds.
@@ -862,7 +872,7 @@ def process_waivers(league, injuries, recovering, cal, label, records=None, rng=
             if inherited is not None:
                 money.hits[p.id] = inherited
         for t in teams:
-            if t.id == w["team"] or t.id == you or t.id in claimed_by:
+            if t.id == w["team"] or t.id == you or not claims_left[t.id]:
                 continue
             vp = value(p, league, t.id)
             same = list(groups.get((t.id, p.position), ()))
@@ -884,7 +894,7 @@ def process_waivers(league, injuries, recovering, cal, label, records=None, rng=
                     continue
                 release(league, out.id, cal, label, "to make room")
             award_claim(league, injuries, recovering, p.id, t.id, w["team"], label)
-            claimed_by.add(t.id)
+            claims_left[t.id] -= 1
             build(t.id)
             if money is not None:
                 money.invalidate(t.id)
