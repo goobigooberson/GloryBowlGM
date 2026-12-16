@@ -185,6 +185,8 @@ MAKE_ROOM_GAIN = 5.0            # Oct 23 (Blake: "teams make room"): a team that
 # of them would sign with you for 40% of his price (FOF8's cheap-star exploit).
 SUMMER_WAVES = (6, 7)           # ...and in these waves an unsigned starter-caliber player's ask drops to the best
 # offer a team that would start him can actually fit (summer_asks; Blake chose both, Oct 23)
+# (Dec 15, tried and dropped: letting every AI team restructure up to 8% of the cap in these waves. It halved the
+# star-priced players left at camp, but teams then restructured far more than real ones and some ended up over the cap.)
 # ---- Knobs: players --------------------------------------------------------------------
 WINNER_K = 0.30                 # how much a winning team counts, for a player who most wants to win
 LOYALTY_K = 0.10                # how much a loyal player leans toward his old team (disloyal ones lean away)
@@ -1091,7 +1093,7 @@ def league_year_start(league, rng=None, draft_order=None):
         if tid == user:
             league.fa["pending"].append(pid)
             league.fa["status"][pid] = status
-            league.fa.setdefault("pending_old", {})[str(pid)] = old     # for his tag / tender price
+            league.fa.setdefault("pending_old", {})[pid] = old     # for his tag / tender price
             continue
         info = table[pid]
         w, role = willingness(league, tid, p, info, depth, quality)
@@ -2151,15 +2153,32 @@ def asking_terms(league, pid, tid, wave=None, table=None):
     return {"apy": apy, "years": years, "guaranteed": int(round(gtd * apy * years)), "gtd_share": gtd}
 
 
+GTD_MORE = 0.25         # each 10 points of guaranteed share over his ask: +2.5% (as before)
+GTD_SHORT = 0.6         # nothing guaranteed to a player who wants half guaranteed: worth 30% less to him
+OPTION_YEAR = 0.015     # each extra year with no guarantee: 1.5% less (it only ties him down)
+
+
 def offer_value(league, pid, apy, years, guaranteed, ask):
     """How a player weighs an offer against his ask: guaranteed money counts
-    extra; older players value more years, young ones less."""
+    extra; older players value more years, young ones less. Missing guaranteed
+    money costs an offer a lot, and extra years only count as far as they're
+    guaranteed like the ones he asked for: an unguaranteed year is the team's
+    option, not his (Dec 15: 5 years with nothing guaranteed used to pass for
+    a better deal than the short guaranteed one he wanted)."""
     p = league.player(pid)
     age = _age(league, p)
     gshare = guaranteed / max(1, apy * years)
-    v = apy * (1 + 0.25 * (gshare - ask["gtd_share"]))
-    v *= 1 + (0.04 if age >= 29 else 0.01) * (years - ask["years"])
-    return v
+    want = ask["gtd_share"]
+    v = apy * (1 + GTD_MORE * max(0.0, gshare - want))
+    wanted = want * ask["apy"] * ask["years"]
+    if wanted > 0:
+        v *= 1 - GTD_SHORT * want * max(0.0, 1 - guaranteed / wanted)
+    per_year = 0.04 if age >= 29 else 0.01
+    extra = years - ask["years"]
+    if extra <= 0:
+        return v * (1 + per_year * extra)
+    cover = min(1.0, gshare / want) if want > 0 else 0.0
+    return v * (1 + extra * (per_year * cover - OPTION_YEAR * (1 - cover)))
 
 
 def respond(league, pid, tid, apy, years, guaranteed, patience_key=None, ask=None, patience=3):
@@ -2208,6 +2227,13 @@ def _user_cap_room_after_offers(league, tid, exclude=None):
     return room
 
 
+def _pending_old(league, pid):
+    """The contract that just ran out for an expiring player (saves made before
+    Dec 15 may still hold it under a text id until they're loaded again)."""
+    rows = league.fa.get("pending_old", {})
+    return rows.get(pid) or rows.get(str(pid))
+
+
 def expiring_for_you(league):
     """Your expiring players in the exclusive window, best first: [{pid, status,
     ask, advice, why, tag, tenders}]. advice: your staff's recommendation
@@ -2228,7 +2254,7 @@ def expiring_for_you(league):
         info = table[pid]
         status = league.fa["status"].get(pid, _status(p))
         ask = asking_terms(league, pid, tid, table=table)
-        old = league.fa.get("pending_old", {}).get(str(pid))
+        old = _pending_old(league, pid)
         w, role = willingness(league, tid, p, info, depth, quality)
         key = important_reason(league, tid, p)
         row = {"pid": pid, "status": status, "ask": ask, "role": role, "why": key, "tag": None, "tenders": {}}
@@ -2279,7 +2305,7 @@ def tag_or_tender(league, pid, kind):
     if r is None:
         return False, "He isn't one of your expiring players any more."
     S = league.season
-    old = league.fa.get("pending_old", {}).get(str(pid))
+    old = _pending_old(league, pid)
     if kind == "tag":
         if not r["tag"]:
             return False, "Only an unrestricted free agent can be tagged, and one tag a year."

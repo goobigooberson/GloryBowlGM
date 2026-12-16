@@ -147,7 +147,7 @@ def trade_news(ctx, season):
             hello = _fresh(ctx, ("trade-hello", season), rng, [
                 f"Welcome to {ctx.city(s_to)}, {star.name}! {bitter.tag(ctx, s_to)}",
                 f"We've acquired {pos_abbr(star)} {star.name} from the {ctx.full(s_from)}. {bitter.tag(ctx, s_to)}",
-                f"Trade alert: {star.name} is a {ctx.nick(s_to)[:-1] if ctx.nick(s_to).endswith('s') else ctx.nick(s_to)}. {bitter.tag(ctx, s_to)}",
+                f"Trade alert: {star.name} is joining the {ctx.nick(s_to)}. {bitter.tag(ctx, s_to)}",
                 f"Say hello to {star.name}. {bitter.tag(ctx, s_to)}",
                 f"Officially official: {pos_abbr(star)} {star.name} joins the {ctx.nick(s_to)}. {bitter.tag(ctx, s_to)}"])
             if hello and known:

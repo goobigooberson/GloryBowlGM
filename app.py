@@ -30,6 +30,9 @@ from screens.state import state
 windows.install_in_window_process()
 
 from engine import saves
+from screens import error_log
+
+error_log.install()     # errors go to saves/error-log.txt, with a note on the screen
 
 # Testing only: "--saves-dir=<folder>" uses another saves folder, so tests
 # never touch your real saves.

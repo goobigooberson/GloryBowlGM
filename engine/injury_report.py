@@ -174,6 +174,8 @@ class InjuryReport:
                 del self.injuries[pid]         # a Questionable listing for this week's game: done
                 continue
             inj["weeks"] -= 1
+            if inj["weeks"] <= 0 and inj.get("initial", 0) >= I.SEASON_ENDING_WEEKS and not inj.get("carryover"):
+                inj["weeks"] = 1               # out for the season means the season, however early he was hurt
             if inj["weeks"] > 0:
                 self.set_status(pid, inj, cal + 1)
                 continue

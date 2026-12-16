@@ -193,6 +193,11 @@ def build_stats_tab():
     one_team_opts = {t.id: t.name + (" (your team)" if t.id == league.user_team_id else "")
                      for t in sorted(league.teams, key=lambda t: t.name)}
 
+    def past_season():
+        """Last season, while the new one has no games yet (None otherwise)."""
+        s = ST.shown_season(league)
+        return s if s != league.season else None
+
     with ui.row().classes("w-full px-8 pt-4 items-center gap-4"):
         ui.toggle(["Team summary", "League leaders", "Player stats", "Team stats"], value=view["mode"],
                   on_change=lambda e: set_view(mode=e.value)) \
@@ -200,7 +205,11 @@ def build_stats_tab():
 
         @ui.refreshable
         def controls():
-            has_playoffs = bool(ST.team_games(league, ST.PLAYOFFS))
+            past = past_season()
+            has_playoffs = bool(ST.past_team_games(league, past, ST.PLAYOFFS) if past
+                                else ST.team_games(league, ST.PLAYOFFS))
+            if past and view["mode"] != "Team summary":
+                ui.label(f"{past} season (last season)").classes("condensed text-xl")
             ui.toggle({ST.REGULAR: "Regular season", ST.PLAYOFFS: "Playoffs"}, value=view["phase"],
                       on_change=lambda e: set_view(phase=e.value)) \
                 .props("no-caps unelevated toggle-color=green-10 color=white text-color=grey-9"
@@ -230,7 +239,7 @@ def build_stats_tab():
             # Shown even before any games: the schedule and franchise history.
             ui.html(team_summary_html(league, view["summary_team"], view["phase"]), sanitize=False).classes("w-full")
             return
-        if not ST.team_games(league, view["phase"]):
+        if not past_season() and not ST.team_games(league, view["phase"]):
             ui.label("No games played yet." if view["phase"] == ST.REGULAR else "No playoff games yet.") \
                 .classes("condensed text-2xl")
             ui.label("Stats count regular-season and playoff games only; preseason games don't count.") \
@@ -245,11 +254,15 @@ def build_stats_tab():
 
     def leaders_view():
         mine = league.user_team_id
+        past = past_season()
+        totals = ST.past_player_totals(league, past, view["phase"]) if past else None
+        games = ST.past_team_games(league, past, view["phase"]) if past else None
         with ui.element("div").style("display:grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); "
                                      "gap: 14px; width:100%"):
             for cat, stats in ST.LEADER_CATEGORIES.items():
                 for key, label, how, per_game, min_of, _hi in stats:
-                    rows = ST.leaders(league, key, view["phase"], n=5, per_game_min=per_game, min_of=min_of)
+                    rows = ST.leaders(league, key, view["phase"], n=5, per_game_min=per_game, min_of=min_of,
+                                      totals=totals, games=games)
                     lines = []
                     for i, (p, tid, v) in enumerate(rows, start=1):
                         team = league.team(tid)
@@ -267,7 +280,9 @@ def build_stats_tab():
 
     def players_view():
         need, cols = CATEGORY_COLUMNS[view["category"]]
-        totals = ST.player_totals(league, view["phase"])
+        past = past_season()
+        totals = (ST.past_player_totals(league, past, view["phase"]) if past
+                  else ST.player_totals(league, view["phase"]))
         by_id = {p.id: p for p in league.players}
         rows = []
         for pid, s in totals.items():
@@ -303,7 +318,11 @@ def build_stats_tab():
             .classes("legend")
 
     def teams_view():
-        tt = ST.team_totals(league, view["phase"])
+        past = past_season()
+        tt = ST.past_team_totals(league, past, view["phase"]) if past else ST.team_totals(league, view["phase"])
+        if tt is None:
+            ui.label("Team stats return when the season starts.").classes("condensed text-2xl")
+            return
         rows = []
         for t in league.teams:
             r = tt[t.id]

@@ -1483,3 +1483,31 @@ Blake asked Claude to keep going while he slept; these are Claude's judgment cal
 - **Backup:** there's no GitHub remote yet, so a full-history `git bundle` and a copy of `saves/` went into `OneDrive\Glory Bowl GM backup`. Restore with `git clone glorybowl-code.bundle`. A private GitHub repo needs Blake's own account login.
 - **Shortcut:** "Glory Bowl GM" on the desktop runs `pythonw.exe app.py` from the project folder, so the game window opens with no terminal. Tested: the window opened.
 - **Docs:** `docs/current-state.md` is the short summary every session reads (Oct 30). This log is the searchable archive.
+
+## Dec 15 - Fix-up pass: the bugs and exploits from the 20-reviewer direction review
+
+Blake: "Yes, fix-up pass". Each reported problem was confirmed first (code, then test saves), then fixed. Source list: `docs/direction-review-2026-12-13.md`.
+
+**Games and players**
+- Late fourth downs (`sim/coach._trailing_fourth_down`, knobs `LATE_*` in `sim/tuning.py`, real rates 2018-25): trailing in overtime a team never punts; down 4+ in the last 2 minutes it doesn't kick a pointless field goal. A hopeless team (down 17+, own side) still punts 31% of the time, the real rate.
+- Return touchdowns count (kick + punt) in totals and awards; two-point tries and safeties count in players' points.
+- A season-ending injury (20+ weeks) no longer heals inside the same season; it reads "out for the season".
+- Depth charts: your order is kept; new players slot in behind your starter, with a note when someone looks clearly better (`depth.keep_your_order`, `BETTER_BY`).
+- Fame and leadership grow each year (`development.grow_fame`): years, playing time, ratings, honors; past 50 fame each point is harder (8 seasons: 1 -> 11 players at 80+; without that, 33).
+
+**Money and trades**
+- Trades: an AI team's own offer is always one it accepts (142 offers on three saves, 0 refused). Long injuries lower a player's price in camp and the preseason; injured players are tagged on the trade page. AI teams want more for later drafts' picks (`FUTURE_PICK_FLOOR`): "two later firsts for your next one" accepted 0 of 119 (new check in `trade_check.py`).
+- Draft room: AI teams want 8% over the chart from you, 35% to move up with nobody in mind (`NO_REASON_MARGIN`). The deal a team offered you is always accepted if you propose it. **Still easy:** most teams give just their next pick when the chart favors them heavily; that's a fair trade for them.
+- Contracts: no-guarantee offers are worth far less to a player (example: same pay, nothing guaranteed = 43% of his ask's value); unguaranteed extra years count slightly against the offer. Tag and tender prices survive a save and reload. Restructuring counts as cash in the books.
+- Tickets: club seats cap at 10x a regular seat, suites sell nothing when priced out of reach, the owner holds badly set prices against you (`price_gap`), and the staff's advice no longer follows your own odd price.
+- Staff: after firing your head coach in-season, the job opens properly in the carousel. Your waived players clear at the end of the week you waived them.
+
+**Screens:** one Sim or Next step at a time (extra clicks ignored; a clear message if a step breaks); `saves/error-log.txt` (`screens/error_log.py`); Stats pages show last season until the new one has games (team numbers kept in `team_history["stats"]`, only for seasons finished from now on); Watch-a-game texts in the playoffs; several news wordings.
+
+**Tried and dropped:** star-priced free agents left unsigned at camp (about 11 a year, asking 1-3% of the cap). Cause: 45 of 46 were wanted only by teams with no cap room. Letting every AI team restructure up to 8% of the cap in summer halved them, but big restructures went 35% -> 66% of team-years (real 20%) and AI teams ended up over the cap. Removed. Needs Blake's call (below).
+
+**Checks:** scoreboard vs the Oct 26 baseline (final line added below); screens check 19 saves, 1,665 steps, 0 problems; trade and finance checks in line; error log tested on a copy broken on purpose.
+
+**PROVISIONAL for Blake:** fame numbers (`FAME_*`), guarantee weights (`GTD_SHORT` 0.6, `OPTION_YEAR` 0.015), draft-room margins, new players waiting behind your starter, club-seat cap. **Question:** should a star free agent refuse to go below a set share of his price in summer and wait for the season instead? (His Oct 23 choice was that prices drop to fit.)
+
+**Not done:** franchise single-game records keep only 25 a stat; trainer and strength coach still have no effect.

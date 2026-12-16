@@ -482,7 +482,7 @@ def _special(cands, kind):
         elif kind == "RS" and _f(s, "kr") + _f(s, "pr") >= 12:
             rows.append((c, return_value(s)))
         elif kind == "ST" and c["p"].position not in ("K", "P", "LS") and _f(s, "st_tkl") >= 3 and c["share"] < 0.5:
-            rows.append((c, 3 * _f(s, "st_tkl") + 6 * _f(s, "ret_td")))
+            rows.append((c, 3 * _f(s, "st_tkl") + 6 * (_f(s, "kr_td") + _f(s, "pr_td"))))
     if not rows:
         return []
     m, sd = _mean_sd([v for _c, v in rows])

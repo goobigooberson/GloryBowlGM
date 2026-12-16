@@ -229,6 +229,14 @@ def _exploits(league, rng):
             if ans["kind"] == "accept":
                 res["dump_true"].append(_true_delta(league, o, [pid], [], [], sevenths))
     league.trades["mood"] = {}
+    # 3b. Hoarding the future (Dec 15): does any team give up two later firsts for your next one?
+    mine = [k for k in T.team_picks(league, uid) if T.parse_key(k)[1] == 1][:1]
+    for o in [t.id for t in league.teams if t.id != uid]:
+        firsts = [k for k in T.team_picks(league, o) if T.parse_key(k)[1] == 1
+                  and mine and T.parse_key(k)[0] > T.parse_key(mine[0])[0]]
+        if len(firsts) >= 2:
+            res["two_firsts_for_one"].append(T._accepts(league, o, {"players": [], "picks": mine},
+                                                        {"players": [], "picks": firsts[:2]}))
     # 4. Buy low, sell high: an AI team's ask for a player vs the most another AI team would pay you.
     sample = rng.sample([p for p in league.players if league.rosters.get(p.id) not in (None, uid)], 60)
     for p in sample:
@@ -551,6 +559,9 @@ def report(results, label=""):
                 per = sorted(a / max(0.5, p * 100) for a, p in rows)
                 line.append(f"{pos} {asks[len(asks) // 2]:.0f} ({per[len(per) // 2]:.0f}/1%)")
         say("   " + "  ".join(line))
+        two = [y for x in ex for y in x.get("two_firsts_for_one", [])]
+        if two:
+            say(f"   Two later firsts for your next one: accepted {sum(two)} of {len(two)} (want none)")
         q = Counter(k for x in ex for k in x.get("qty_for_quality", []))
         qt = [v for x in ex for v in x.get("qty_true", [])]
         say(f"2. Three of your average starters for one of their 12 most valuable players: " +

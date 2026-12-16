@@ -469,7 +469,7 @@ def _draft_text(ctx, p):
         return f"the No. {d['pick']} pick in the {d['season']} draft"
     if p.draft_round == 0:
         return "an undrafted rookie"
-    return f"a round {p.draft_round} pick"
+    return f"a {['1st', '2nd', '3rd'][p.draft_round - 1] if p.draft_round <= 3 else f'{p.draft_round}th'}-round pick"
 
 
 def _news_season_awards(ctx, season, n):

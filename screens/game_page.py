@@ -22,6 +22,7 @@ from html import escape
 from nicegui import ui
 
 from engine import season
+from engine import playoffs as po
 from engine.sim.norms import build_norms
 from engine.sim import text as T
 from engine.sim import playcalling
@@ -514,13 +515,19 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
         def this_week():
             with ui.row().classes("items-center gap-4 w-full"):
                 if season.season_over(league):
-                    ui.label("The regular season is over.").classes("condensed text-2xl")
+                    ui.label("The season is over.").classes("condensed text-2xl")
                     return
                 pre = season.in_preseason(league)
                 g = season.team_current_game(league, league.user_team_id) if league.user_team_id else None
                 ui.label(season.week_label(league)).classes("condensed text-2xl")
                 if g is None:
-                    if pre and league.pre_week == 1:
+                    if season.in_playoffs(league):
+                        seed = po.seed_of(league, league.user_team_id) if league.user_team_id else None
+                        out = any(x["played"] and po.loser(x) == league.user_team_id for x in league.playoffs)
+                        txt = ("Your team missed the playoffs." if seed is None else
+                               "Your team is out of the playoffs." if out else
+                               "Your team has no game this week.")
+                    elif pre and league.pre_week == 1:
                         txt = "Only the Hall of Fame Game is played this week; your team isn't in it."
                     else:
                         txt = "Your team has a preseason bye this week." if pre else "Your team has a bye this week."

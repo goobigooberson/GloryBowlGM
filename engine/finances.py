@@ -386,6 +386,9 @@ def recommended(league, tid, season=None):
     general = est * 0.98
     last = _fin(league)["prices"].get(season - 1, {}).get(tid)
     if last:
+        # From their own number last year, not yours: one odd price of yours doesn't
+        # throw their advice off for years (Dec 15).
+        last = {"general": last.get("staff", last["general"])}
         growth = ratio(league, season) / ratio(league, season - 1)
         lo, hi = last["general"] * (1 + PRICE_STEP[0]), last["general"] * growth * (1 + PRICE_STEP[1])
         general = max(lo, min(hi, general))
@@ -420,7 +423,7 @@ def set_prices(league, season=None):
             continue
         if t.id == league.user_team_id:
             g, c = recommended(league, t.id, season)
-            table[t.id] = {"general": g, "club": c, "set_by": "staff"}
+            table[t.id] = {"general": g, "club": c, "set_by": "staff", "staff": g}
         else:
             g, c = _ai_price(league, t.id, season)
             table[t.id] = {"general": g, "club": c, "set_by": "ai"}
@@ -435,6 +438,27 @@ def prices_open(league):
     return not any(g.get("played") for g in _season_games(league))
 
 
+CLUB_PRICE_MAX = 10      # club seats: at most this many times the regular price (the league's run about 2-4)
+
+
+def price_gap(league, tid, season=None):
+    """What your own ticket prices cost you this season, against your staff's
+    recommendation ($K of local revenue; below 0 = you did better). 0 if you
+    kept theirs. The owner holds it against you (expected_profit)."""
+    season = league.season if season is None else season
+    p = prices(league, tid, season) or {}
+    if p.get("set_by") != "you" or not p.get("staff"):
+        return 0
+    games = _scheduled_home(league, tid)[0] or 8
+
+    def year(general, club):
+        f = forecast(league, tid, general, club, season)
+        return (f["gate_k"] * games + _suite_fill(f["club_fill"]) * stadium(league, tid)["suites"]
+                * club * SUITE_SEATS * 10 * SUITE_MULT / 1000)
+    return round(year(p["staff"], p["staff"] * CLUB_MULT * _corporate(league, tid, season))
+                 - year(p["general"], p["club"]))
+
+
 def set_your_prices(league, general, club):
     """Your two prices for this season. Returns (ok, message)."""
     tid = league.user_team_id
@@ -443,9 +467,13 @@ def set_your_prices(league, general, club):
     if not prices_open(league):
         return False, "Prices are set for the season once its first game is played."
     general, club = int(round(general)), int(round(club))
+    if club > CLUB_PRICE_MAX * general:
+        return False, f"Club seats can cost at most {CLUB_PRICE_MAX} times a regular seat."
     if general < 10 or club < general:
         return False, "Club seats must cost at least as much as regular seats, and regular seats at least $10."
-    _fin(league)["prices"].setdefault(league.season, {})[tid] = {"general": general, "club": club, "set_by": "you"}
+    table = _fin(league)["prices"].setdefault(league.season, {})
+    staff = table.get(tid, {}).get("staff") or recommended(league, tid)[0]
+    table[tid] = {"general": general, "club": club, "set_by": "you", "staff": staff}
     return True, "Ticket prices set."
 
 
@@ -453,6 +481,12 @@ def suite_price(league, tid, season=None):
     """A suite for the season ($K)."""
     p = prices(league, tid, season)
     return p["club"] * SUITE_SEATS * 10 * SUITE_MULT / 1000 if p else 0
+
+
+def _suite_fill(club_fill):
+    """Share of the suites sold: a little better than the club seats, but nobody
+    buys one at a price nobody pays (Dec 15: 5% used to sell at any price)."""
+    return min(1.0, club_fill + 0.05 * min(1.0, club_fill / 0.5))
 
 
 def forecast(league, tid, general=None, club=None, season=None):
@@ -466,7 +500,7 @@ def forecast(league, tid, general=None, club=None, season=None):
     s = seats(league, tid)
     fill = demand_share(general, est)
     club_fill = demand_share(club, est * CLUB_MULT * _corporate(league, tid, season))
-    att = s["general"] * fill + s["club"] * club_fill + s["suite"] * min(1.0, club_fill + 0.05)
+    att = s["general"] * fill + s["club"] * club_fill + s["suite"] * _suite_fill(club_fill)
     return {"fill": fill, "club_fill": club_fill, "attendance": round(att),
             "gate_k": (s["general"] * fill * general + s["club"] * club_fill * club) / 1000}
 
@@ -659,7 +693,7 @@ def _live_books(league, tid, season, pool=None):
     conc_all = so_far["concessions"] + left * f["attendance"] * per_fan / 1000
     store = conc_all * STORE_PER_FAN_2026 / (PER_FAN_2026 + STORE_PER_FAN_2026)
     conc = conc_all - store
-    suites_sold = min(1.0, f["club_fill"] + 0.05) * stadium(league, tid)["suites"]
+    suites_sold = _suite_fill(f["club_fill"]) * stadium(league, tid)["suites"]
     suites = suites_sold * suite_price(league, tid, season)
     # Visiting teams' share: this team pays VTS_SHARE of its seats' face value into the
     # pool and gets 1/32 of the pool (everyone's, estimated the same way).
@@ -763,7 +797,8 @@ def close_season(league):
         p = prices(league, t.id, S) or {}
         b.update({"att_avg": a["avg"], "fill": round(a["fill"], 4) if a["fill"] else None,
                   "home_games": a["games"], "sellouts": a["sellouts"], "price": p.get("general"),
-                  "club_price": p.get("club"), "set_by": p.get("set_by")})
+                  "club_price": p.get("club"), "set_by": p.get("set_by"),
+                  "price_gap": price_gap(league, t.id, S)})
         out[t.id] = b
     fin["books"][S] = out
     for t in league.teams:
@@ -786,7 +821,10 @@ def _season_rows(league, season):
     from . import season as SE
     if season == league.season and SE.season_over(league):
         pool = _pool(league, season)
-        return {t.id: _live_books(league, t.id, season, pool)["lines"] for t in league.teams}
+        rows = {t.id: _live_books(league, t.id, season, pool)["lines"] for t in league.teams}
+        for tid in rows:
+            rows[tid]["price_gap"] = price_gap(league, tid, season)
+        return rows
     return {}
 
 
@@ -798,7 +836,9 @@ def expected_profit(league, tid, season, rows=None):
         return None
     avg_local = statistics.mean(r["local"] for r in rows.values())
     avg_profit = statistics.mean(r["profit"] for r in rows.values())
-    return avg_profit + (1 - OPEX_VAR) * (rows[tid]["local"] - avg_local)
+    # (with your staff's ticket prices: money your own prices threw away is on you, price_gap)
+    should = rows[tid]["local"] + rows[tid].get("price_gap", 0)
+    return avg_profit + (1 - OPEX_VAR) * (should - avg_local)
 
 
 def profit_score(league, tid, seasons=3):

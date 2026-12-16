@@ -204,6 +204,9 @@ QB_SUCCESSOR = 0.35
 TRADE_WINDOW = (4, 24)       # a team trades up this many spots (fewest, most)...
 TRADE_WINDOW_LATE = 6        # ...at least this many from round 3 on (real median 10-12)
 TRADE_URGE = (0.40, 0.18, 0.25)           # grade a team must gain (its man now vs at its own pick) to trade up
+NO_REASON_MARGIN = 1.35      # you offer to trade down to a team with nobody in mind: it wants this much more than
+                             # the chart (moving down at chart value gains about half again in real value)
+WANTS_UP_WITHIN = 6          # ...a team can have someone in mind for a pick this close to the clock
 TRADE_DOWN_COST = 0.45       # most grade the team on the clock will give up to move down
 # Of the deals that make sense, the share that actually get made, by pick (real per draft:
 # picks 1-10 0.8 trades, 11-32 2.7, 33-64 5.6, 65-128 6.2, 129+ 5.8).
@@ -960,9 +963,50 @@ class DraftRoom:
             return jj_value(k) if isinstance(k, int) else T.pick_value(self.league, to_team, k)
         give = sum(worth(k) for k in give_picks)
         get = sum(worth(k) for k in get_picks)
-        if give < get:
-            return False, f"Not enough: {give:.0f} chart points for {get:.0f}."
+        want = get
+        if from_team in self.humans and to_team not in self.humans:
+            if any(o["team"] == to_team and [o["for_pick"]] == list(give_picks) and set(get_picks) <= set(o["gives"])
+                   for o in (self.offers_to(from_team) if self.on_clock() else ())):
+                return True, "That's the deal they offered you."
+            # Your proposal (Dec 15; before, anything even on the chart was a yes): a bit extra, as
+            # on the Trades page; more from a team asked to move up with nobody it's after.
+            want = (get + T.future_premium(self.league, to_team, [k for k in get_picks if not isinstance(k, int)]))
+            if self._moving_up_for_nothing(to_team, give_picks, get_picks):
+                want *= NO_REASON_MARGIN
+                if give < want:
+                    return False, (f"They like where they're picking and don't see a reason to move up: they'd need "
+                                   f"{want:.0f} chart points for it, and this is {give:.0f}.")
+            elif not self._wants_up(to_team, give_picks):
+                want *= 1 + T.USER_MARGIN[1]
+        if give < want:
+            return False, f"Not enough: {give:.0f} chart points, and they want {want:.0f}."
         return True, f"{give:.0f} chart points for {get:.0f}."
+
+    def _wants_up(self, team, offered):
+        """Is there a player this team would trade up for with one of these picks
+        (the same urge as when it calls you, offers_to)? Only picks close to the
+        clock: nobody knows who'll be there later."""
+        spots = {s["pick"]: i for i, s in enumerate(self.slots) if i >= self.next}
+        for k in offered:
+            i = spots.get(k)
+            if i is None or i - self.next > WANTS_UP_WITHIN:
+                continue
+            rnd = self.slots[i]["round"]
+            for j in self._later_slots(team, i + 1):
+                if j - i > TRADE_WINDOW[1]:
+                    break
+                theirs = self.scores(team, self.slots[j]["round"])
+                if len(theirs) > j - i and (self._urge(team, theirs, j - i) >= TRADE_URGE[min(rnd, 3) - 1]
+                                            * math.exp(-TRADE_STYLE_K * self._style(team))):
+                    return True
+        return False
+
+    def _moving_up_for_nothing(self, team, offered, theirs):
+        """The deal moves this team up (the best pick in it is yours) and it has no
+        player in mind for the spot."""
+        mine = min((k for k in offered if isinstance(k, int)), default=None)
+        his = min((k for k in theirs if isinstance(k, int)), default=None)
+        return mine is not None and his is not None and mine < his and not self._wants_up(team, offered)
 
     def accept(self, from_team, to_team, give_picks, get_picks):
         ok, why = self.offer(from_team, to_team, give_picks, get_picks)

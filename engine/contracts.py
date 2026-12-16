@@ -706,6 +706,8 @@ def restructure(league, pid, amount=None, void=0):
     voids_before = len(void_list(c))
     added = _apply_restructure(c, amount, season, void)
     c["restructured"] = c.get("restructured", 0) + 1
+    from . import finances
+    finances.note_bonus(league, c["team"], amount)      # still paid to him, now as a bonus (team books)
     # This league year's restructures, by team, for the checks: [$K converted, void years added].
     fa = getattr(league, "fa", None)
     if isinstance(fa, dict):

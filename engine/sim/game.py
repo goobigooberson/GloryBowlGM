@@ -446,6 +446,8 @@ class Game:
                 res = P.run_play(self, off, deff, call, dcall, rng)
             good = res.td or (res.kind in ("run", "pass", "scramble", "sneak") and res.yards >= 2
                               and not res.interception and not res.fumble_lost)
+            if good:
+                self.box.add(res.receiver if res.kind == "pass" else res.rusher, off_idx, "two_pt")
             desc = text.describe_two_point(res, off, deff)
             self._score(off_idx, 2 if good else 0,
                         f"two-point {'pass' if res.kind == 'pass' else 'run'} {'good' if good else 'failed'}",

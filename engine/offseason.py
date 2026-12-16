@@ -307,18 +307,8 @@ def update_depth_charts(league, before):
         if t.id != league.user_team_id:
             league.auto_depth_chart(t.id)
             continue
-        roster_ids = {p.id for p in league.team_players(t.id)}
-        auto = depth.auto_depth_chart(league.team_players(t.id))
-        chart = league.depth_charts.get(t.id, {})
-        for slot, ids in auto.items():
-            old = chart.get(slot, [])
-            kept = [pid for pid in old if pid in roster_ids]
-            if not old or old[0] not in roster_ids:
-                starter = ids[:1]
-                kept = starter + [pid for pid in kept if pid not in starter]
-            fill = [pid for pid in ids if pid not in kept]
-            chart[slot] = (kept + fill)[:max(len(old), len(ids))]
-        league.depth_charts[t.id] = chart
+        from . import transactions
+        transactions.refresh_user_chart(league, t.id)
 
 
 # ---------------------------------------------------------------------------

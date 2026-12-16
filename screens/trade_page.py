@@ -21,7 +21,7 @@ from engine import trades as T
 from engine.scale import seen
 from engine.teams import ROSTER_TEMPLATE
 from . import popups, theme
-from .state import state, mark_changed
+from .state import state, mark_changed, injury_code, injury_text
 
 POSITION_ORDER = list(ROSTER_TEMPLATE)
 VIEWS = ["Make a trade", "Offers to you", "Shop a player", "Trade log"]
@@ -86,7 +86,8 @@ def player_rows(league, tid, exclude_untradable=True):
         hit = C.cap_hit(league, c)
         rows.append({"id": p.id, "pos": p.position, "pos_style": theme.position_style(p.position),
                      "pos_sort": POSITION_ORDER.index(p.position) * 1000 - seen(league, p),
-                     "name": p.name, "age": _age(league, p), "ovr": seen(league, p),
+                     "name": p.name, "hurt": injury_code(p.id), "hurt_text": injury_text(p.id) if injury_code(p.id) else "",
+                     "age": _age(league, p), "ovr": seen(league, p),
                      "pot": seen(league, p, "potential"), "apy": c["apy"], "apy_t": _m(c["apy"]),
                      "left": C.years_left(c, league.season), "hit": hit, "hit_t": _m(hit)})
     return rows
@@ -252,7 +253,9 @@ def build_trade_tab(on_change=None):
         tbl.add_slot("body-cell-pos", r"""
             <q-td :props="props"><span class="pos-tag" :style="props.row.pos_style">{{ props.row.pos }}</span></q-td>""")
         tbl.add_slot("body-cell-name", r"""
-            <q-td :props="props"><a class="plink pname" :href="'/player/' + props.row.id">{{ props.row.name }}</a></q-td>""")
+            <q-td :props="props"><a class="plink pname" :href="'/player/' + props.row.id">{{ props.row.name }}</a>
+              <span v-if="props.row.hurt" :class="'inj-tag inj-' + props.row.hurt.toLowerCase()"
+                    :title="props.row.hurt_text">{{ props.row.hurt }}</span></q-td>""")
         for k, txt in (("apy", "apy_t"), ("hit", "hit_t")):
             tbl.add_slot(f"body-cell-{k}", f"""<q-td :props="props" class="num">{{{{ props.row.{txt} }}}}</q-td>""")
         tbl.selected = [r for r in rows if r["id"] in chosen]
@@ -400,7 +403,7 @@ def build_trade_tab(on_change=None):
 
     def shop_take(o):
         st["other"] = o["team"]
-        ok, msg, _e = T.make_user_trade(league, o["team"], o["deal"]["a"], o["deal"]["b"])
+        ok, msg, _e = T.make_user_trade(league, o["team"], o["deal"]["a"], o["deal"]["b"], called=True)
         ui.notify(msg, type="positive" if ok else "warning", multi_line=True)
         if ok:
             st["shop_res"] = None

@@ -372,6 +372,53 @@ def develop(p, age, rng, share_played=None, season_injuries=(), coaching=0.0):
     return ovr0, p.overall(), pot0, p.overall("potential")
 
 
+# Fame and leadership grow over a career (Dec 15; before, both stayed at their rookie
+# level for life). New players are made with fame 5 + 3 a year in the league + 0.4 per
+# rating point, and leadership 40 + 2 a year (player.py): a year in the league adds the
+# same, so a league many seasons in looks like a new one. Honors make a player famous.
+FAME_YEAR = (1.5, 3.5)          # for a year on the bench / as an every-down player
+FAME_RATING = 0.4               # per point his overall changed
+FAME_HONORS = {"mvp": 12, "season": 6, "all_pro1": 5, "all_pro2": 3, "pro_bowl": 2, "gb_mvp": 8}
+FAME_HARDER = 50                # past this much fame, each further point is harder to gain
+LEADERSHIP_YEAR = (2.0, 2.0)    # average, spread
+
+
+def grow_fame(league, played_share, changed):
+    """A year of fame and leadership for everyone who was in the league last
+    season. changed: {player id: how much his overall moved at camp}."""
+    from . import awards
+    awards.ensure(league)
+    last = league.season - 1
+    honors = {}
+
+    def add(pid, pts):
+        honors[pid] = honors.get(pid, 0) + pts
+    a = league.awards
+    for r in a["season"]:
+        if r["season"] == last:
+            add(r["pid"], FAME_HONORS["mvp" if r["award"] == "mvp" else "season"])
+    for r in a["all_pro"]:
+        if r["season"] == last:
+            add(r["pid"], FAME_HONORS[f"all_pro{r['team_no']}"])
+    for r in a["pro_bowl"]:
+        if r["season"] == last:
+            add(r["pid"], FAME_HONORS["pro_bowl"])
+    for r in a["gb_mvp"]:
+        if r["season"] == last:
+            add(r["pid"], FAME_HONORS["gb_mvp"])
+    rng = random.Random(f"fame-{league.settings.get('salt', '')}-{league.season}")
+    for p in league.players:
+        if p.id not in changed:
+            continue
+        share = min(1.0, (played_share or {}).get(p.id, 0.0) / 0.6)
+        gain = FAME_YEAR[0] + (FAME_YEAR[1] - FAME_YEAR[0]) * share + FAME_RATING * changed[p.id] + honors.get(p.id, 0)
+        known = p.popularity or 0
+        if gain > 0 and known > FAME_HARDER:
+            gain *= (99 - known) / (99 - FAME_HARDER)      # household names are rare
+        p.popularity = int(max(1, min(99, round(known + gain))))
+        p.leadership = int(max(1, min(99, round((p.leadership or 0) + rng.gauss(*LEADERSHIP_YEAR)))))
+
+
 def training_camp(league, played_share=None, serious=None, rng=None, coaching=None):
     """Every active player's yearly development, at training camp.
     played_share: {player id: share of his team's snaps last season};
@@ -386,9 +433,11 @@ def training_camp(league, played_share=None, serious=None, rng=None, coaching=No
         coaching = staff.coaching_scores(league)
     from .evaluation import note_camp
     changes = {}
+    moved = {}
     for p in league.players:
         if p.retired is not None:
             continue
+        before = p.overall()
         note_camp(league, p)          # staffs see this year's change in stages (evaluation.py)
         age = p.age(date(league.season, 9, 1))
         if p.experience == 0 and p.draft_year == league.season:
@@ -396,8 +445,10 @@ def training_camp(league, played_share=None, serious=None, rng=None, coaching=No
         else:
             changes[p.id] = develop(p, age, rng, (played_share or {}).get(p.id),
                                     (serious or {}).get(p.id, ()), coaching.get(p.id, 0.0))
+            moved[p.id] = p.overall() - before
         league.rating_history.append({"pid": p.id, "season": league.season, "ovr": p.overall(),
                                       "pot": p.overall("potential")})
+    grow_fame(league, played_share, moved)
     from . import staff
     staff.note_development(league, changes)     # coaches' records and reputations
     return changes

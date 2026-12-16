@@ -498,6 +498,27 @@ def _dist4(togo):
     return "8+"
 
 
+def _trailing_fourth_down(rng, state, diff, in_range, timeouts):
+    """4th down when behind and giving the ball up means losing: any overtime
+    possession (the other team has already scored on its own), or inside two
+    minutes. Real coaches (2018-25): never a punt or a useless field goal in
+    overtime; down 4-8 and 12-16 they go; the rates are in tuning.py."""
+    short = state.togo <= 3
+    if state.qtr >= 5:
+        kick = (T.LATE_FG_OT_SHORT if short else 1.0) if in_range and diff >= -3 else 0.0
+        return "field_goal" if rng.random() < kick else "go"
+    if in_range and diff >= -3:
+        return "field_goal" if rng.random() < (T.LATE_FG_TIE_SHORT if short else 1.0) else "go"
+    if in_range and -11 <= diff <= -9:
+        return "field_goal" if rng.random() < T.LATE_FG_TWO_SCORES[0 if short else 1] else "go"
+    if diff <= -17 and state.yl >= 50:
+        return "punt" if rng.random() < T.LATE_PUNT_HOPELESS else "go"
+    if (diff >= -11 and half_seconds(state) > 90 and state.yl >= 78 and state.togo >= 10 and timeouts >= 2
+            and rng.random() < T.LATE_PUNT_DEEP):
+        return "punt"
+    return "go"
+
+
 def fourth_down(rng, state, off_idx, off_team, max_fg):
     """Return 'go', 'punt' or 'field_goal'."""
     fg_dist = state.yl + 17
@@ -513,6 +534,8 @@ def fourth_down(rng, state, off_idx, off_team, max_fg):
         if state.qtr == 2:
             return "field_goal" if fg_dist <= min(67, max_fg + 4) else "go"
         return "go" if diff < 0 else ("field_goal" if in_range else "punt")
+    if diff < 0 and (state.qtr >= 5 or (state.qtr == 4 and hs <= 120)):
+        return _trailing_fourth_down(rng, state, diff, in_range, off_team.timeouts)
 
     table = data.FOURTH_DOWN.get(f"{_zone(state.yl)}|{_dist4(state.togo)}", {"punt": 1.0})
     go = table.get("go", 0.0)
@@ -539,15 +562,20 @@ def fourth_down(rng, state, off_idx, off_team, max_fg):
             # Need a touchdown (or no kick is available): keep the drive alive,
             # unless there's time to punt, use timeouts and get it back.
             to = off_team.timeouts
-            if hs <= 120 or diff < -8:
-                go_p = 0.90
-            elif state.yl >= 50 and state.togo >= 5:
+            if diff < -8:
+                # Two scores or more behind with 2-5 minutes left (real rates).
+                band = 0 if diff >= -11 else 1 if diff >= -16 else 2
+                if in_range:
+                    return "field_goal" if rng.random() < T.LATE_FG_BEHIND[band] else "go"
+                punt_p = T.LATE_PUNT_BEHIND[band][0 if state.yl < 60 else 1]
+                return "punt" if state.yl >= 38 and rng.random() < punt_p else "go"
+            if state.yl >= 50 and state.togo >= 5:
                 go_p = 0.25 if to >= 2 else 0.50
             else:
                 go_p = 0.70
             if rng.random() < go_p:
                 return "go"
-            return "field_goal" if (in_range and diff >= -8) else "punt"
+            return "field_goal" if in_range else "punt"
         if -3 <= diff <= 0 and in_range:
             return "field_goal" if rng.random() < 0.78 else "go"
         if diff > 0:

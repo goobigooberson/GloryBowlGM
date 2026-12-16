@@ -4,6 +4,7 @@
 # and the pages underneath. Each page lives in its own file; nav.py sorts the
 # pages into sections (layout research and mockup, Oct 21).
 
+from contextlib import asynccontextmanager
 from datetime import datetime
 from html import escape
 
@@ -15,7 +16,7 @@ from engine import saves
 from engine import playoffs as po
 from engine import season
 from engine.scale import shown, seen
-from . import nav, popups, theme
+from . import error_log, nav, popups, theme
 from .home_page import build_home_tab, CSS as HOME_CSS
 from .state import (state, FREE_AGENTS, team_starter_ids, mark_changed, save_now, save_copy,
                     close_game, start_next_season, advance_offseason, finish_startup)
@@ -575,7 +576,37 @@ def build_page():
             .classes("legend")
         with ui.row().classes("justify-end w-full mt-2"):
             stop_btn = ui.button("Stop after this week", on_click=lambda: stop_sim()).props("flat no-caps")
-    sim = {"stop": False}
+    sim = {"stop": False, "busy": False}
+
+    @asynccontextmanager
+    async def one_at_a_time(text, progress=0.0):
+        """Run one Sim or Next step: the window opens at once, a second click is
+        ignored while it runs, and the window always closes again, even if the
+        step breaks (the error is logged and you're told; error_log.py)."""
+        sim["busy"] = True
+        sim_label.text = text
+        sim_bar.value = progress
+        stop_btn.disable()
+        sim_dialog.open()
+        try:
+            await home_settle()         # Home may still be reading the news; let it finish first
+            yield
+        except Exception as error:
+            error_log.write(error, f"during: {sim_label.text}")
+            broke_text.content = (f'<div class="condensed text-2xl">That step didn&#39;t finish</div>'
+                                  f'<div class="legend" style="margin-top:6px">The game hit an error partway through, '
+                                  f'so this league may be half-updated. Safest: don&#39;t save; go to the main menu '
+                                  f'and load your last save.<br><br>The details are in {error_log.path()}. Send that '
+                                  f'file to Claude.</div>')
+            broke_dialog.open()
+        finally:
+            sim["busy"] = False
+            sim_dialog.close()
+
+    with ui.dialog() as broke_dialog, ui.card().classes("p-6").style("min-width:460px; max-width:560px"):
+        broke_text = ui.html("", sanitize=False)
+        with ui.row().classes("justify-end w-full mt-3"):
+            ui.button("OK", on_click=broke_dialog.close).props("no-caps color=green-10")
 
     def stop_sim():
         sim["stop"] = True
@@ -588,21 +619,23 @@ def build_page():
         if game_ctrl.busy():
             ui.notify("You're watching your game in the Game tab. Finish it (or use Sim to the end) first.")
             return
-        if season.season_over(league):
+        if sim["busy"] or season.season_over(league):
             return
-        await home_settle()             # Home may still be reading the news; let it finish first
         first = season.calendar(league)
         sim["stop"] = False
-        stop_btn.enable()
-        stop_btn.text = "Stop after this week"
-        sim_dialog.open()
-        while not season.season_over(league) and season.calendar(league) <= target and not sim["stop"]:
-            if season.cap_hold(league):
-                break                   # over the cap at the start of the regular season (told below)
-            sim_label.text = f"Simming: {season.week_label(league)}..."
-            sim_bar.value = (season.calendar(league) - first) / max(1, target - first + 1)
-            await run.io_bound(season.play_week, league)
-        sim_dialog.close()
+        done = False
+        async with one_at_a_time(f"Simming: {season.week_label(league)}..."):
+            stop_btn.enable()
+            stop_btn.text = "Stop after this week"
+            while not season.season_over(league) and season.calendar(league) <= target and not sim["stop"]:
+                if season.cap_hold(league):
+                    break               # over the cap at the start of the regular season (told below)
+                sim_label.text = f"Simming: {season.week_label(league)}..."
+                sim_bar.value = (season.calendar(league) - first) / max(1, target - first + 1)
+                await run.io_bound(season.play_week, league)
+            done = True
+        if not done:
+            return
         mark_changed()
         after_games(follow_week=True)
         show_cap_hold()
@@ -632,6 +665,8 @@ def build_page():
         return True
 
     def next_season():
+        if sim["busy"]:
+            return
         if game_ctrl.busy():
             ui.notify("Finish the game you're watching first.")
             return
@@ -707,11 +742,8 @@ def build_page():
     async def next_phase(confirmed=False):
         from engine import free_agency as FA
         key = season.offseason_phase(league)[0] if season.in_offseason(league) else None
-        if show_cap_hold():
+        if sim["busy"] or show_cap_hold():
             return
-        await home_settle()             # Home may still be reading the news; let it finish first
-        if key == "drafting":
-            await refresh_draft.halt()  # the draft room stops running itself (and finishes a pick being made)
         if key == "resign" and not confirmed:
             lost = [r for r in FA.expiring_for_you(league) if r["why"]]
             if lost:
@@ -723,15 +755,17 @@ def build_page():
                                          f'18px">{items}</ul>')
                 unsigned_dialog.open()
                 return
-        sim_label.text = {"coaching": "Coaches are choosing their offers...", "resign": "Opening free agency...",
+        text = {"coaching": "Coaches are choosing their offers...", "resign": "Opening free agency...",
                           "draft": "Starting the draft...",
                           "drafting": "Finishing the draft and signing rookies...",
                           "camp": "Opening training camp..."}.get(key, "Playing out the free agency wave...")
-        sim_bar.value = 0.5
-        stop_btn.disable()
-        sim_dialog.open()
-        phase = await run.io_bound(advance_offseason)
-        sim_dialog.close()
+        phase = "broke"
+        async with one_at_a_time(text, 0.5):
+            if key == "drafting":
+                await refresh_draft.halt()  # the draft room stops running itself (and finishes a pick being made)
+            phase = await run.io_bound(advance_offseason)
+        if phase == "broke":
+            return
         if phase is None:
             state.main_tab = "Roster"
             ui.notify(f"Training camp is open. The {league.season} preseason starts with the Hall of Fame Game.",
@@ -753,12 +787,14 @@ def build_page():
 
     async def startup_done():
         """The startup draft is over: your staff makes any picks left, then camp opens."""
-        sim_label.text = "Finishing the startup draft, then opening training camp..."
-        sim_bar.value = 0.5
-        stop_btn.disable()
-        sim_dialog.open()
-        await run.io_bound(finish_startup)
-        sim_dialog.close()
+        if sim["busy"]:
+            return
+        done = False
+        async with one_at_a_time("Finishing the startup draft, then opening training camp...", 0.5):
+            await run.io_bound(finish_startup)
+            done = True
+        if not done:
+            return
         state.main_tab = "Roster"
         ui.notify(f"Rosters are drafted and training camp is open. The {league.season} preseason starts with "
                   f"the Hall of Fame Game.", type="positive")

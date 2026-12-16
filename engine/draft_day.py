@@ -355,9 +355,9 @@ def accept_offer(league, offer):
 def trade_check(league, other, give, get):
     """Would AI team `other` take this deal (your picks `give` for its picks
     `get`: overall pick numbers in this draft, or next year's pick keys like
-    "2028-3-12", trades.py)? (yes?, explanation). AI teams want at least full
-    Jimmy Johnson chart value from you (draft.py; next year's picks as they value
-    them, about a round lower), and a team on the clock that loves a player
+    "2028-3-12", trades.py)? (yes?, explanation). AI teams want a bit over
+    Jimmy Johnson chart value from you, more to move up with nobody in mind
+    (draft.py, DraftRoom.offer), and a team on the clock that loves a player
     sitting there won't move down."""
     r = room(league)
     uid = _user(league)

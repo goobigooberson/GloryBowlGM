@@ -565,6 +565,22 @@ class _Ctx:
         inj = self.injuries.get(pid)
         return inj["weeks"] if inj and inj.get("weeks", 0) > 0 else 0
 
+    def hurt_share(self, pid):
+        """Share of the coming season a hurt player misses, as far as it's known in
+        camp and the preseason (0 = none or under 4 games; in-season is judged by
+        out_weeks). Dec 15: before, a player out most of the year was priced as healthy."""
+        if getattr(self.league, "stage", "") != "preseason":
+            return 0.0
+        inj = self.injuries.get(pid)
+        if not inj or inj.get("weeks", 0) <= 0:
+            return 0.0
+        from . import injuries as I
+        if inj.get("initial", 0) >= I.SEASON_ENDING_WEEKS and not inj.get("carryover"):
+            return 1.0
+        from .season import PRESEASON_WEEKS
+        games = inj["weeks"] - max(0, PRESEASON_WEEKS - self.league.pre_week)
+        return min(1.0, games / 17) if games >= 4 else 0.0
+
     def group(self, tid, pos):
         """[(score, pid)] of the team's players at a position, best first (the 53 and,
         in the offseason, its offseason roster; long injuries left out in-season)."""
@@ -584,7 +600,10 @@ class _Ctx:
                 p = self.league.player(pid)
                 if self.in_season and self.out_weeks(pid) >= 4:
                     continue
-                rows.append((self.proj(tid, p, 1)[0], pid))
+                s, hurt = self.proj(tid, p, 1)[0], self.hurt_share(pid)
+                if hurt:
+                    s = min(s, s + hurt * (self.floor_score(pos) - s))
+                rows.append((s, pid))
             rows.sort(reverse=True)
             self.groups[k] = rows
         return self.groups[k]
@@ -704,7 +723,7 @@ def deal_delta(league, tid, gets_players=(), gives_players=(), gets_picks=(), gi
                 if pid in proj:
                     if season not in seasons_of.get(pid, ()):
                         continue                          # his deal has run out by then
-                    s = proj[pid][t]
+                    s = proj[pid][t] if t or not ctx.hurt_share(pid) else s
                 elif t:
                     s = ctx.proj(tid, league.player(pid), horizon + 1)[t]
                 before.append(s)
@@ -716,6 +735,8 @@ def deal_delta(league, tid, gets_players=(), gives_players=(), gets_picks=(), gi
                     if t == 0 and ctx.in_season and ctx.out_weeks(p.id):
                         # hurt now: he helps only for the weeks he's back
                         s = s if ctx.out_weeks(p.id) < 4 else ctx.floor_score(pos)
+                    elif t == 0 and ctx.hurt_share(p.id):
+                        s = min(s, s + ctx.hurt_share(p.id) * (ctx.floor_score(pos) - s))
                     after.append(s)
             d = ctx.group_value(pos, after) - ctx.group_value(pos, before)
             total += w[t] * d
@@ -1641,25 +1662,42 @@ def _market_floor(league, other, players):
     return extra
 
 
-def _need(league, other, get, gives_val):
-    """What the AI team needs to come out ahead by (points) on a deal with you."""
-    return USER_MARGIN[0] + USER_MARGIN[1] * gives_val + _market_floor(league, other, get["players"])
+FUTURE_PICK_FLOOR = 0.85      # an AI team selling YOU a later draft's pick counts it at this per year until then
 
 
-def _accepts(league, other, give, get, release=()):
+def future_premium(league, other, picks):
+    """Extra an AI team wants from you for its picks in later drafts: no GM sells his
+    future cheaply to someone who can simply wait for it (Dec 15: at the market's own
+    discount, a patient player could turn one first into two or three firsts)."""
+    extra = 0.0
+    for k in picks:
+        t = _years_to_draft(league, parse_key(k)[0])
+        extra += max(0.0, expected_points(league, k) * FUTURE_PICK_FLOOR ** t - pick_value(league, other, k))
+    return extra
+
+
+def _need(league, other, get, gives_val, called=False):
+    """What the AI team needs to come out ahead by (points) on a deal with you.
+    called: it's the AI team's own offer (its picks are already on the table)."""
+    return (USER_MARGIN[0] + USER_MARGIN[1] * gives_val + _market_floor(league, other, get["players"])
+            + (0.0 if called else future_premium(league, other, get["picks"])))
+
+
+def _accepts(league, other, give, get, release=(), called=False):
     deal = {"a": give, "b": get}
     if not check_deal(league, league.user_team_id, other, deal, release=release)[0]:
         return False
     delta = deal_delta(league, other, gets_players=give["players"], gives_players=get["players"],
                        gets_picks=give["picks"], gives_picks=get["picks"])
     gives_val = max(0.0, -deal_delta(league, other, gives_players=get["players"], gives_picks=get["picks"]))
-    return delta >= _need(league, other, get, gives_val)
+    return delta >= _need(league, other, get, gives_val, called) - 1e-6
 
 
-def make_user_trade(league, other, give, get, release=()):
+def make_user_trade(league, other, give, get, release=(), called=False):
     """You and the AI team agreed (answer() said accept, or you took its counter or
     offer): make it. release: players of yours to cut right after, to make room on a
-    full roster (they can't be in the trade). (done?, message, log entry)."""
+    full roster (they can't be in the trade). called: it was the AI team's own offer
+    (your inbox, or Shop a player). (done?, message, log entry)."""
     from . import free_agency as FA
     uid = league.user_team_id
     give, get = _side(give), _side(get)
@@ -1668,7 +1706,7 @@ def make_user_trade(league, other, give, get, release=()):
         why = FA.release_block(league, pid)
         if league.rosters.get(pid) != uid or why:
             return False, f"{league.player(pid).name} can't be released: {why or 'not on your roster'}", None
-    if not _accepts(league, other, give, get, release):
+    if not _accepts(league, other, give, get, release, called):
         return False, "They won't do that deal.", None
     deal = {"a": give, "b": get}
     ok, why = check_deal(league, uid, other, deal, release=release)
@@ -1729,14 +1767,19 @@ def _offer_for(league, other, pid, rng, sweeten=None):
     target = max(0.0, loss_est) * (1 + s) + 5.0
     if ceiling <= 0 or ceiling < target * 0.85:
         return None
-    pkg = _package(league, other, uid, min(target, ceiling), ceiling)
-    if pkg is None:
-        return None
-    picks, players = pkg
-    deal = {"a": {"players": [pid], "picks": []}, "b": {"players": players, "picks": picks}}
-    if not check_deal(league, uid, other, deal)[0]:
-        return None
-    return deal
+    # With one of its players in it, or picks only: the first it would really go through with
+    # (Dec 15: most offers with a player in them were refused when you took them).
+    for players_ok in (True, False):
+        pkg = _package(league, other, uid, min(target, ceiling), ceiling, players_ok=players_ok)
+        if pkg is None:
+            return None
+        picks, players = pkg
+        deal = {"a": {"players": [pid], "picks": []}, "b": {"players": players, "picks": picks}}
+        if _accepts(league, other, deal["a"], deal["b"], called=True):
+            return deal
+        if not players:
+            return None
+    return None
 
 
 def interest_words(ratio):
@@ -1858,7 +1901,7 @@ def take_offer(league, offer_id, release=()):
     o = next((x for x in t["inbox"] if x["id"] == offer_id and x.get("status") in (None, "open")), None)
     if o is None:
         return False, "That offer isn't there anymore."
-    ok, msg, _e = make_user_trade(league, o["team"], o["give"], o["get"], release=release)
+    ok, msg, _e = make_user_trade(league, o["team"], o["give"], o["get"], release=release, called=True)
     o["status"] = "taken" if ok else o.get("status")
     if ok:
         for x in t["inbox"]:

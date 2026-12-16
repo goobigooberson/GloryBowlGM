@@ -578,6 +578,53 @@ def starter_ids(chart):
     return ids
 
 
+def keep_your_order(chart, players, seen=None):
+    """Your chart after your roster changed: players who left come off; where
+    your starter at a spot left, the best fit there (the AI's pick) moves in;
+    your other choices stay in your order. New players (not in seen, the
+    roster last time) go in behind your starter where the AI would list them:
+    before Dec 15 they only filled empty places at the bottom, so a star
+    signed onto a full chart was on no list at all. They never take a job you
+    gave someone: problems() tells you when one should. seen None: no one
+    counts as new."""
+    roster_ids = {p.id for p in players}
+    new = roster_ids - set(seen) if seen is not None else set()
+    for slot, ids in auto_depth_chart(players).items():
+        old = chart.get(slot, [])
+        kept = [pid for pid in old if pid in roster_ids]
+        if not old or old[0] not in roster_ids:
+            kept = ids[:1] + [pid for pid in kept if pid not in ids[:1]]
+        for i, pid in enumerate(ids):
+            if pid in new and pid not in kept:
+                kept.insert(max(1, i), pid)
+        fill = [pid for pid in ids if pid not in kept]
+        chart[slot] = (kept + fill)[:max(len(old), len(ids))]
+    return chart
+
+
+BETTER_BY = 5       # a bench player this many points better than your starter is pointed out
+
+
+def better_bench(chart, players):
+    """[(spot, bench player, starter)] where a player who starts nowhere is
+    clearly better at a spot than the man you start there (his best spot only)."""
+    by_id = {p.id: p for p in players}
+    starters = {chart[s][0] for s in STARTING_SPOTS if chart.get(s)}
+    best = {}
+    for slot in STARTING_SPOTS:
+        man = by_id.get((chart.get(slot) or [None])[0])
+        if man is None:
+            continue
+        now = rating_at(man, slot)
+        for p in players:
+            if p.id in starters or p.position != SLOTS[slot][1]:
+                continue
+            gain = rating_at(p, slot) - now
+            if gain >= BETTER_BY and gain > best.get(p.id, (0,))[0]:
+                best[p.id] = (gain, slot, p, man)
+    return [(slot, p, man) for _g, slot, p, man in sorted(best.values(), key=lambda x: -x[0])]
+
+
 def problems(chart, players):
     """Plain-language warnings about a depth chart."""
     by_id = {p.id: p for p in players}
@@ -596,6 +643,8 @@ def problems(chart, players):
         if len(slots) > 1 and pid in by_id:
             notes.append(f"{by_id[pid].name} is listed as the starter at {' and '.join(slots)}. "
                          f"In games he plays {slots[0]}, and the next man down fills the other spot.")
+    for slot, p, man in better_bench(chart, players):
+        notes.append(f"{p.position} {p.name} looks clearly better than {man.name}, your starter at {slot}.")
     for slot in ("K", "P", "LS"):
         if not chart.get(slot):
             notes.append(f"No {SLOTS[slot][0].lower()} listed.")
