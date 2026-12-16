@@ -132,8 +132,10 @@ class Board:
             c[o] += x
         for o, x in wu.items():
             c[o] -= x
-        lo = hi = 0.0
-        for i, (h, a) in enumerate(self.games):
+        # (settled games are in self.cur; only the open ones can still move it)
+        lo = hi = sum(x * self.cur[o] for o, x in c.items())
+        for i in self.open:
+            h, a = self.games[i]
             ch, ca = c.get(h, 0.0), c.get(a, 0.0)
             if not ch and not ca:
                 continue
@@ -142,8 +144,9 @@ class Board:
                 lo += 2 * min(ch, ca)
                 hi += 2 * max(ch, ca)
             else:
-                lo += ch * r + ca * (2 - r)
-                hi += ch * r + ca * (2 - r)
+                x = ch * r + ca * (2 - r)
+                lo += x
+                hi += x
         return lo, hi
 
     def possible(self, res, group, division):
@@ -428,27 +431,23 @@ def _every_result(b, conf):
     div_games = {d: [i for i in open_ if b.div[b.games[i][0]] == d] for d in divs}
     res = list(b.res)
 
-    def half(t):
-        g = own.get(t)
-        return b.cur[t] + (b.mine(res, *g) if g else 0)
+    mine_now = {}                                     # team -> its result in the outcome being tried
 
     def note(inside, firsts, top):
         for t in teams:
-            g = own.get(t)
-            r = b.mine(res, *g) if g else None
-            rec = out[t].setdefault(r, [True, False, True, False, True, False])
-            for k, yes in ((0, t in inside), (2, t in firsts), (4, t == top)):
-                rec[k] = rec[k] and yes
-                rec[k + 1] = rec[k + 1] or yes
+            rec = out[t].get(mine_now.get(t))
+            if rec is None:
+                rec = out[t][mine_now.get(t)] = [True, False, True, False, True, False]
+            rec[1 if t in inside else 0] = t in inside
+            rec[3 if t in firsts else 2] = t in firsts
+            rec[5 if t == top else 4] = t == top
 
     memo = {}
 
     def tie(group, division):
-        if len(group) == 1:
-            return group
         # What the tiebreakers read of the open games: the tied teams' own (and, for strength of
         # victory, everybody's: only remembered when the answer didn't need them).
-        key = (frozenset(group), division, tuple(res[own[t][0]] if t in own else None for t in sorted(group)))
+        key = (group, division, tuple([mine_now.get(t) for t in group]))
         hit = memo.get(key)
         if hit is None:
             part = list(b.res)
@@ -467,13 +466,16 @@ def _every_result(b, conf):
         sizes = []
 
         def pick(group, division):
-            opts = sorted(tie(tuple(group), division))
+            if len(group) == 1:
+                return group[0]
+            opts = tie(tuple(sorted(group)), division)
             if len(opts) == 1:
                 return opts[0]
+            opts = sorted(opts)
             k = len(sizes)
             sizes.append(len(opts))
             return opts[choices[k] if k < len(choices) else 0]
-        pts = {t: half(t) for t in teams}
+        pts = {t: b.cur[t] + mine_now.get(t, 0) for t in teams}
         order, left = {}, set(teams)
         firsts = []
         for d in divs:
@@ -504,6 +506,8 @@ def _every_result(b, conf):
     for combo in product((2, 0, 1), repeat=len(open_)):
         for i, r in zip(open_, combo):
             res[i] = r
+            h, a = b.games[i]
+            mine_now[h], mine_now[a] = r, 2 - r
         choices = []
         while True:
             sizes = run(choices)

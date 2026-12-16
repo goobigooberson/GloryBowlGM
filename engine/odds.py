@@ -28,14 +28,17 @@ from . import race
 from . import season as S
 
 # ---- Knobs -------------------------------------------------------------------
-# Points of margin for each rating point (internal scale) a starter is better than the league's average starter there.
-SPOT_POINTS = {"QB": 0.30, "RB": 0.06, "WR1": 0.06, "WR2": 0.06, "WR3": 0.04, "TE1": 0.05,
-               "LT": 0.04, "LG": 0.04, "C": 0.04, "RG": 0.04, "RT": 0.04,
-               "LE": 0.06, "LDT": 0.05, "RDT": 0.05, "RE": 0.06, "WLB": 0.04, "MLB": 0.04, "SLB": 0.03,
-               "CB1": 0.06, "CB2": 0.06, "NB": 0.04, "FS": 0.05, "SS": 0.05, "K": 0.05, "P": 0.03}
-HOME_POINTS = 1.7            # what playing at home is worth
-GAME_SD = 12.7               # how far final margins scatter around the spread
-FORM_SD = 3.0                # how much better or worse than its lineup a team can really be (points)
+# Points of margin for each rating point (internal scale) a starter is better than the league's average starter at his
+# spot. Least squares on 6,840 games the sim played (Dec 16: 12 leagues x 2 seasons drafted at the start, 2 random; the
+# league's view of the ratings loses only 0.15 points a game to the true ones).
+SPOT_POINTS = {"QB": 0.218, "RB": 0.066, "WR1": 0.070, "WR2": 0.070, "WR3": 0.070, "TE1": 0.041,
+               "LT": 0.034, "LG": 0.038, "C": 0.038, "RG": 0.038, "RT": 0.034,
+               "LE": 0.029, "LDT": 0.031, "RDT": 0.031, "RE": 0.029, "WLB": 0.064, "MLB": 0.064, "SLB": 0.064,
+               "CB1": 0.056, "CB2": 0.056, "NB": 0.056, "FS": 0.054, "SS": 0.054, "K": 0.057, "P": 0.035}
+HOME_POINTS = 1.9            # what playing at home is worth (fitted too; real NFL 2015-25: 1.7)
+GAME_SD = 12.4               # how far final margins scatter around the spread (real NFL 2015-25: 12.7)
+FORM_SD = 2.2                # how much better or worse than its lineup a team can really be, in points (tried 0.5 to 3:
+                             # 2-2.5 predicts the next games best)
 DRIFT_SD = 1.5               # how much a team can still change by the end of the season (injuries, form)
 ODDS_FROM_WEEK = 8           # playoff odds are shown from this week on
 SIMS_WORLDS, SIMS_EACH = 100, 20    # playoff odds: 100 guesses at how good everyone really is x 20 seasons each
@@ -279,15 +282,17 @@ class _Played(po.Results):
         self._of = {t: [(i, home) for _o, i, home in board.by[t]] for t in board.teams}
         self._div = {t: [(i, h) for _o, i, h in board.by[t] if board.kind[i] == 2] for t in board.teams}
         self._conf = {t: [(i, h) for _o, i, h in board.by[t] if board.kind[i]] for t in board.teams}
+        self._cross = {t: [x for x in board.by[t] if board.kind[x[1]] == 1] for t in board.teams}
         self._opps = {t: [o for o, _i, _h in board.by[t]] for t in board.teams}
         self._shared = {}
         self._net = {t: (po.Results.net_conf(self, t), po.Results.net_all(self, t)) for t in board.teams}
         self.games = self
         self.half = {}
 
-    def __getitem__(self, t):                # res.games[t], as the wild card sweep reads it
+    def __getitem__(self, t):                # res.games[t], as the wild card sweep reads it (only teams of other
+        # divisions in the conference can be in that tie)
         res = self.res
-        return [(o, (res[i] if home else 2 - res[i]) / 2, 0, 0) for o, i, home in self.b.by[t]]
+        return [(o, (res[i] if home else 2 - res[i]) / 2) for o, i, home in self._cross[t]]
 
     def _mean(self, idx):
         res = self.res
