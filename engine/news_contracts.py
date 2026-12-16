@@ -163,7 +163,7 @@ def why_lines(league, row):
             # (What he goes by is each team's record last season: free_agency.team_quality.)
             rec = next((h for h in league.team_history if h["team"] == to.id and h["season"] == league.season - 1), None)
             parts.append(f"he wants to win, and the {to.nickname} " + (
-                f"went {_wl(rec)} last season" if rec else "look closer to it"))
+                f"had the better record last season ({_wl(rec)})" if rec else "look closer to it"))
         elif k == "losing":
             parts.append("he'd rather help build a team up than join one that's already winning")
         elif k == "home":
@@ -175,7 +175,7 @@ def why_lines(league, row):
     if not parts:
         return WHY_LABELS["feel"], f"It was close. {L} just felt better about the {to.nickname}."
     label = WHY_LABELS[next(k for k in keys if k != "feel")]
-    text = " and ".join(parts)
+    text = ". Also, ".join(parts)
     return label, text[:1].upper() + text[1:] + (". It was close." if "feel" in keys else ".")
 
 
