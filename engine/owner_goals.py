@@ -32,6 +32,7 @@
 #   "cards":  every season's report card, oldest first
 #   "standing": {"team", "v"}: how his goals have gone lately (carries over, fading)
 
+import functools
 import math
 import random
 import re
@@ -71,6 +72,7 @@ STANDING_CARRY = 0.35
 # Grades: spreads better than the league -> letter
 LETTERS = ((1.7, "A+"), (1.2, "A"), (0.85, "A-"), (0.55, "B+"), (0.2, "B"), (-0.1, "B-"), (-0.4, "C+"),
            (-0.7, "C"), (-1.0, "C-"), (-1.3, "D+"), (-1.7, "D"), (-99, "F"))
+PROFIT_STRETCH = 1.06              # the profit goal against camp's forecast (seasons end about 5% above it)
 GRADE_WEIGHTS = {"season": 0.40, "draft": 0.20, "startup": 0.20, "signings": 0.15, "contracts": 0.10, "trades": 0.15}
 DEAL_MIN = 0.004                   # deals under this share of the cap a year (~$1.2M) aren't graded
 SEASON_PLAYS = 62.4                # a team's plays a game (real), for seasons whose box scores are gone
@@ -84,6 +86,25 @@ def _salt(league):
 
 def _rng(league, *parts):
     return random.Random("-".join(str(x) for x in ("owner", _salt(league)) + parts))
+
+
+def _no_trace(fn):
+    """Asking a staff for its view of a player notes when it first saw him (evaluation._known_since),
+    which changes its later views. Goals and report cards only look: the notes are put back."""
+    @functools.wraps(fn)
+    def run(league, *args, **kw):
+        staff = getattr(league, "staff", None)
+        if not staff:
+            return fn(league, *args, **kw)
+        had, seen = "seen" in staff, dict(staff.get("seen") or {})
+        try:
+            return fn(league, *args, **kw)
+        finally:
+            if had:
+                staff["seen"] = seen
+            else:
+                staff.pop("seen", None)
+    return run
 
 
 def _phi(z):
@@ -410,8 +431,8 @@ def _other_goals(league, tid, exp_, pat, money, rng):
     if share >= 0.78:
         top = round((share - 0.04) * cap1 / 1000) * 1000
         out.append((0.8 + 3.0 * (share - 0.78) + 1.0 * max(0, -money), _goal(
-            "payroll", f"Get next year's payroll under {fmt.money(top)} by the end of the season (now "
-                       f"{fmt.money(share * cap1)} committed)", 0.45, top=top)))
+            "payroll", f"Get next year's payroll under {fmt.money(top)} by the end of the season "
+                       f"({fmt.money(share * cap1)} was committed in training camp)", 0.45, top=top)))
     # The crowds and the books.
     if getattr(league, "finances", None):
         from . import finances as F
@@ -426,7 +447,7 @@ def _other_goals(league, tid, exp_, pat, money, rng):
                     f" (last year: {math.floor(100 * before)}%)" if before else ""), 0.40, share=want / 100)))
         line = F.books(league, tid)["lines"]["profit"] + _camp_pay(league, tid)
         if line > 0.06 * F.cap_k(league):
-            want = max(5000, 5000 * math.floor(line * 0.97 / 5000))
+            want = max(5000, 5000 * round(line * PROFIT_STRETCH / 5000))
             out.append((0.6 + 1.0 * max(0, -money), _goal(
                 "profit", f"Turn a profit of at least {fmt.money(want)}", 0.50, profit=want)))
     return out
@@ -445,6 +466,7 @@ def _camp_pay(league, tid):
     return max(0, sum(pay[53:]) - 0.014 * C.cap_for(league, league.season))
 
 
+@_no_trace
 def make_goals(league, tid, strength=None):
     """This season's goals for a team: {"season", "team", "expected", "goals": [...]}. Same
     team, same season, same save: the same goals."""
@@ -468,6 +490,7 @@ def make_goals(league, tid, strength=None):
     return {"season": league.season, "team": tid, "expected": round(exp_, 1), "goals": goals}
 
 
+@_no_trace
 def season_starts(league):
     """Training camp opens (season.start_season): owners a year older, and your owner's
     goals for the season."""
@@ -476,6 +499,7 @@ def season_starts(league):
     set_goals(league)
 
 
+@_no_trace
 def set_goals(league):
     """Your owner's goals, if this season has none yet (a new season, a new team of yours,
     or a save from before goals existed, up to the middle of the season)."""
@@ -512,6 +536,7 @@ STATUS_WORDS = {"met": "Met", "missed": "Missed", "on": "On track", "behind": "B
                 "void": "Set aside"}
 
 
+@_no_trace
 def judge(league, tid, g):
     """(status, words) of one goal right now. status: met / missed (settled), on / behind (so
     far), open (too early to say), void (he sets it aside: the player was hurt or left hurt)."""
@@ -617,7 +642,10 @@ def judge(league, tid, g):
         ok = v >= g["profit"]
         if over:
             return ("met" if ok else "missed"), f"{'a profit of' if v >= 0 else 'a loss of'} {fmt.money(abs(v))}"
-        return ("on" if ok else "behind"), f"heading for {fmt.money(v)}"
+        cuts = _camp_pay(league, tid)
+        v += cuts
+        return (("on" if v >= g["profit"] * 0.93 else "behind"),
+                f"heading for about {fmt.money(v)}" + (" after the final cuts" if cuts else ""))
     return "void", ""
 
 
@@ -1446,13 +1474,14 @@ def _reaction(league, tid, card):
         lines.append(line)
     closer = CLOSERS[o["types"][0]]["up" if good else "down"]
     card["said"] = said + lines
-    return " ".join(said + lines + [closer])
+    return '"' + " ".join(x.strip('"') for x in said + lines) + '" ' + closer
 
 
 # ---------------------------------------------------------------------------
 # The report card
 # ---------------------------------------------------------------------------
 
+@_no_trace
 def build_card(league, tid, now, since=None, prev_mood=None):
     """The season is complete: everything on its report card. Reads only; nothing is kept."""
     from . import season as SE
@@ -1483,6 +1512,7 @@ def build_card(league, tid, now, since=None, prev_mood=None):
     return card
 
 
+@_no_trace
 def season_ended(league):
     """The Glory Bowl has been played (season.end_week): write your report card and keep it.
     Also used for a save from before report cards that is sitting at a finished season."""

@@ -118,7 +118,7 @@ def goals_html(league, money=False):
 def mood_html(league):
     m = OG.mood(league)
     if not m:
-        return "He's new to you: his mood follows your first season together."
+        return "He's new to you: his mood follows your first season together"
     return f'Mood: <b>{escape(m["word"])}</b> after the {m["season"]} season'
 
 

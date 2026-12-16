@@ -434,10 +434,10 @@ def build_home_tab(go, watch, open_summary, on_change):
         with ui.element("div").classes("home-col"):
             this_week()
             attention()
-            owner_card()
         with ui.element("div").classes("home-col"):
             division()
             leaders()
+            owner_card()
         with ui.element("div").classes("home-col"):
             injuries()
             headlines()
