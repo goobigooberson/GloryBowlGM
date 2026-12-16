@@ -67,6 +67,15 @@
   python tools/medical_check.py --games real --leagues 12 --seasons 2   # real games, ~10 min
   python tools/medical_check.py --games fast --leagues 24 --seasons 4   # made-up games
 
+## Garbage time and benching (Dec 16)
+
+- `garbage_check.py`: who leaves a decided game, by lead and time left, the game vs real
+  (nflverse play-by-play and participation, 2021-25; same code for both), and defenders used
+  a season. `garbage_check.py real` rebuilds `data/real_garbage.json`. ~1.5 min.
+- `benching_check.py`: how often coaches bench healthy quarterbacks (and others) who play
+  badly, by recent form, vs real (2013-25), on full seasons of real games. `--list` prints
+  every change with its reason. ~3 min.
+
 ## Team finances: the check (Oct 26)
 
 - `finance_check.py`: lab leagues' closed books (engine/finances.py) vs the real NFL
