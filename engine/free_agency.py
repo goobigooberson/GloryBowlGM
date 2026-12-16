@@ -206,6 +206,9 @@ EXTEND_CHANCE = 0.45            # a core starter entering his last year gets ext
 EXTEND_MIN_PRICE = 0.02         # ...if he's worth at least this share of the cap
 EXTEND_MAX_AGE = {"QB": 33, "K": 34, "P": 35, "LS": 35}   # and no older than this (others 29)
 EXTEND_NEXT_MAX = 1.0           # ...and only if next season's commitments stay within next season's cap
+RESIGN_NEXT_MAX = 1.0    # ...and re-signing its own players stops here (Dec 16). Only extensions were checked: a
+                         # team re-signed 11 of its own in one day, had 117% of next season's cap promised, and two
+                         # years later played a whole season $36M over the cap. About 1 team-season in 100 gets here.
 # Retiring while under contract (retirement_contract_factor; fitted to the real reserve/retired list 2021-22):
 RETIRE_UC_SCALE = 0.5           # his plain odds times this at his position's usual retiring age...
 RETIRE_UC_AGE = 0.175           # ...times e^(this x years past that age), from 8 years before to 4 after
@@ -1173,6 +1176,10 @@ def league_year_start(league, rng=None, draft_order=None):
             if C.room_after(league, tid, _first_hit(league, signed)) < keep and signed["kind"] not in ("tender",):
                 if not (role == "starter" and _make_room(league, tid, _first_hit(league, signed) + keep, rng)):
                     signed = None
+        if (signed is not None and len(signed["years"]) > 1
+                and C.commitments(league, tid, S + 1) + C.cap_hit(league, signed, S + 1, full=True)
+                > RESIGN_NEXT_MAX * C.cap_for(league, S + 1)):
+            signed = None                       # next season is full: he goes to the market
         if signed is not None:
             C.sign(league, signed, phase="re-sign", new_team=False)
             s = team_score(league, tid, p, table[pid])
