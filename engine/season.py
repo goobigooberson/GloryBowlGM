@@ -95,6 +95,8 @@ def start_season(league, rng=None, carryover=None):
     finances.ensure(league)
     # Training camp opens: its first week of practices.
     practice_week(league, 0)
+    from . import owner_goals
+    owner_goals.season_starts(league)      # owners a year older, your owner's goals for the season (Dec 16)
 
 
 def practice_week(league, cal):
@@ -169,6 +171,13 @@ def bring_up_to_date(league):
     if not league.contracts:
         free_agency.initial_contracts(league)
         league.added_contracts = True
+    # Saves from before the owners had names and goals (Dec 16): the same people every time.
+    from . import owner_goals
+    if not getattr(league, "owner_goals", None):
+        owner_goals.ensure(league)
+        owner_goals.set_goals(league)
+        owner_goals.season_ended(league)           # (a save sitting at a finished season)
+        league.filled_on_load = True
 
 
 # ---------------------------------------------------------------------------
@@ -895,6 +904,8 @@ def end_week(league):
         r = league.playoff_round
         if r == 5:
             league.stage = SEASON_COMPLETE
+            from . import owner_goals
+            owner_goals.season_ended(league)       # your report card, kept for good (Dec 16)
             return
         league.playoff_round = r + 1
         if league.playoff_round in (2, 3, 5):
