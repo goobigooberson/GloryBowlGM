@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from engine import medical                        # noqa: E402
 from engine.database import load_league          # noqa: E402
 from engine.injury_report import InjuryReport    # noqa: E402
 from engine.league import create_league          # noqa: E402
@@ -103,7 +104,8 @@ def play_season(league, seed, norms=None, weeks=17, moves=True):
     schedule = round_robin_weeks([t.id for t in league.teams], weeks, rng)
     # The same injury rules as the season loop: statuses, playing hurt,
     # aggravation and flare-ups by injury (engine/injury_report.py).
-    report = InjuryReport({}, {}, lambda cal, pid, what: random.Random(f"{seed}-{what}-{cal}-{pid}"))
+    report = InjuryReport({}, {}, lambda cal, pid, what: random.Random(f"{seed}-{what}-{cal}-{pid}"),
+                          care=medical.care(league))
     snap = _snapshot(league) if moves else None
     if moves:
         TR.ensure(league)

@@ -58,6 +58,15 @@
     draft, seasons, every offseason phase, save/load at each stage); prints the problems
     found (must be 0). `python tools/integration_check.py --seasons 6` before big commits.
 
+## Trainer and strength coach: the check (Dec 16)
+
+- `medical_check.py`: the head trainer's and strength coach's effect on injuries
+  (engine/medical.py): the same lab leagues with the effect on and off. League totals,
+  lengths and games missed must match within luck; best and worst staffs should differ a
+  little. Real spread between teams: `docs/research/medical_research.py`.
+  python tools/medical_check.py --games real --leagues 12 --seasons 2   # real games, ~10 min
+  python tools/medical_check.py --games fast --leagues 24 --seasons 4   # made-up games
+
 ## Team finances: the check (Oct 26)
 
 - `finance_check.py`: lab leagues' closed books (engine/finances.py) vs the real NFL
@@ -70,6 +79,15 @@
   ```
   python tools/finance_check.py                          # leagues 101,102,103 x 5 seasons (~5 min)
   python tools/finance_check.py --leagues 101 --seasons 3
+  ```
+
+## Owner goals and report cards: the check (Dec 16)
+
+- `owner_goals_check.py`: gives every team in startup-draft leagues goals and a report card. Shows how
+  often each goal is met against its odds, expected against real wins, the spread of grades and moods,
+  and the firing factor (should average 1).
+  ```
+  python tools/owner_goals_check.py --leagues 3 --seasons 2 --workers 3 --games real
   ```
 
 ## Calling your own plays: the balance check (Oct 25)

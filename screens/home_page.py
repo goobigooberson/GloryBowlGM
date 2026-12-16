@@ -13,12 +13,13 @@ from html import escape
 
 from nicegui import background_tasks, run, ui
 
+from engine import cutdown
 from engine import news
 from engine import playoffs as po
 from engine import season
 from engine import stats
 from engine import transactions
-from . import popups, theme
+from . import popups, report_card, theme
 from .schedule_page import date_text, pre_date_text, result_text
 from .state import state, injury_code, injury_text, mark_changed
 
@@ -239,6 +240,11 @@ def build_home_tab(go, watch, open_summary, on_change):
         # kind: attn-urgent (game-day shortfalls), attn-trade (trade calls, staff requests),
         # attn-info (injured reserve, activations, roster notes)
         items = []
+        if cutdown.step(league):
+            from .cutdown_page import PAGE, step_line
+            items.append({"tag": PAGE, "kind": "attn-urgent", "html": escape(step_line(league)) + '.<div class="legend">'
+                          "Your cuts to 53, waiver claims and your practice squad, then week 1.</div>",
+                          "buttons": [("Go to cut-down day", lambda: go(PAGE), True)]})
         for i, r in enumerate(season.staff_requests(league)):
             items.append({"tag": "Staff asks", "kind": "attn-trade", "html": escape(r["why"]),
                           "buttons": [("Approve", lambda i=i: answer(i, True), True),
@@ -297,6 +303,11 @@ def build_home_tab(go, watch, open_summary, on_change):
         if done:
             mark_changed()
             on_change()
+
+    # ---- Your owner and his goals (report_card.py, Dec 16) -----------------
+    @ui.refreshable
+    def owner_card():
+        report_card.home_card(card, body, main_button)
 
     # ---- Division ----------------------------------------------------------
     @ui.refreshable
@@ -432,12 +443,13 @@ def build_home_tab(go, watch, open_summary, on_change):
         with ui.element("div").classes("home-col"):
             division()
             leaders()
+            owner_card()
         with ui.element("div").classes("home-col"):
             injuries()
             headlines()
 
     def refresh():
-        for part in (this_week, attention, division, leaders, injuries):
+        for part in (this_week, attention, owner_card, division, leaders, injuries):
             part.refresh()
         refresh_news()
 

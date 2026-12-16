@@ -16,8 +16,9 @@ from engine import saves
 from engine import playoffs as po
 from engine import season
 from engine.scale import shown, seen
-from . import error_log, nav, popups, theme
+from . import error_log, fa_results, nav, popups, theme
 from .home_page import build_home_tab, CSS as HOME_CSS
+from .report_card import CSS as REPORT_CSS
 from .state import (state, FREE_AGENTS, team_starter_ids, mark_changed, save_now, save_copy,
                     close_game, start_next_season, advance_offseason, finish_startup)
 from .contracts_page import build_contracts_tab
@@ -36,6 +37,8 @@ from .news_page import build_news_tab
 from .awards_page import build_awards_tab
 from .history_page import build_history_tab, build_records_tab, build_hof_tab
 from .finances_page import build_finances_tab, build_league_finances_tab
+from .medical_page import build_medical_tab
+from . import cutdown_page
 
 
 class _NoGame:
@@ -55,6 +58,7 @@ def build_page():
     ui.add_head_html(theme.HEAD_HTML)
     ui.add_head_html(nav.CSS)
     ui.add_head_html(HOME_CSS)
+    ui.add_head_html(REPORT_CSS)
     popups.install()            # player cards, game summaries, the offseason report open as pop-ups
     ui.query("body").style(f"background:{theme.CHALK}")
 
@@ -67,11 +71,13 @@ def build_page():
     # The pages that exist right now (during a new league's startup draft only the
     # Draft page: no rosters, games or contracts yet), and the one to open on.
     startup = draft_day.in_startup(league)
-    pages = ["Draft"] if startup else ["Home", "Roster", "Contracts", "Trades", "Staff", "Draft", "Depth chart", "Position counts",
+    pages = ["Draft"] if startup else ["Home", "Roster", "Contracts", "Trades", "Staff", "Medical", "Draft", "Depth chart", "Position counts",
                                         "Schedule", "Standings", "Stats", "Playoffs", "Bitter", "Awards", "History",
                                         "Records", "Hall of Fame", "Game", "Finances", "League finances"]
     if not startup and not season.in_offseason(league):
         pages.remove("Draft")    # Blake: the Draft section shows only in the offseason (scouting is offseason-only)
+    if not startup and cutdown_page.showing(league):
+        pages.append(cutdown_page.PAGE)     # cut-down day (cutdown_page.py, Dec 16): only while it's on
     phase = season.offseason_phase(league)
     if startup:
         first_page = "Draft"
@@ -344,12 +350,19 @@ def build_page():
                         else:
                             opp_rec = f" ({season.record_text(rec[opp.id])})"
                         line = f"This week: {tag}{where} {opp.name}{opp_rec}"
+            if cutdown_page.cutdown.step(league):
+                top, line = f"{league.season} cut-down day", cutdown_page.step_line(league)
             two_lines(top, line)
             rep = league.offseason_report
             if pre and rep and rep.get("season") == league.season:
                 bar_btn("", lambda: popups.open_offseason(), "flat", "description") \
                     .props('aria-label="Offseason report"') \
                     .tooltip("Offseason report: retirements, the draft, undrafted signings and cuts this offseason")
+            if cutdown_page.cutdown.step(league):
+                bar_btn("Go to cut-down day", lambda: go(cutdown_page.PAGE), "go", "content_cut") \
+                    .tooltip("Make your cuts, claim players off waivers and build your practice squad. Your staff can "
+                             "finish any of it for you there; then week 1 is next.")
+                return
             here = season.calendar(league)
             bar_btn("Sim week", lambda: sim_through(here), "go", "play_arrow") \
                 .tooltip("Play every game this week" + (" (yours too)" if g is not None and not g["played"] else "")
@@ -409,9 +422,11 @@ def build_page():
         if not startup:
             home_tab = ui.tab("Home")        # the overview (home_page.py)
             roster_tab = ui.tab("Roster")
+            cutdown_tab = ui.tab(cutdown_page.PAGE)     # between the preseason and week 1
             contracts_tab = ui.tab("Contracts")
             trades_tab = ui.tab("Trades")    # player trades (trade_page.py, Oct 23)
             staff_tab = ui.tab("Staff")      # your coaching staff and the carousel (staff_page.py)
+            medical_tab = ui.tab("Medical")  # injuries, the trainer and strength coach (medical_page.py, Dec 16)
             finances_tab = ui.tab("Finances")    # tickets, attendance, the books (finances_page.py, Oct 26)
         draft_tab = ui.tab("Draft")          # scouting, the draft room, results (draft_page.py)
         if not startup:
@@ -439,7 +454,7 @@ def build_page():
         v = tabs.value
         return v is news_tab or v == "Bitter" or getattr(v, "props", {}).get("name") == "Bitter"
 
-    # History, Records and Hall of Fame are drawn only while you're looking at them (the record
+    # Stats, History, Records and Hall of Fame are drawn only while you're looking at them (the record
     # book adds up every career); otherwise they catch up when you open them.
     lazy_pages = {}           # page -> [draw it now, out of date?]
 
@@ -466,7 +481,7 @@ def build_page():
             news_stale["yes"] = False
             refresh_news_now()
         entry = lazy_pages.get(showing["page"])
-        if entry and entry[1]:
+        if entry and (entry[1] or showing["page"] == "Medical"):     # (roster moves elsewhere change it too)
             entry[1] = False
             entry[0]()
         if home_stale["yes"] and showing["page"] == "Home":
@@ -477,12 +492,12 @@ def build_page():
 
     def noop(*_a, **_k):
         return None
-    refresh_roster = refresh_contracts = refresh_depth = refresh_counts = refresh_schedule = noop
+    refresh_cutdown = refresh_roster = refresh_contracts = refresh_depth = refresh_counts = refresh_schedule = noop
     refresh_staff = noop
     refresh_trades = noop
     refresh_standings = refresh_stats = refresh_playoffs = refresh_news = refresh_awards = noop
     refresh_history = refresh_records = refresh_hof = noop
-    refresh_finances = refresh_league_finances = noop
+    refresh_finances = refresh_league_finances = refresh_medical = noop
     refresh_home = noop
 
     async def home_settle():
@@ -503,6 +518,11 @@ def build_page():
                         home_stale["yes"] = True
             with ui.tab_panel(roster_tab).classes("p-0"):
                 refresh_roster = build_roster_tab()
+            with ui.tab_panel(cutdown_tab).classes("p-0"):
+                refresh_cutdown = lazy(cutdown_page.PAGE, cutdown_page.build_cutdown_tab(
+                    run_step=lambda text, fn: cutdown_step(text, fn),
+                    on_change=lambda: (season_bar.refresh(), refresh_roster(), refresh_depth(), refresh_counts(),
+                                       refresh_contracts(), refresh_home())))
             with ui.tab_panel(contracts_tab).classes("p-0"):
                 refresh_contracts = build_contracts_tab(
                     on_change=lambda: (season_bar.refresh(), team_banner.refresh(), refresh_roster(),
@@ -514,6 +534,8 @@ def build_page():
                                        page_row.refresh()))
             with ui.tab_panel(staff_tab).classes("p-0"):
                 refresh_staff = build_staff_tab(on_change=lambda: (season_bar.refresh(), refresh_roster()))
+            with ui.tab_panel(medical_tab).classes("p-0"):
+                refresh_medical = lazy("Medical", build_medical_tab(go=go))
             with ui.tab_panel(finances_tab).classes("p-0"):
                 refresh_finances = lazy("Finances", build_finances_tab(on_change=lambda: refresh_league_finances()))
         def draft_room():
@@ -539,7 +561,7 @@ def build_page():
             with ui.tab_panel(standings_tab).classes("p-0"):
                 refresh_standings = build_standings_tab()
             with ui.tab_panel(stats_tab).classes("p-0"):
-                refresh_stats = build_stats_tab()
+                refresh_stats = lazy("Stats", build_stats_tab())
             with ui.tab_panel(playoffs_tab).classes("p-0"):
                 refresh_playoffs = build_playoffs_tab(on_open_summary=lambda gid: open_summary(gid))
             with ui.tab_panel(news_tab).classes("p-0"):
@@ -633,12 +655,32 @@ def build_page():
                 sim_label.text = f"Simming: {season.week_label(league)}..."
                 sim_bar.value = (season.calendar(league) - first) / max(1, target - first + 1)
                 await run.io_bound(season.play_week, league)
+                if cutdown_page.cutdown.step(league):
+                    break               # cut-down day: your cuts, claims and practice squad come first
             done = True
         if not done:
             return
         mark_changed()
         after_games(follow_week=True)
+        if cutdown_page.cutdown.step(league):
+            go(cutdown_page.PAGE)
+            ui.notify("The preseason is over: it's cut-down day. Make your cuts, or let your staff finish it.",
+                      type="positive", position="top")
         show_cap_hold()
+
+    async def cutdown_step(text, fn):
+        """One step of cut-down day (cutdown_page.py), with the progress window."""
+        if sim["busy"]:
+            return
+        done = False
+        async with one_at_a_time(text, 0.5):
+            await run.io_bound(fn, league)
+            done = True
+        if done:
+            mark_changed()
+            after_games(follow_week=True)
+            if cutdown_page.cutdown.results_showing(league):
+                ui.notify("Rosters are set. Week 1 is next.", type="positive", position="top")
 
     # ---- The salary cap deadlines (real NFL: under the cap when the league year and the
     # regular season start; season.cap_hold) -------------------------------------------
@@ -675,10 +717,15 @@ def build_page():
         rv = G.owner_review(league)
         if rv:
             mark_changed()
-        if rv and rv.get("fired") and rv.get("new_team") is None:
-            show_fired(rv)
-            return
-        go_next_season()
+        fired = bool(rv and rv.get("fired") and rv.get("new_team") is None)
+
+        def go_on():
+            show_fired(rv) if fired else go_next_season()
+        # The season's report card comes first, once (report_card.py, Dec 16).
+        from . import report_card
+        if not report_card.continue_to_offseason("See your job offers" if fired else
+                                                 f"Start the {league.season + 1} offseason", go_on):
+            go_on()
 
     def go_next_season():
         old = league.user_team_id
@@ -759,6 +806,7 @@ def build_page():
                           "draft": "Starting the draft...",
                           "drafting": "Finishing the draft and signing rookies...",
                           "camp": "Opening training camp..."}.get(key, "Playing out the free agency wave...")
+        wave = (league.offseason or {}).get("wave") if key == "fa" else None
         phase = "broke"
         async with one_at_a_time(text, 0.5):
             if key == "drafting":
@@ -784,6 +832,8 @@ def build_page():
             ui.notify(f"The {league.season} draft is complete. Rookies are signed; free agency goes on.",
                       type="positive", position="top")
         after_games(follow_week=False)
+        if key == "fa" and fa_results.available(league):
+            fa_results.open_results(wave)     # who signed where, and what became of your offers
 
     async def startup_done():
         """The startup draft is over: your staff makes any picks left, then camp opens."""
@@ -808,6 +858,12 @@ def build_page():
         game_ctrl.watch()
 
     def after_games(follow_week):
+        if cutdown_page.showing(league) != (cutdown_page.PAGE in pages):
+            (pages.remove if cutdown_page.PAGE in pages else pages.append)(cutdown_page.PAGE)
+            section_nav.refresh()
+            if showing["page"] not in pages:
+                go("Home")
+        refresh_cutdown()
         season_bar.refresh()
         page_row.refresh()              # the page badges (offers waiting, options due)
         team_banner.refresh()
@@ -815,6 +871,7 @@ def build_page():
         refresh_contracts()
         refresh_trades()
         refresh_staff()
+        refresh_medical()
         refresh_draft()
         refresh_depth()
         refresh_counts()
@@ -904,6 +961,8 @@ def build_page():
         league.user_team_id = team_id
         from engine import gm
         gm.ensure(league)                # you are your team's GM (its AI GM steps aside)
+        from engine import owner_goals
+        owner_goals.set_goals(league)    # your new owner's goals, if the season is young enough
         state.team_id = team_id
         mark_changed()
         ui.navigate.reload()
@@ -914,6 +973,7 @@ def build_page():
         team_banner.refresh()
         refresh_roster()
         refresh_staff()
+        refresh_medical()
         refresh_finances()
         refresh_depth()
         refresh_counts()
