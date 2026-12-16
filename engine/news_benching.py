@@ -26,16 +26,16 @@ def benching_news(ctx, season):
                 f"{back.last_name} gets his job back from {man.last_name}",
                 f"{team} turn back to {back.last_name}, sit {man.last_name}"])
             body = (f"{coach} is going back to {back.name}. He was benched for {man.name} earlier this season "
-                    f"and starts again next week.")
+                    f"and starts the next game.")
         else:
             heads = [f"{team} bench {man.last_name}, turn to {back.last_name}",
                      f"{back.last_name} replaces {man.last_name} as {team} starter",
                      f"{team} make a change: {back.last_name} in, {man.last_name} out"]
-            body = f"{coach} has benched quarterback {man.name}. {back.name} starts next week."
+            body = f"{coach} has benched quarterback {man.name}. {back.name} starts the next game."
             if back.draft_round and back.experience == 0:
                 heads.append(f"{team} hand the offense to rookie {back.last_name}")
                 body = (f"{coach} has benched quarterback {man.name}. Rookie {back.name}, "
-                        f"a round {back.draft_round} pick, starts next week.")
+                        f"a round {back.draft_round} pick, starts the next game.")
             head = ctx.pick(("qb-benched", season), rng, heads)
         line = c.get("line")
         if line and line["g"]:

@@ -35,11 +35,14 @@ FADE = 0.8                  # each game back counts this much less
 # 7 times a season (1 to 13), on 5.5 teams; 37% of them start again that season. By recent form
 # (yards + 20 per TD - 45 per INT, per dropback, against the league average, recent games
 # heavier): 16% of weeks under -2, 4-7% from -2 to -1, 1-3% to 0, almost never above 0.
-# The numbers below are that fit, in log-odds, except the ones marked PROVISIONAL.
-QB_BASE = -4.4              # set so that the league has ~7 a season (the fit's own base is -5.0)
+# The numbers below are in log-odds: form set so the game's own benching rates match those by
+# form, the rest from a fit to the same weeks, except the ones marked PROVISIONAL.
+QB_BASE = -4.4
 QB_STEADY = 35              # dropbacks of average play mixed into his form (small samples mean less)
-QB_FORM = 1.80              # per yard a dropback below average...
-QB_FORM_AWFUL = 0.66        # ...and this much more past 1 yard below
+QB_FORM = 1.10              # per yard a dropback below average...
+QB_FORM_AWFUL = 0.30        # ...and this much more past 1 yard below
+QB_FORM_MAX = -0.4          # a man playing better than this isn't the problem
+QB_RATING_MAX = 87.0        # nor is one whose last games look fine on paper (league average ~91)
 QB_RECORD = 2.15            # losing teams change quarterbacks (per 1.000 of winning percentage)
 QB_WON_LAST = 0.41          # nobody likes changing after a win
 QB_YOUNG_FIRST_ROUNDER = 0.95   # his first three seasons: they let him play through it
@@ -58,7 +61,7 @@ MIN_STARTS_FILL_IN = 2      # ...and for a man who got the job during the season
 # Real (snap counts 2016-2025, regulars who drop to the bench while healthy, jobs handed back to
 # men who were hurt left out as best they can be): about 10 a season, mostly offensive linemen
 # and defensive backs. PROVISIONAL sizes.
-OTHER_BASE = {"OL": -6.0, "DB": -6.0, "RB": -5.5}
+OTHER_BASE = {"OL": -5.7, "DB": -5.6, "RB": -5.4}
 OTHER_FORM = 1.30           # per standard deviation below the league's other starters
 OTHER_GAP = 0.20            # per rating point the backup trails him by
 OTHER_GAP_MAX = 8           # a backup further behind than this doesn't get the job
@@ -146,8 +149,8 @@ def week(league):
     every head coach looks at his starters."""
     from . import season
     b = ensure(league)
-    if not b["form"]:
-        return
+    if not b["form"] or league.week >= season.n_weeks(league):
+        return              # nobody changes for the last week alone
     avg = _averages(league)
     rec = season.records(league)
     spread = _spread(league, avg)
@@ -207,6 +210,8 @@ def _look(league, b, tid, slot, grp, players, out, avg, spread, record):
     from . import evaluation
     view = lambda p: evaluation.overall(league, tid, p)      # noqa: E731
     if grp == "QB":
+        if passer_rating_of(recent_passing(league, man.id)) > QB_RATING_MAX:
+            return None
         heirs = [p for p in backups if _heir(p)]
         back = max(heirs or backups, key=view)
         x = _qb_odds(league, b, tid, man, back, games, avg["QB"], record, played, view)
@@ -237,8 +242,8 @@ def _qb_odds(league, b, tid, man, back, games, average, record, played, view):
     form = recent_form(games, average, QB_STEADY)
     pct = (record["w"] + record["t"] / 2 + 1.5) / (played + 3)
     x = QB_BASE - QB_FORM * form + QB_FORM_AWFUL * max(0.0, -1 - form) - QB_RECORD * (pct - 0.5)
-    if form >= 0:
-        return -99.0        # he isn't the problem
+    if form > QB_FORM_MAX:
+        return -99.0
     if _won_last(league, tid):
         x -= QB_WON_LAST
     if man.draft_round == 1 and man.experience <= 2:
@@ -252,7 +257,7 @@ def _qb_odds(league, b, tid, man, back, games, average, record, played, view):
         from . import contracts as C
         if C.cap_hit(league, c) >= 0.08 * C.cap_for(league, league.season):
             x -= QB_PAID
-    x -= QB_GAP * (max(-10.0, min(30.0, view(man) - view(back))) - QB_GAP_NORMAL)
+    x -= QB_GAP * (max(-3.0, min(30.0, view(man) - view(back))) - QB_GAP_NORMAL)
     if _heir(back):
         x += QB_HEIR
         if league.week > 9 and pct < 0.400:
@@ -337,12 +342,15 @@ def recent_passing(league, pid, n=4):
     return out
 
 
+def passer_rating_of(line):
+    from .sim.stats import passer_rating
+    return passer_rating(line["att"], line["cmp"], line["yds"], line["td"], line["int"])
+
+
 def passing_text(line):
     """'a 61.2 passer rating, 3 touchdowns and 7 interceptions over his last 4 games'"""
-    from .sim.stats import passer_rating
-    rating = passer_rating(line["att"], line["cmp"], line["yds"], line["td"], line["int"])
     many = lambda n, word: f"{n or 'no'} {word}{'' if n == 1 else 's'}"      # noqa: E731
-    return (f"a {rating:.1f} passer rating, {many(line['td'], 'touchdown')} and "
+    return (f"a {passer_rating_of(line):.1f} passer rating, {many(line['td'], 'touchdown')} and "
             f"{many(line['int'], 'interception')} over his last {line['g']} games")
 
 
