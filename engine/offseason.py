@@ -264,7 +264,8 @@ def fill_short_positions(league, rng, teams=None, within_cap=False):
                     # A made-up street free agent, at undrafted-rookie level (draft.py; made at
                     # full starting-league level before Oct 23, an outside source of talent).
                     from .draft import street_free_agent
-                    p = street_free_agent(position, experience=rng.choice([0, 1, 2]), season_year=league.season)
+                    p = street_free_agent(position, experience=rng.choice([0, 1, 2]), season_year=league.season,
+                                          league=league)
                     league.players.append(p)
                     if money:
                         from . import contracts as C

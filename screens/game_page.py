@@ -13,6 +13,10 @@
 # the staff and the game runs on by itself again. Tick and untick as often
 # as you like, at any speed.
 #
+# When the game ends, the final, its stars, the plays that decided it and the
+# rest (screens/postgame.py) stay on this page until you sim the week. In a week
+# your team doesn't play (or once its game is over) you can watch any other game.
+#
 # This screen only SHOWS the game. Every football decision is made by the
 # game engine (engine/sim), so it can be tuned without touching this file;
 # what the menu offers and how calls are read is engine/sim/playcalling.py.
@@ -23,15 +27,19 @@ from nicegui import ui
 
 from engine import season
 from engine import playoffs as po
-from engine.sim.norms import build_norms
 from engine.sim import text as T
 from engine.sim import playcalling
 from engine.sim.game import ASK
 from engine.sim.stats import passer_rating
+from . import popups
 from .state import state, mark_changed
 
 # Seconds between plays at each speed.
 SPEEDS = {"Slow": 2.2, "Normal": 1.0, "Fast": 0.35, "Very fast": 0.08}
+
+# "Skip to" beside the speed buttons. Your staff makes the calls on the way there.
+SKIPS = {"score": "Next score", "drive": "My next drive", "half": "Halftime", "q4": "4th quarter",
+         "late": "Last 5 minutes"}
 
 TURNOVER_WORDS = ("INTERCEPTED", "RECOVERED by", "Turnover on downs", "MUFFS", "BLOCKED")
 
@@ -53,6 +61,31 @@ requestAnimationFrame(() => {
 """
 
 
+# The keys work whatever control you clicked last: after a mouse click, Space and Enter go to
+# the game instead of pressing that control again. (After Tab they press the control you
+# tabbed to, as usual.) Space doesn't scroll the page while a game is on.
+KEYS_JS = """
+<script>
+(() => {
+  let mouse = true;
+  document.addEventListener('pointerdown', () => { mouse = true; }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Tab') mouse = false;
+    const c = document.querySelector('.game-controls');
+    if (!['Space', 'Enter'].includes(e.code) || !c || !c.offsetParent) return;
+    const at = document.activeElement;
+    if (at === document.body) { if (e.code === 'Space') e.preventDefault(); return; }
+    if (!mouse || !c.contains(at) || e.repeat) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    at.blur();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', {key: e.key, code: e.code, bubbles: true}));
+  }, true);
+})();
+</script>
+"""
+
+
 class Viewer:
     """The game being watched on this screen."""
 
@@ -67,17 +100,7 @@ class Viewer:
         self.take_over = False      # "Take over play calling" is ticked
         self.my_idx = None          # your team's index in the game (0 home, 1 away), if it's in it
         self.your_call = None       # the label of the call you just made, tagged on the next play
-
-
-_norms_cache = {}
-
-
-def norms_for(league):
-    key = id(league)
-    if key not in _norms_cache:
-        _norms_cache.clear()
-        _norms_cache[key] = build_norms(league)
-    return _norms_cache[key]
+        self.last_watched = None    # id of the last game watched to the end: its ending is shown
 
 
 # ---------------------------------------------------------------------------
@@ -163,13 +186,15 @@ def field_html(game):
     return "".join(parts)
 
 
-def event_html(game, ev):
+def event_html(game, ev, link=escape, call=""):
+    """One line of the play-by-play. link: turns its text into HTML (postgame.py links the
+    players' names); call: the play you called, tagged on it."""
     off = game.teams[ev.poss]
     deff = game.teams[1 - ev.poss]
     if ev.kind in ("note", "quarter", "final", "timeout", "injury"):
         cls = {"quarter": "pbp-quarter", "final": "pbp-quarter pbp-final", "timeout": "pbp-note",
                "injury": "pbp-note pbp-injury"}.get(ev.kind, "pbp-note")
-        return f'<div class="{cls}">{escape(ev.text)}</div>'
+        return f'<div class="{cls}">{link(ev.text)}</div>'
     clock = T.clock_text(ev.clock)
     if ev.kind == "kickoff":
         dd = "Kickoff"
@@ -188,7 +213,8 @@ def event_html(game, ev):
         classes.append("pbp-turnover")
     elif ev.big:
         classes.append("pbp-big")
-    detail = f'<div class="pbp-detail">{escape(ev.detail)}</div>' if ev.detail else ""
+    detail = f'<div class="pbp-detail">{link(ev.detail)}</div>' if ev.detail else ""
+    tag = f'<span class="pbp-yourcall">Your call: {escape(call)}</span>' if call else ""
     score = ""
     if ev.scoring:
         home, away = game.teams
@@ -196,7 +222,7 @@ def event_html(game, ev):
     return (f'<div class="{" ".join(classes)}"><span class="pbp-clock num">Q{min(ev.qtr, 5) if ev.qtr <= 4 else "OT"} {clock}</span>'
             f'<span class="pbp-team">{escape(off.abbrev)}</span>'
             f'<span class="pbp-dd">{escape(dd)}</span>'
-            f'<div class="pbp-text">{escape(ev.text)}{detail}{score}</div></div>')
+            f'<div class="pbp-text">{tag}{link(ev.text)}{detail}{score}</div></div>')
 
 
 def drive_header_html(game, ev):
@@ -502,10 +528,31 @@ def tale_html(league, g, you):
             f'{side(h, "r")}</div>{rows}</div>')
 
 
+def opponent_text(game, me, defense):
+    """What a play caller knows about the other side: how their coordinator likes to play (the
+    same words the Staff page uses) and who's out of this game. HTML, "" if there's nothing."""
+    from engine import staff
+    from .staff_page import style_words
+    them = game.teams[1 - me]
+    bits = []
+    job, title = ("OC", "offensive") if defense else ("DC", "defensive")
+    crew = staff.staff_of(game.league, them.id) if getattr(game.league, "staff", None) else {}
+    c = crew.get(job)
+    if c:
+        words = ", ".join(style_words(c, job)) or "no strong habits"
+        bits.append(f"{escape(them.abbrev)}&#39;s {title} coordinator, {escape(c['name'])}: <b>{escape(words)}</b>.")
+    for team in (them, game.teams[me]):
+        out = [team.by_id[pid] for pid, back in team.injured.items() if back is None and pid in team.by_id]
+        if out:
+            bits.append(f"Hurt and out for {escape(team.abbrev)}: "
+                        + ", ".join(f"{p.position} {escape(T.short_name(p))}" for p in out) + ".")
+    return " ".join(bits)
+
+
 def build_game_tab(on_season_game_done=None, on_open_summary=None):
     """Builds the Game tab. on_season_game_done is called after a season game
     you watched has been recorded; on_open_summary(game id) opens a played
-    game's summary (box score) in the Schedule tab. Returns GameTabControls."""
+    game's summary. Returns GameTabControls."""
     league = state.league
     viewer = Viewer()
     viewer.season_game = None       # the scheduled game being watched, if any
@@ -532,6 +579,8 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
                     else:
                         txt = "Your team has a preseason bye this week." if pre else "Your team has a bye this week."
                     ui.label(txt).classes("condensed text-xl")
+                    last_game_button()
+                    other_games(None)
                     return
                 h, a = league.team(g["home"]), league.team(g["away"])
                 joiner = "vs" if g.get("neutral") else "at"
@@ -541,13 +590,10 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
                 elif g.get("kind") == "glory_bowl":
                     tag = f" ({season.site_text(league, g)})"
                 if g["played"]:
-                    ui.label(f"Final: {a.name} {g['away_score']}, {h.name} {g['home_score']}"
+                    ui.label(f"Your game is over: {a.name} {g['away_score']}, {h.name} {g['home_score']}"
                              + (" (OT)" if g["overtime"] else "")).classes("condensed text-xl")
-                    if on_open_summary:
-                        ui.button("Game summary", on_click=lambda gid=g["id"]: on_open_summary(gid)) \
-                            .props("no-caps unelevated color=green-10") \
-                            .tooltip("Box score, team stats, scoring and drives")
                     ui.label("Sim week plays the rest of the league.").classes("legend")
+                    other_games(g)
                     return
                 ui.label(f"{a.name} {joiner} {h.name}{tag}").classes("condensed text-xl")
                 if viewer.season_game is not None and not viewer.finished:
@@ -555,6 +601,7 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
                     return
                 ui.button("Watch this game", on_click=lambda: watch_season_game()) \
                     .props("no-caps unelevated color=green-10")
+                last_game_button()
                 if pre:
                     ui.label("Preseason: starters play only part of the game, and the result doesn't "
                              "count in the standings.").classes("legend")
@@ -562,18 +609,63 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
                     ui.label("It counts: the result goes into the schedule and standings.").classes("legend")
             if g is not None and not g["played"]:
                 ui.html(tale_html(league, g, league.user_team_id), sanitize=False).classes("w-full")
+
+        def last_game_button():
+            """Your last game's summary, a click away while this week's hasn't been played."""
+            last = season.last_team_game(league, league.user_team_id) if league.user_team_id else None
+            if last is None or not on_open_summary:
+                return
+            from .schedule_page import result_text
+            us = league.user_team_id
+            opp = league.team(last["away"] if last["home"] == us else last["home"])
+            ui.button(f"Last game: {result_text(last, us)[1]} vs {opp.abbrev}",
+                      on_click=lambda: on_open_summary(last["id"])).props("no-caps flat color=green-10") \
+                .tooltip("The summary of your last game, with its play-by-play")
+
+        def other_games(mine):
+            """Watch another of this week's games, once yours is over or if you don't have one."""
+            if viewer.season_game is not None and not viewer.finished:
+                ui.label("Watching now, below. The result counts when the game ends.").classes("legend")
+                return
+            left = {x["id"]: x for x in season.current_games(league) if not x["played"] and x is not mine}
+            if not left:
+                return
+            names = {gid: f"{league.team(x['away']).name} {'vs' if x.get('neutral') else 'at'} "
+                          f"{league.team(x['home']).name}" for gid, x in left.items()}
+            pick = ui.select(names, value=next(iter(names)), label="Watch another game this week") \
+                .props("dense outlined options-dense").classes("w-96")
+            ui.button("Watch it", on_click=lambda: watch_game(left[pick.value])).props("no-caps outline color=green-10")
+
+        @ui.refreshable
+        def ending():
+            """The finished game's whole story (postgame.py): the last one you watched this week, else yours."""
+            if season.season_over(league) or season.in_offseason(league) or viewer.season_game is not None:
+                return
+            now = {x["id"]: x for x in season.current_games(league) if x["played"]}
+            mine = season.team_current_game(league, league.user_team_id) if league.user_team_id else None
+            g = now.get(viewer.last_watched) or (mine if mine is not None and mine["played"] else None)
+            if g is not None:
+                from . import postgame
+                postgame.draw(league, g)
         ui.add_head_html(TALE_CSS)
+        ui.add_body_html(KEYS_JS)
         this_week()
+        ending()
 
         board = ui.html("").classes("w-full")
         field = ui.html("").classes("w-full")
 
-        with ui.row().classes("items-center gap-3") as controls:
+        with ui.row().classes("items-center gap-3 game-controls") as controls:
             play_btn = ui.button("Pause", on_click=lambda: toggle()).props("no-caps unelevated color=green-10")
             step_btn = ui.button("Next play", on_click=lambda: step(force=True)).props("no-caps outline color=green-10")
             ui.label("Speed").classes("condensed text-lg ml-4")
             speed_toggle = ui.toggle(list(SPEEDS), value=viewer.speed, on_change=lambda e: set_speed(e.value)) \
                 .props("no-caps dense toggle-color=green-10")
+            with ui.button("Skip to", icon="fast_forward").props("no-caps flat color=green-10") as skip_btn:
+                ui.tooltip("Play ahead to that point. Your staff makes any calls on the way.").props("delay=900")
+                with ui.menu().props("auto-close"):
+                    skip_items = {key: ui.menu_item(text, on_click=lambda k=key: skip_to(k))
+                                  for key, text in SKIPS.items()}
             end_btn = ui.button("Sim to the end", on_click=lambda: sim_to_end()).props("no-caps flat color=green-10")
             take_box = ui.checkbox("Take over play calling", value=False, on_change=lambda e: set_take_over(e.value)) \
                 .props("color=green-10").classes("ml-4")
@@ -582,6 +674,10 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
                            "play calling back to your staff; tick and untick as often as you like.") \
                     .props("delay=900")
         controls.set_visibility(False)
+        keys_hint = ui.label("Keys: Space pauses and resumes, N plays the next play. When you're calling plays, a "
+                             "number picks that call and Enter takes your coach's call.").classes("legend")
+        keys_hint.set_visibility(False)
+        keys = ui.keyboard(on_key=lambda e: on_key(e), active=False, repeating=False)
 
         ui.add_head_html(CALL_CSS)
         call_box = ui.column().classes("w-full gap-1 call-panel")
@@ -621,11 +717,17 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
         if g is None or g["played"]:
             this_week.refresh()
             return
-        if viewer.season_game is g and not viewer.finished:
-            return          # already watching it: just keep going
+        if busy():
+            return          # already watching a game: just keep going
+        watch_game(g)
+
+    def watch_game(g):
+        if busy() or g["played"]:
+            return
         viewer.season_game = g
-        begin(season.new_game(league, g, norms_for(league)))
+        begin(season.new_game(league, g))
         this_week.refresh()
+        ending.refresh()
 
     def caller(game, idx, kind, suggested):
         """Your team's play caller: ask the screen while the box is ticked, else the staff calls it."""
@@ -633,10 +735,16 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
 
     def begin(game):
         viewer.game = game
+        game.watched = True         # its play-by-play is kept, whoever plays (engine/postgame.py)
+        game.your_calls = {}        # {line of the play-by-play: the play you called}
         viewer.my_idx = next((i for i, t in enumerate(game.teams) if t.id == league.user_team_id), None)
         if viewer.my_idx is not None:
             game.callers[viewer.my_idx] = caller
         take_box.set_visibility(viewer.my_idx is not None)
+        skip_items["drive"].set_visibility(viewer.my_idx is not None)
+        skip_btn.enable()
+        keys_hint.set_visibility(True)
+        keys.active = True
         viewer.your_call = None
         viewer.gen = viewer.game.events()
         viewer.last_drive = None
@@ -691,12 +799,15 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
                 ui.button("Coach's call", on_click=lambda: answer(None)) \
                     .props("no-caps unelevated dense color=green-10").classes("px-3") \
                     .tooltip("Run the play your staff suggests")
+            them_txt = opponent_text(game, p["team"], defense) if p["kind"] != "pat" else ""
+            if them_txt:
+                ui.html(f'<div class="call-staff">{them_txt}</div>', sanitize=False)
             if p["keying"]:
                 ui.html(f'<div class="call-warn">{who}: "They\'re keying on {escape(", ".join(p["keying"]))}. '
                         f'Mix it up."</div>')
             with ui.row().classes("gap-2 flex-wrap"):
-                for key, label in p["options"]:
-                    b = ui.button(label + (" ★" if key in p["fits"] else ""), on_click=lambda k=key: answer(k)) \
+                for n, (key, label) in enumerate(p["options"], 1):
+                    b = ui.button((f"{n % 10}  " if n <= 10 else "") + label + (" ★" if key in p["fits"] else ""), on_click=lambda k=key: answer(k)) \
                         .props("no-caps outline dense color=green-10").classes("call-btn px-3")
                     if key == p["suggested"]:
                         b.classes("suggested")
@@ -721,6 +832,27 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
                 call_box.clear()
         if viewer.running and not viewer.finished and viewer.game is not None and not viewer.game.awaiting:
             timer.activate()
+
+    def on_key(e):
+        """Space: pause or resume. N: next play. Calling plays: 1-9 (0 = 10th) a call, Enter the coach's."""
+        game = viewer.game
+        if not e.action.keydown or e.modifiers.ctrl or e.modifiers.alt or e.modifiers.meta:
+            return
+        if game is None or viewer.finished or popups.any_open():
+            return
+        name = e.key.name
+        if game.awaiting:
+            if name == "Enter":
+                answer(None)
+            elif len(name) == 1 and name.isdigit():
+                options = playcalling.prompt(game)["options"]
+                n = int(name) or 10
+                if n <= len(options):
+                    answer(options[n - 1][0])
+        elif name == " ":
+            toggle()
+        elif name.lower() == "n":
+            step(force=True)
 
     def toggle():
         if viewer.finished:
@@ -748,17 +880,14 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
         game = viewer.game
         new = game.log[viewer.shown:]
         with log_box:
-            for ev in new:
+            for i, ev in enumerate(new, viewer.shown):
                 if ev.kind in ("play", "penalty", "punt", "fg") and ev.drive != viewer.last_drive:
                     viewer.last_drive = ev.drive
                     ui.html(drive_header_html(game, ev)).classes("w-full")
-                html = event_html(game, ev)
                 if viewer.your_call and ev.kind in ("play", "punt", "fg", "two_point", "xp", "penalty"):
-                    # Tag the play you called.
-                    html = html.replace('<div class="pbp-text">', '<div class="pbp-text"><span class="pbp-yourcall">'
-                                        f'Your call: {escape(viewer.your_call)}</span>', 1)
+                    game.your_calls[i] = viewer.your_call       # tag the play you called
                     viewer.your_call = None
-                ui.html(html).classes("w-full")
+                ui.html(event_html(game, ev, call=game.your_calls.get(i, ""))).classes("w-full")
         viewer.shown = len(game.log)
         # Follow the newest play, unless you've scrolled up to read earlier plays.
         ui.run_javascript(FOLLOW_JS)
@@ -788,6 +917,48 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
         else:
             step_btn.enable()
 
+    def skip_to(what):
+        """Play ahead to a point in the game, then carry on as before."""
+        game, me = viewer.game, viewer.my_idx
+        if game is None or viewer.finished:
+            return
+        st = game.state
+        score, drive, theirs = list(st.score), game.drive_no, st.poss != me
+
+        def there():
+            if what == "score":
+                return st.score != score and not game._need_pat
+            if what == "drive":
+                return (st.poss == me and (theirs or game.drive_no != drive)
+                        and not game._need_kickoff and not game._need_pat)
+            if what == "half":
+                return st.qtr >= 3
+            return st.qtr >= 4 and (what == "q4" or st.qtr > 4 or st.clock <= 300)
+        if what in ("half", "q4", "late") and there():
+            ui.notify("The game is already past that point.", position="top")
+            return
+        timer.deactivate()
+        call_box.set_visibility(False)
+        more = True
+        while more:
+            if game.awaiting:
+                game.answer = None
+            more = advance()
+            theirs = theirs or st.poss != me
+            if there():
+                break
+        render_new_events()
+        refresh_all()
+        if not more or game.finished:
+            finish()
+        elif game.awaiting:
+            step_btn.disable()
+            show_call()
+        else:
+            step_btn.enable()
+            if viewer.running:
+                timer.activate()
+
     def sim_to_end():
         if viewer.game is None or viewer.finished:
             return
@@ -812,21 +983,26 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
         play_btn.disable()
         step_btn.disable()
         end_btn.disable()
+        skip_btn.disable()
+        keys.active = False
         call_box.set_visibility(False)
         g = viewer.season_game
         if g is not None and viewer.game.finished and not g["played"]:
             season.record_game(league, g, viewer.game)
             viewer.season_game = None
-            # The game is over: clear the live view. The "This week" line now
-            # shows the final score and a Game summary button.
+            viewer.last_watched = g["id"]
+            # The game is over: the live view gives way to the game's ending, which
+            # stays on this page until the week is simmed.
             clear_view()
             mark_changed()
             ui.notify("Final score recorded in the schedule" +
                       (" (preseason: not in the standings)." if season.is_preseason_game(g) else " and standings."),
                       type="positive")
-            this_week.refresh()
+            ui.run_javascript("window.scrollTo(0, 0)")
             if on_season_game_done:
-                on_season_game_done()
+                on_season_game_done()       # redraws every page, this one too (refresh_tab)
+            else:
+                refresh_tab()
 
     def refresh_all():
         game = viewer.game
@@ -849,6 +1025,7 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
         call_box.set_visibility(False)
         call_box.clear()
         controls.set_visibility(False)
+        keys_hint.set_visibility(False)
         main.set_visibility(False)
 
     def refresh_tab():
@@ -857,6 +1034,7 @@ def build_game_tab(on_season_game_done=None, on_open_summary=None):
         if viewer.game is not None and viewer.finished:
             clear_view()
         this_week.refresh()
+        ending.refresh()
 
     def busy():
         return viewer.season_game is not None and viewer.game is not None and not viewer.finished

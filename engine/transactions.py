@@ -35,6 +35,11 @@ from . import evaluation as _evaluation   # (imported once here: Oct 25, for spe
 from .teams import ROSTER_TEMPLATE, ROSTER_SIZE
 
 
+def _dice(league, what):
+    """The league's own dice, for a step that wasn't given any (so the same save always plays out the same)."""
+    return random.Random(f"{what}-{league.settings.get('salt', '')}-{league.season}-{len(league.players)}")
+
+
 def street_free_agent(*args, **kwargs):
     """A made-up street free agent at undrafted-rookie level (draft.py)."""
     from .draft import street_free_agent as make
@@ -407,8 +412,8 @@ def fill_practice_squad(league, injuries, recovering, tid, label, prefer=(), log
             # Nobody suitable left: a made-up young player (a street free agent, at
             # undrafted-rookie level; draft.street_free_agent).
             position = short[0]
-            pick = street_free_agent(position, experience=(rng or random).choice([0, 0, 1, 2]),
-                                     season_year=league.season)
+            pick = street_free_agent(position, experience=(rng or _dice(league, "squad")).choice([0, 0, 1, 2]),
+                                     season_year=league.season, league=league)
             league.players.append(pick)
         league.practice[pick.id] = tid
         _set_team(league, injuries, recovering, pick.id, tid)
@@ -435,7 +440,7 @@ def form_practice_squads(league, injuries, recovering, released=(), rng=None, lo
     players you want, best first (cut-down day): your team takes those still free when its
     turn comes, and your staff fills the rest."""
     order = list(league.teams)
-    (rng or random).shuffle(order)
+    (rng or _dice(league, "squads")).shuffle(order)
     released = dict(released or {})
     fas = free_agent_pool(league, injuries)
     money = None
@@ -536,7 +541,7 @@ def _camp_body(league, pool, position, rng):
         p = lst.pop(0)
         if team_of(league, p.id)[0] is None and p.retired is None:
             return p
-    p = street_free_agent(position, experience=rng.choice([0, 0, 1, 2]), season_year=league.season)
+    p = street_free_agent(position, experience=rng.choice([0, 0, 1, 2]), season_year=league.season, league=league)
     p.skills = {s: (max(1, round(cur * max(1, pot - CAMP_BODY_SHIFT) / max(1, pot))), max(1, pot - CAMP_BODY_SHIFT))
                 for s, (cur, pot) in p.skills.items()}
     league.players.append(p)
@@ -990,7 +995,7 @@ def fill_roster_spot(league, injuries, recovering, tid, label, rng, position=Non
             from . import contracts as C
             if _cap_left(league, tid) < C.min_salary(league, experience) * _rest_of_season(league):
                 return None
-        best_out = street_free_agent(position, experience=experience, season_year=league.season)
+        best_out = street_free_agent(position, experience=experience, season_year=league.season, league=league)
         league.players.append(best_out)
     sign(league, injuries, recovering, best_out.id, tid, label)
     if street and getattr(league, "contracts", None):
@@ -1301,11 +1306,12 @@ def count_reserve_games(league, team_ids):
 # Game day
 # ---------------------------------------------------------------------------
 
-def elevations_for_game(league, injuries, tid, unavailable, routine=True):
+def elevations_for_game(league, injuries, tid, unavailable, routine=True, when=None):
     """Practice squad players a team elevates for this game: when its healthy
     53 can't meet the game-day position minimums, up to 2 at the short
     positions (each player at most 3 times a season); with routine, now and
-    then one more for depth."""
+    then one more for depth. when: the week, for its dice (without it they hung on how many moves
+    the league had logged, so a game you watched first could differ from the same game simmed)."""
     roster = [p for p in _on_53(league, tid) if p.id not in unavailable]
     squad = [p for p in practice_players(league, tid) if injured_weeks(league, injuries, p.id) == 0
              and league.elevations.get(p.id, 0) < ELEVATIONS_PER_PLAYER]
@@ -1324,7 +1330,8 @@ def elevations_for_game(league, injuries, tid, unavailable, routine=True):
         # Routine depth: now and then a team dresses one more at its thinnest
         # position (special teams, a banged-up group), if it has the cap room for
         # his game check (Oct 23: teams at the cap went over on routine elevations).
-        rng = random.Random(f"elev-{league.settings.get('salt', '')}-{league.season}-{tid}-{len(league.transactions)}")
+        rng = random.Random(f"elev-{league.settings.get('salt', '')}-{league.season}-{tid}-"
+                            f"{len(league.transactions) if when is None else f'week{when}'}")
         if rng.random() < ELEVATE_ROUTINE:
             have = _counts(roster)
             thin = min(ROSTER_TEMPLATE, key=lambda x: (have[x] - ROSTER_TEMPLATE[x], -ROSTER_TEMPLATE[x]))

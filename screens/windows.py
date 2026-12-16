@@ -30,7 +30,7 @@ from .state import state
 # Measured: a player card's three columns need 1440 wide and ~1280 tall (a 4-season QB);
 # the team window's roster and schedule are long lists that scroll; a box score scrolls.
 # Still resizable (e.g. to fit the narrower portrait monitor; the card's columns then wrap).
-SIZES = {"player": (1440, 1280), "team": (1440, 1240), "game": (940, 1100)}
+SIZES = {"player": (1440, 1280), "team": (1440, 1240), "game": (1120, 1100)}
 TITLES = {"player": "Player card", "team": "Team", "game": "Game summary"}
 CASCADE = 30                      # each new window opens this far down and right of the last
 

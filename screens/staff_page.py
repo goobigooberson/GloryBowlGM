@@ -14,10 +14,11 @@ from nicegui import ui
 
 from engine import formatting as fmt
 from engine import gm as G
+from engine import owner_goals as OG
 from engine import season
 from engine import staff as S
 from engine.contracts import fmt_money
-from . import popups, theme
+from . import popups, report_card, theme
 from .state import state, FREE_AGENTS, mark_changed
 
 COLUMNS = [
@@ -342,9 +343,21 @@ def build_staff_tab(on_change=None):
                         .tooltip("Every team's general manager and head coach")
             if not mine():
                 ui.label("Another team's staff: view only.").classes("legend")
-                with ui.element("div").classes("report px-5 py-3").style("margin-top:6px; max-width:900px"):
-                    ui.html(gm_html(league, tid, compact=True), sanitize=False)
+                with ui.row().classes("gap-4 items-stretch").style("margin-top:6px"):
+                    with ui.element("div").classes("report px-5 py-3").style("flex: 1 1 480px; max-width:900px"):
+                        ui.html(gm_html(league, tid, compact=True), sanitize=False)
+                    with ui.element("div").classes("report px-5 py-3").style("flex: 1 1 320px; max-width:560px"):
+                        ui.html('<div class="panel-heading" style="margin-top:0">Owner</div>'
+                                + report_card.owner_html(league, tid), sanitize=False)
                 return
+            # Your owner: who you answer to (owner_goals.py, Dec 16; his goals are on Home).
+            own = OG.owner(league, tid)
+            with ui.row().classes("items-center gap-3 no-wrap").style("margin-top:4px"):
+                ui.html(f'Your owner: <b>{escape(own["name"])}</b>, {escape(own["type"].lower())}. '
+                        f'{report_card.mood_html(league)}.', sanitize=False).tooltip(own["about"])
+                if OG.cards(league):
+                    ui.button("Report cards", on_click=lambda: report_card.open_card()) \
+                        .props("flat dense no-caps color=green-10").tooltip("Every season's goals, grades and moments")
             # Your job (Blake, Oct 23: the owner firing you is off by default, on in settings).
             js = G.job_security(league)
             if js:
@@ -356,7 +369,7 @@ def build_staff_tab(on_change=None):
                             .tooltip("After each season your owner judges you the way real owners judge GMs: "
                                      "your record, the playoffs, how long you've had the job (real odds, "
                                      "2003-26). New GMs get time; a bad team in your third year or later is "
-                                     "the hot seat.")
+                                     "the hot seat. How his goals went and his patience move the odds a little.")
                     else:
                         ui.label("Your owner can't fire you (the setting is off).").classes("legend")
                     ui.switch("Owner can fire you", value=js["on"],

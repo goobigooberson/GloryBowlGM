@@ -81,6 +81,15 @@
   python tools/finance_check.py --leagues 101 --seasons 3
   ```
 
+## Owner goals and report cards: the check (Dec 16)
+
+- `owner_goals_check.py`: gives every team in startup-draft leagues goals and a report card. Shows how
+  often each goal is met against its odds, expected against real wins, the spread of grades and moods,
+  and the firing factor (should average 1).
+  ```
+  python tools/owner_goals_check.py --leagues 3 --seasons 2 --workers 3 --games real
+  ```
+
 ## Calling your own plays: the balance check (Oct 25)
 
 - `playcall_check.py`: is "Take over play calling" balanced? A bot calls one team's plays in

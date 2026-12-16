@@ -1085,7 +1085,7 @@ def run_draft(league, prospects, order, rng, humans=()):
 STREET_SHIFT = -1            # a made-up street free agent: this much below an undrafted rookie's level
 
 
-def street_free_agent(position=None, experience=None, season_year=2026, generational=False, rng_seed=None):
+def street_free_agent(position=None, experience=None, season_year=2026, generational=False, rng_seed=None, league=None):
     """A made-up young street free agent (for when no real free agent is
     left: practice squads, emergency signings). Same arguments as
     player.generate_player, but he's at the level of an undrafted rookie
@@ -1093,7 +1093,16 @@ def street_free_agent(position=None, experience=None, season_year=2026, generati
     offseason.py made these with generate_player, at full starting-league
     level: ~60 a year in the draft harness, and after 15 seasons 16.5% of all
     starters were these players, an outside source of talent that pushed
-    the league's level up.)"""
+    the league's level up.)
+    league: ties him to the league's own dice, so the same save always makes up the same player.
+    (Until Dec 16 nothing did: one such signing and the same save simmed differently every time.)"""
+    if league is not None:
+        state = random.getstate()          # player generation uses Python's shared dice
+        random.seed(f"street-{league.settings.get('salt', '')}-{league.season}-{len(league.players)}-{position}")
+        try:
+            return street_free_agent(position, experience, season_year)
+        finally:
+            random.setstate(state)
     p = generate_player(position, experience=experience, season_year=season_year, generational=False,
                         rng_seed=rng_seed)
     exp = p.experience
