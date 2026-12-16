@@ -32,6 +32,12 @@ CONTRACT_BANK = {
         ("a one-year contract worth {total}", "one"), ("a one-year, {total} deal", "one"),
         ("a one-year, {total} deal with {gtd} guaranteed", "one gtd_ok"),
         ("a one-year deal worth {total}, fully guaranteed", "one full_gtd")],
+    "con_mid_m": [                               # ...in the middle of a sentence
+        ("a {years_t}, {total} contract", "multi"), ("a {years_t}, {total} deal", "multi"),
+        ("a {years_t} contract worth {total}", "multi"), ("a {years_t} deal worth {apy} a year", "multi"),
+        ("a {years_t}, {total} deal ({gtd} guaranteed)", "multi gtd_ok"),
+        ("a one-year, {total} contract", "one"), ("a one-year deal worth {total}", "one"),
+        ("a one-year, {total} deal ({gtd} guaranteed)", "one gtd_ok")],
 
     # ---- Headlines ------------------------------------------------------------
     "con_head_fa": [
@@ -55,7 +61,7 @@ CONTRACT_BANK = {
     "con_head_ext": [
         "{city} extends {pos} {L}", "{L} gets his extension: {yrs_t}, {total}", "{Nick} extend {L} through {through}",
         "{L} signs a {total} extension in {city}", ("{city} locks up {pos} {L} a year early", "early"),
-        "{L} and the {Nick}: {yrs_t} more at {apy} a year", "{Nick} pay {pos} {L} before he can leave",
+        "{L} and the {Nick}: {yrs_more} at {apy} a year", "{Nick} pay {pos} {L} before he can leave",
         "{L} isn't going anywhere: extension with {city}"],
     "con_head_tag": [
         "{city} tags {pos} {L}", "{Nick} use the franchise tag on {L}", "{L} tagged by {city} at {apy}",
@@ -68,21 +74,21 @@ CONTRACT_BANK = {
     "con_lead_fa": [
         "The {T} signed {pos_word} {name}, {age}, to #con_story_m#.",
         "{pos_word} {name} is headed to {city} on #con_story_m#.",
-        "Free agent {pos_word} {name} agreed to #con_story_m# with the {T}.",
+        "Free agent {pos_word} {name} agreed to #con_mid_m# with the {T}.",
         "{name} is the newest member of the {Nick}: the {pos_word} signed #con_story_m#.",
         ("{pos_word} {name} is leaving the {prev_T} for the {T}, who gave him #con_story_m#.", "prev"),
-        ("After his time with the {prev_T}, {pos_word} {name} signed #con_story_m# with the {T}.", "prev"),
+        ("After his time with the {prev_T}, {pos_word} {name} signed #con_mid_m# with the {T}.", "prev"),
         ("The {T} signed {pos_word} {name} away from the {prev_T} on #con_story_m#.", "prev")],
     "con_lead_back": [
         "{pos_word} {name} looked around in free agency and came back to the {T} on #con_story_m#.",
         "The {T} let {name} see the market and still got him back: the {pos_word} signed #con_story_m#.",
         "{pos_word} {name} tested the market and returned to the {T}, signing #con_story_m#.",
-        "The {T} brought back {pos_word} {name}, {age}, on #con_story_m# after he reached free agency."],
+        "The {T} brought back {pos_word} {name}, {age}, on #con_mid_m# after he reached free agency."],
     "con_lead_keep": [
         "The {T} re-signed {pos_word} {name}, {age}, to #con_story_m#.",
         "{pos_word} {name} is staying with the {T} on #con_story_m#.",
-        "{name} won't reach free agency: the {pos_word} signed #con_story_m# to stay with the {T}.",
-        "The {T} and {pos_word} {name} agreed to #con_story_m# before the market opened.",
+        "{name} won't reach free agency: the {pos_word} signed #con_mid_m# to stay with the {T}.",
+        "The {T} and {pos_word} {name} agreed to #con_mid_m# before the market opened.",
         "The {T} kept one of their own, giving {pos_word} {name} #con_story_m#."],
     "con_lead_ext": [
         "The {T} signed {pos_word} {name}, {age}, to a {years_t} extension worth {total}. He's under contract through {through}.",
@@ -97,9 +103,9 @@ CONTRACT_BANK = {
         "The {T} placed the franchise tag on {pos_word} {name}. It pays him {apy} for {season}.",
         "Without a long contract in place, the {T} kept {pos_word} {name} with the franchise tag, worth {apy} this season."],
     "con_lead_long": [
-        "{pos_word} {name}, tagged by the {T} in the spring, signed #con_story_m# that replaces the tag.",
+        "{pos_word} {name}, tagged by the {T} in the spring, signed #con_mid_m# that replaces the tag.",
         "The {T} turned {pos_word} {name_poss} franchise tag into #con_story_m#.",
-        "{pos_word} {name} and the {T} agreed to #con_story_m#, so he won't play the season on the tag."],
+        "{pos_word} {name} and the {T} agreed to #con_mid_m#, so he won't play the season on the tag."],
 
     # ---- How he chose (only what the engine recorded) ---------------------------
     "con_how_fa": [
@@ -216,7 +222,7 @@ CONTRACT_BANK = {
     "con_team_stay": [
         "He's staying. {name}. {tag}", ("{name}, {city}, through {through}. {tag}", "multi"), "Run it back, {last}. {tag}",
         "We've re-upped with {pos} {name}. {tag}", "{city} is home for {name}. {tag}", "{LAST}. Still ours. {tag}",
-        ("{yrs_t} more of {name}. {tag}", "multi"), "Not going anywhere: {pos} {name}. {tag}", "Same jersey, new deal. {name} stays. {tag}",
+        ("{yrs_more} of {name}. {tag}", "multi"), "Not going anywhere: {pos} {name}. {tag}", "Same jersey, new deal. {name} stays. {tag}",
         "Keep the locker, {last}. {tag}", "Good news, {city}: {name} is back. {tag}", "Some guys you don't let leave. {name}. {tag}"],
 
     # ---- Fans ------------------------------------------------------------------------
@@ -257,7 +263,7 @@ CONTRACT_BANK = {
         ("Came here to win. {tag}", "for_win"), ("{over}, it was close. {city}, it's on.", "over_ok")],
     "con_player_stay": [
         "Not going anywhere. {tag}", "{city} is home. {tag}", "Same city, same goal. {tag}",
-        ("{yrs_t} more. Let's get one. {tag}", "multi"), "Told y'all I was staying. {tag}", "Grateful to the {Nick}. Now back to work.",
+        ("{yrs_more}. Let's get one. {tag}", "multi"), "Told y'all I was staying. {tag}", "Grateful to the {Nick}. Now back to work.",
         "Why leave home? {tag}", "Unpacking the boxes I never should have packed. {tag}", "Signed it with a smile. {tag}"],
     "con_player_tag": [
         "Tagged. Okay. See you at camp.", "It's a business. I love {city}. Both true.", "One year at a time, I guess.",
@@ -286,9 +292,10 @@ CONTRACT_BANK = {
         ("{apy} a year makes {name} the best-paid {pos_word} signed this offseason so far.", "top_pos"),
         ("{name_poss} deal by the numbers: {yrs_t}, {total}, {gtd} guaranteed.", "gtd_ok"),
         ("{name}, {age}, will average {apy} a season with the {Nick}.", "multi"),
-        ("{name}, {age}, will make {total} on a one-year deal with the {Nick}.", "one"),
+        ("{name}, {age}, will make {total} on a one-year deal with the {Nick}.", "one !is_tag"),
+        ("The franchise tag pays {name} {apy} this season, every dollar guaranteed.", "is_tag"),
         ("Last season paid off for {name}: {line}, then {total}.", "line_ok multi"),
-        ("{name} was {honor}. His new average: {apy} a year.", "honor_ok")],
+        ("{name} was {honor}. His new average: {apy} a year.", "honor_ok multi")],
     "con_bigt": [
         "{apy} a year for a big fella. I love this sport. #b_bigt_tail#", "Pay the trenches. The {Nick} get it with {name}. #b_bigt_tail#",
         "{name} at {apy} a year. Where was this money when I played? #b_bigt_tail#", "You win up front. {city} just got {name}. #b_bigt_tail#",

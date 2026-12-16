@@ -134,7 +134,7 @@ def why_keys(league, row):
 def why_lines(league, row):
     """What became of one of your offers (an entry of league.fa["your_offers"]) in plain
     words: (short label, full sentence)."""
-    from .news import plural, possessive
+    from .news import plural
     L = league.player(row["pid"]).last_name
     to = league.team(row["to"]) if row.get("to") else None
     if row["result"] == "signed":
@@ -160,7 +160,10 @@ def why_lines(league, row):
         elif k == "years":
             parts.append(f"{plural(row['years'], 'year')} wasn't the length he wanted")
         elif k == "winning":
-            parts.append(f"he wants to win and likes the {possessive(to.nickname)} chances better")
+            # (What he goes by is each team's record last season: free_agency.team_quality.)
+            rec = next((h for h in league.team_history if h["team"] == to.id and h["season"] == league.season - 1), None)
+            parts.append(f"he wants to win, and the {to.nickname} " + (
+                f"went {_wl(rec)} last season" if rec else "look closer to it"))
         elif k == "losing":
             parts.append("he'd rather help build a team up than join one that's already winning")
         elif k == "home":
@@ -282,6 +285,7 @@ def _facts(ctx, d, kind, extra):
         "prev_city": ctx.city(prev) if prev else "", "prev_Nick": ctx.nick(prev) if prev else "",
         "back": former == tid,
         "multi": yrs > 1, "one": yrs == 1, "yrs": yrs, "yrs_t": plural(yrs, "year"), "years_t": f"{num(yrs)}-year",
+        "yrs_more": f"{num(yrs)} more year{'s' if yrs > 1 else ''}", "is_tag": kind == "tag",
         "total": money(total), "apy": money(d["apy"]), "gtd": money(gtd),
         "gtd_ok": 0.1 * total <= gtd < 0.97 * total, "full_gtd": gtd >= 0.97 * total,
         "season": extra["season"], "through": extra["season"] + yrs - (0 if kind == "ext" else 1),
@@ -453,10 +457,10 @@ def _options(ctx, season, options):
     if out:
         parts += ["Declined:"] + [line(o, p) for o, p in out]
     rng = ctx.rng(season, "options")
-    f = {"used_t": num(len(used)), "out_t": num(len(out)), "year": rows[0][0]["season"]}
+    f = {"used_t": num(len(used)), "out_t": num(len(out)) if out else "none", "year": rows[0][0]["season"]}
     ctx.add(season, cal, "contracts", ctx.writer.say("con_opts_head", rng, f),
-            f"Teams picked up the fifth-year options of {plural(len(used), 'first-round pick')} and turned down "
-            f"{num(len(out))}.\n" + "\n".join(parts), teams=sorted({o["team"] for o, _p in rows}),
+            f"Teams picked up the fifth-year options of {plural(len(used), 'first-round pick')} and "
+            f"{'turned down ' + num(len(out)) if out else 'turned none down'}.\n" + "\n".join(parts), teams=sorted({o["team"] for o, _p in rows}),
             players=[p.id for _o, p in rows], importance=40, key=f"options-{season}")
 
 
