@@ -116,6 +116,18 @@
   python tools/owner_goals_check.py --leagues 3 --seasons 2 --workers 3 --games real
   ```
 
+## Spreads, playoff odds and clinching: the check (Dec 16)
+
+- `odds_check.py`: are the oddsmakers (`engine/odds.py`) and the clinched tags (`engine/race.py`) honest? Plays
+  leagues with the game sim and compares the spreads with the results and with real NFL closing lines (favorites win
+  about 66%, margins scatter about 13 points around the spread), each playoff chance with how often it came true, and
+  every clinched or eliminated tag with how the season ended (wrong must be 0). `--fit` refits the points per rating
+  point at each spot: do that after a change to how much positions matter in the sim. Writes `odds_report.txt`.
+  ```
+  python tools/odds_check.py --fit         # 12 leagues x 3 seasons (~5 min, several cores)
+  python tools/odds_check.py --marks 48    # tags only: made-up seasons, hundreds of ways to finish each (~4 min)
+  ```
+
 ## Calling your own plays: the balance check (Oct 25)
 
 - `playcall_check.py`: is "Take over play calling" balanced? A bot calls one team's plays in
