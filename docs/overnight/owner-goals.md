@@ -35,11 +35,17 @@
   The first try differed all over: grading a player stamped when your staff first saw him, which changed
   later staff views. Goals and cards now put those notes back (`_no_trace`).
 - Older test saves load, get an owner and goals, and write a card. Save and reload gives the same data.
-- Screens: see the last section.
+- After merging cut-down day: the on/off comparison again (same result), and the new screens opened on
+  four saves, including the card and Start the offseason (27 steps, no errors; screenshots looked at
+  before that merge).
+- `screens_check.py` after the merge: 4 saves, 370 steps, 2 "missing link" notes on the season-complete
+  save (Standings, Game summary). That save alone passed on a rerun (93 steps, 0 problems). Probably a
+  slow redraw while other jobs ran; not proven.
+- Not run: the full scoreboard, and real games after the last merge.
 
 ## Known gaps
 - Other goals are less exact than wins: young QB met 74% at odds of 57%, rookie 79/68%, payroll 59/45%,
-  top-20 defense 67/46% (11 to 40 cases each, so partly luck).
+  top-20 defense 67/46% (11 to 44 cases each, so partly luck).
 - Season grades average slightly above the middle (+0.2 spreads).
 - A save loaded after midseason gets no goals until next camp, only a card.
 - Goals set before today keep their old wording.
