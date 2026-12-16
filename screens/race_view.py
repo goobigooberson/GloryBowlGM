@@ -28,6 +28,7 @@ CSS = """
   .rc-ties { font-size: 13px; color: var(--ink-soft); margin: -8px 0 14px; line-height: 1.45; }
   body .standings td.l, body .standings th.l { text-align: left; }
   body .standings tr.rc-cut td { border-top: 2px solid var(--turf); }
+  body .standings tbody tr.mine.mine td { background: #FFF4BF; }      /* your team, on the striped rows too */
   .rc-up { color: #2E7D32; font-weight: 700; } .rc-down { color: #A3321F; font-weight: 700; }
   .wk-line { font-weight: 600; color: var(--ink); }
   .wk-prev { padding: 4px 12px 0; font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); }
