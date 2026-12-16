@@ -16,7 +16,7 @@ from engine import saves
 from engine import playoffs as po
 from engine import season
 from engine.scale import shown, seen
-from . import error_log, nav, popups, theme
+from . import error_log, fa_results, nav, popups, theme
 from .home_page import build_home_tab, CSS as HOME_CSS
 from .report_card import CSS as REPORT_CSS
 from .state import (state, FREE_AGENTS, team_starter_ids, mark_changed, save_now, save_copy,
@@ -806,6 +806,7 @@ def build_page():
                           "draft": "Starting the draft...",
                           "drafting": "Finishing the draft and signing rookies...",
                           "camp": "Opening training camp..."}.get(key, "Playing out the free agency wave...")
+        wave = (league.offseason or {}).get("wave") if key == "fa" else None
         phase = "broke"
         async with one_at_a_time(text, 0.5):
             if key == "drafting":
@@ -831,6 +832,8 @@ def build_page():
             ui.notify(f"The {league.season} draft is complete. Rookies are signed; free agency goes on.",
                       type="positive", position="top")
         after_games(follow_week=False)
+        if key == "fa" and fa_results.available(league):
+            fa_results.open_results(wave)     # who signed where, and what became of your offers
 
     async def startup_done():
         """The startup draft is over: your staff makes any picks left, then camp opens."""

@@ -137,6 +137,7 @@ def main():
             S.play_week(league)
         if args.cache:
             with open(args.cache, "wb") as f:
+                league.__dict__.pop("_trade_ctx", None)     # (a speed-up cache that can't be pickled)
                 pickle.dump((league, past), f)
     out = []
     # Speed: the current season alone (what the Bitter tab builds after a week), then every season.
