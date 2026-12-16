@@ -353,6 +353,10 @@ def offseason_start(league, season_lines, rng=None):
     from . import free_agency as FA
     FA.ensure(league)
     league.stage = "offseason"
+    # Compensatory picks for last spring's free agency losses (comp_picks.py, Dec 16): first,
+    # while contracts and records are still last season's. No dice.
+    from . import comp_picks
+    comp_picks.award(league, draft_order(league, season_lines))
     r = _phase_rng(league, "start", rng)
     before = {t.id: [p.id for p in league.team_players(t.id)] for t in league.teams}
     retired = [[pid, league.rosters.get(pid)] for pid in retirements(league, r)]
@@ -432,7 +436,8 @@ def offseason_next(league, rng=None):
         # (draft_day.py, screens/draft_page.py). With no picks of yours it's over right away.
         # First, the draft's trades with players (trades.py, Oct 23; real teams make 1-2 a draft):
         # before the room opens, so a pick in this draft that changes hands goes to its new owner.
-        from . import trades
+        from . import comp_picks, trades
+        comp_picks.note_moves(league)        # free agents signed from here on don't count for next year's
         trades.step(league, phase="draft")
         r = _phase_rng(league, "draft", rng)
         if _draft_phase(league, r):

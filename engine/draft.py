@@ -651,15 +651,20 @@ def pick_score(p, board_grade, need, qb, rnd, stats, season, mine=None):
 # 3. The draft
 # ---------------------------------------------------------------------------
 
-def pick_slots(order, rounds=ROUNDS):
+def pick_slots(order, rounds=ROUNDS, comps=()):
     """Every pick of the draft: [{"pick": overall number, "round", "team": owner,
-    "from": original team}], in order."""
+    "from": original team}], in order. comps: compensatory picks [(key, round, team)], made
+    at the end of their round (comp_picks.py); their slots carry "comp": the key."""
     slots = []
     n = 0
     for rnd in range(1, rounds + 1):
         for tid in order:
             n += 1
             slots.append({"pick": n, "round": rnd, "team": tid, "from": tid})
+        for key, r, tid in comps:
+            if r == rnd:
+                n += 1
+                slots.append({"pick": n, "round": rnd, "team": tid, "from": tid, "comp": key})
     return slots
 
 
@@ -675,12 +680,10 @@ class DraftRoom:
         self.season = league.season
         self.prospects = {p.id: p for p in prospects}
         self.available = [p.id for p in prospects]
-        self.slots = pick_slots(order)
-        # Picks traded before the draft (trades.py, Oct 23) belong to the team that holds them.
-        from .trades import pick_owners
-        owners = pick_owners(league, self.season)
-        for s in self.slots:
-            s["team"] = owners.get((s["round"], s["from"]), s["team"])
+        # Picks traded before the draft (trades.py, Oct 23) belong to the team that holds them;
+        # compensatory picks come at the ends of rounds 3-7 (comp_picks.py, Dec 16).
+        from .trades import draft_slots
+        self.slots = draft_slots(league, order)
         self.next = 0                       # index into slots
         self.picks = []                     # made picks
         self.trades = []                    # draft-day trades

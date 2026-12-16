@@ -1744,13 +1744,10 @@ def set_pick_reserve(league, order):
     """Before free agency: each AI team keeps cap room for its draft class
     (one pick a round at its spot in the order)."""
     cap = C.cap_for(league, league.season)
-    n = len(order)
-    from .trades import pick_owners     # picks traded away or picked up (trades.py, Oct 23)
-    owners = pick_owners(league, league.season)
+    from .trades import draft_slots     # picks traded away or picked up, and compensatory picks
     held = {tid: [] for tid in order}
-    for i, orig in enumerate(order):
-        for rnd in range(7):
-            held.setdefault(owners.get((rnd + 1, orig), orig), []).append(rnd * n + i + 1)
+    for s in draft_slots(league, order):
+        held.setdefault(s["team"], []).append(s["pick"])
     out = {}
     for tid in order:
         total = sum(C.rookie_apy_share(pick) * cap for pick in held.get(tid, []))

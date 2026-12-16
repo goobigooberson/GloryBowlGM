@@ -81,6 +81,28 @@ def _cache(league):
     return c
 
 
+def season_shares(league, rows):
+    """{(pid, season): share of his team's snaps that season} from season lines (league.career
+    rows of one phase): offense or defense, whichever he played more of, measured against the
+    team's busiest player. Kickers, punters and snappers: the share of the games."""
+    snaps = defaultdict(lambda: [0.0, 0.0])          # (season, team): the most any player had, offense and defense
+    for r in rows:
+        m = snaps[(r["season"], r["team"])]
+        m[0] = max(m[0], r["stats"].get("off_snaps", 0))
+        m[1] = max(m[1], r["stats"].get("def_snaps", 0))
+    share = defaultdict(float)
+    games = league.settings.get("season_games", 17)
+    for r in rows:
+        s = r["stats"]
+        if league.player(r["pid"]).position in SPECIALISTS:
+            share[(r["pid"], r["season"])] += s.get("gp", 0) / games
+        else:
+            m = snaps[(r["season"], r["team"])]
+            share[(r["pid"], r["season"])] += max(s.get("off_snaps", 0) / (m[0] or 1),
+                                                  s.get("def_snaps", 0) / (m[1] or 1))
+    return share
+
+
 def careers(league):
     """{pid: {"starts": seasons as a starter, "games", "pb", "ap1", "seasons", "titles"}}
     from the finished seasons' records."""
@@ -88,28 +110,13 @@ def careers(league):
     c = _cache(league)
     if "careers" in c:
         return c["careers"]
-    snaps = defaultdict(lambda: [0.0, 0.0])          # (season, team): the most any player had, offense and defense
     reg = [r for r in league.career if r["phase"] == ST.REGULAR]
-    for r in reg:
-        s = r["stats"]
-        m = snaps[(r["season"], r["team"])]
-        m[0] = max(m[0], s.get("off_snaps", 0))
-        m[1] = max(m[1], s.get("def_snaps", 0))
-    share = defaultdict(float)                       # (pid, season): share of his team's snaps
     out = defaultdict(lambda: {"starts": 0, "games": 0, "pb": 0, "ap1": 0, "seasons": 0, "titles": 0})
     years = defaultdict(set)
     for r in reg:
-        s = r["stats"]
-        pid = r["pid"]
-        games = int(s.get("gp", 0))
-        out[pid]["games"] += games
-        years[pid].add(r["season"])
-        if league.player(pid).position in SPECIALISTS:
-            share[(pid, r["season"])] += games / 17
-        else:
-            m = snaps[(r["season"], r["team"])]
-            share[(pid, r["season"])] += max(s.get("off_snaps", 0) / (m[0] or 1), s.get("def_snaps", 0) / (m[1] or 1))
-    for (pid, _s), v in share.items():
+        out[r["pid"]]["games"] += int(r["stats"].get("gp", 0))
+        years[r["pid"]].add(r["season"])
+    for (pid, _s), v in season_shares(league, reg).items():
         out[pid]["starts"] += v >= STARTER_SHARE
     for pid, ys in years.items():
         out[pid]["seasons"] = len(ys)

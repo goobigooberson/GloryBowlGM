@@ -34,6 +34,8 @@
 #
 # Where things live: league.trades (saved as a league_info key, plain JSON):
 #   {"picks": {"2027-1-5": 12}  traded picks only: "season-round-original team" -> owner
+#    "comp", "comp_moves": compensatory picks (comp_picks.py); their keys end in "c" + a number
+#    "drafts": past drafts' trades and whose picks they were (draft_history.py)
 #    "log": [every trade: {"id", "season", "when", "phase", "step", "teams": [a, b],
 #            "gave": {"a": {"players", "picks"}, "b": {...}}, "user", "info": {pid: what he
 #            was when traded}, "dead": {team: $K}}]
@@ -50,6 +52,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 
 from . import cap_market as M
+from . import comp_picks
 from . import contracts as C
 from . import draft as D
 
@@ -312,8 +315,14 @@ def pick_key(season, rnd, orig):
 
 
 def parse_key(key):
+    """(season, round, original team). A compensatory pick's key ends in "c" and its number
+    (comp_picks.py): its original team is the one it was given to."""
     s, r, o = key.split("-")
-    return int(s), int(r), int(o)
+    return int(s), int(r), int(o.split("c")[0])
+
+
+def is_comp(key):
+    return "c" in key
 
 
 def owner(league, key):
@@ -334,6 +343,7 @@ def team_picks(league, tid):
                 k = pick_key(s, rnd, o)
                 if owner(league, k) == tid:
                     out.append(k)
+            out += [k for k, rec in comp_picks.picks(league, s) if rec["round"] == rnd and owner(league, k) == tid]
     return out
 
 
@@ -342,9 +352,26 @@ def pick_owners(league, season):
     out = {}
     for k, v in ensure(league)["picks"].items():
         s, r, o = parse_key(k)
-        if s == season and v != o:
+        if s == season and v != o and not is_comp(k):
             out[(r, o)] = v
     return out
+
+
+def draft_slots(league, order):
+    """Every pick of this year's draft, in order, with who holds it: draft.pick_slots plus the
+    compensatory picks ("comp": the pick's key) at the ends of rounds 3-7."""
+    owners = pick_owners(league, league.season)
+    comps = comp_picks.picks(league, league.season)
+    slots = D.pick_slots(order, comps=[(k, rec["round"], rec["team"]) for k, rec in comps])
+    for s in slots:
+        s["team"] = owner(league, s["comp"]) if s.get("comp") else owners.get((s["round"], s["from"]), s["team"])
+    return slots
+
+
+def picks_before(league, season, rnd):
+    """How many picks of that draft come before this round (compensatory picks counted)."""
+    return ((rnd - 1) * len(league.teams)
+            + sum(1 for _k, rec in comp_picks.picks(league, season) if rec["round"] < rnd))
 
 
 def _order(league, season):
@@ -408,14 +435,20 @@ def pick_number(league, key):
     order = _order(league, s)
     if not order:
         return None
-    return (r - 1) * len(order) + order.index(o) + 1
+    if is_comp(key):
+        same = [k for k, rec in comp_picks.picks(league, s) if rec["round"] == r]
+        return picks_before(league, s, r) + len(order) + same.index(key) + 1 if key in same else None
+    return picks_before(league, s, r) + order.index(o) + 1
 
 
 def expected_points(league, key):
     """The pick's expected chart value where its team is likely to pick (no discount)."""
     s, r, o = parse_key(key)
     n = len(league.teams)
-    return sum(ch * D.jj_value((r - 1) * n + slot) for slot, ch in _slot_odds(league, s, o))
+    before = picks_before(league, s, r)
+    if is_comp(key):
+        return D.jj_value(pick_number(league, key) or before + n + 1)
+    return sum(ch * D.jj_value(before + slot) for slot, ch in _slot_odds(league, s, o))
 
 
 def pick_value(league, tid, key):
@@ -438,6 +471,10 @@ def pick_label(league, key, short=False):
     rn = ords.get(r, f"{r}th")
     num = pick_number(league, key)
     abbr = league.team(o).abbrev
+    if is_comp(key):
+        if short:
+            return f"{s} {rn}" + (f" (#{num})" if num else "") + f" {abbr} comp."
+        return f"{s} {rn}-round compensatory pick" + (f" (#{num} overall)" if num else "") + f", {abbr}'s"
     if short:
         return f"{s} {rn}" + (f" (#{num})" if num else "") + f" {abbr}"
     return f"{s} {rn}-round pick" + (f" (#{num} overall)" if num else "") + f", {abbr}'s"
@@ -446,9 +483,11 @@ def pick_label(league, key, short=False):
 def pick_words(league, key):
     """How a pick looks: 'likely early', 'mid', 'late' in its round (no numbers)."""
     s, r, o = parse_key(key)
+    if is_comp(key):
+        return "late"
     num = pick_number(league, key)
     if num:
-        slot = num - (r - 1) * len(league.teams)
+        slot = num - picks_before(league, s, r)
     else:
         odds = _slot_odds(league, s, o)
         slot = sum(sl * ch for sl, ch in odds)
