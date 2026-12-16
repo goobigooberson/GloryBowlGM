@@ -72,7 +72,7 @@ STANDING_CARRY = 0.35
 # Grades: spreads better than the league -> letter
 LETTERS = ((1.7, "A+"), (1.2, "A"), (0.85, "A-"), (0.55, "B+"), (0.2, "B"), (-0.1, "B-"), (-0.4, "C+"),
            (-0.7, "C"), (-1.0, "C-"), (-1.3, "D+"), (-1.7, "D"), (-99, "F"))
-PROFIT_STRETCH = 1.06              # the profit goal against camp's forecast (seasons end about 5% above it)
+PROFIT_STRETCH = 1.03              # the profit goal against camp's forecast (seasons end about 3% above it)
 GRADE_WEIGHTS = {"season": 0.40, "draft": 0.20, "startup": 0.20, "signings": 0.15, "contracts": 0.10, "trades": 0.15}
 DEAL_MIN = 0.004                   # deals under this share of the cap a year (~$1.2M) aren't graded
 SEASON_PLAYS = 62.4                # a team's plays a game (real), for seasons whose box scores are gone
@@ -420,10 +420,9 @@ def _other_goals(league, tid, exp_, pat, money, rng):
             out.append((1.3 + 0.1 * (rank - 23), _goal(
                 kind, f"{name}: finish in the top 20 in {words} (last year: {fmt_rank(rank)})", 0.46 if low else 0.38, rank=20)))
     # The division.
-    if exp_ >= 7.3:
-        n = 4 if exp_ >= 9 else 3
-        out.append((0.7, _goal("division_games", f"Win at least {n} of your 6 division games",
-                               _phi((6 * (0.5 + (exp_ - 8.5) / 17) - n + 0.5) / 1.3), n=n)))
+    n = 4 if exp_ >= 9 else 3 if exp_ >= 7.3 else 2
+    out.append((0.7, _goal("division_games", f"Win at least {n} of your 6 division games",
+                           _phi((6 * (0.5 + (exp_ - 8.5) / 17) - n + 0.5) / 1.3), n=n)))
     # Next year's payroll.
     from . import contracts as C
     cap1 = C.cap_for(league, S + 1)
